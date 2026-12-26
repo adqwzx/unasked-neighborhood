@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="page page-method">
+  <nav class="crumbs" aria-label="위치"><a href="{{ root }}">홈</a><span aria-hidden="true">/</span><span aria-current="page">방법론</span></nav>
+
+  <header class="page-head">
+    <p class="kicker">방법론과 데이터</p>
+    <h1 class="page-title">이 숫자들은 어디서 왔나</h1>
+    <p class="page-lead">「묻지 않은 동네」는 GenRank.com 지역 지수에 <b>어느 동네·어느 업종의 질문이 등록돼 있는지</b>만 센다. 순위·점수·브랜드를 다시 그리지 않고, 질문의 유무와 발행 여부, 측정 주 수를 GenRank.com API v2 응답에서 그대로 가져온다.</p>
+  </header>
+
+  <section class="reg-sec" id="what">
+    <h2 class="h-sec">1. 무엇을 셌나</h2>
+    <dl class="defs">
+      <div><dt>동네 <span class="dn">{{ s.regions }}</span></dt><dd><code>/regions</code> 응답의 84개 지역 가운데 <code>leaves</code>(질문 쌍)가 하나 이상 있는 곳. 광역 8곳(대구·부산·대전·광주·인천·울산·세종·제주)과 시군구 67곳(서울 25개 구 포함)이다. 서울특별시처럼 하위 구가 따로 있는 광역 단체는 자기 칸이 없다.</dd></div>
+      <div><dt>업종 <span class="dn">{{ s.industries }}</span></dt><dd><code>/regions</code>의 모든 <code>leaves[].key</code>를 합친 것. <code>/categories</code>의 분류 이름을 붙였다. 하위 분류를 거느린 중간 분류라도 지역 질문을 갖고 있으면(법률 서비스, 식당) 한 업종으로 셌다.</dd></div>
+      <div><dt>(동네·업종) 쌍 <span class="dn">{{ s.pairs|comma }}</span></dt><dd><code>leaves</code> 개수의 합. 쌍마다 질문이 하나씩 있고, 그 지역 질문의 주소는 <code>{업종 key}--{동네 slug}</code> 꼴이다(예: <code>services-beauty-hair--seoul-gangnam</code>).</dd></div>
+      <div><dt>발행 기준 통과 <span class="dn">{{ s.published|comma }}</span></dt><dd>쌍마다 붙은 <code>published</code>가 <code>true</code>인 것. GenRank.com의 발행 기준(publish gate)을 통과한 질문이다. 나머지 {{ s.unpublished }}쌍({{ (100 - s.published_pct)|round(1) }}%)은 아직 통과하지 못했다.</dd></div>
+      <div><dt>측정 주 <span class="dn">4 / 3</span></dt><dd>쌍마다 붙은 <code>weeks_measured</code>. 4주가 {{ s.weeks_dist['4']|comma }}쌍, 3주가 {{ s.weeks_dist['3'] }}쌍이다. 동네 페이지의 ‘측정’ 칸에 이 값을 적었다.</dd></div>
+      <div><dt>빠진 업종 · 구멍 <span class="dn">91 − 묻는 업종</span></dt><dd>어떤 동네의 <code>leaves</code>에 없는 업종. 그 동네에는 그 업종의 <b>질문이 없다</b>는 뜻이다(예: 성북구의 미용실). 수요나 품질에 대한 판단은 아니다.</dd></div>
+    </dl>
+    <p class="note">화면의 모든 집계는 <code>/regions</code>의 쌍을 기준으로 한다. 평균 {{ s.mean }}개, 중앙값 {{ s.median }}개, 가장 많은 곳 {{ top_region.name }} {{ s.max }}개, 가장 적은 곳 {{ low_region.name }} {{ s.min }}개, 서울 25개 구 평균 {{ s.seoul_avg }}개.</p>
+  </section>
+
+  <section class="reg-sec" id="api">
+    <h2 class="h-sec">2. 쓴 GenRank.com API v2 경로</h2>
+    <div class="tbl-wrap">
+    <table class="tbl tbl-api">
+      <thead><tr><th scope="col">경로</th><th scope="col">파라미터</th><th scope="col">무엇을 가져왔나</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /api/v2/runs</code></td><td><code>language=ko&amp;scope=regional&amp;weeks=12</code></td><td>완료된 최신 측정 주 <code>week_start</code>와 문항 수 — 이 화면의 ‘측정 주’</td></tr>
+        <tr><td><code>GET /api/v2/regions</code></td><td><code>language=ko</code></td><td>{{ s.regions }}개 동네와 (동네·업종) 쌍 {{ s.pairs|comma }}개, <code>published</code>·<code>weeks_measured</code></td></tr>
+        <tr><td><code>GET /api/v2/categories</code></td><td><code>language=ko&amp;limit=1000</code></td><td>분류 622개의 이름·레벨·상위 분류 — 업종 91개의 이름과 분야(16개 묶음) 매핑</td></tr>
+        <tr><td><code>GET /api/v2/models</code></td><td><code>language=ko&amp;scope=regional</code></td><td>지역 패널 {{ m.models|length }}곳의 이름과 가중치</td></tr>
+        <tr><td><code>GET /api/v2/methodology</code></td><td><code>language=ko</code></td><td>방법론 현재 버전 v{{ m.methodology.version }}</td></tr>
+        <tr><td><code>GET /api/v2/categories/{key}/questions</code></td><td><code>language=ko&amp;region_id={slug}</code></td><td>질문 문장 꼴 확인용 샘플 5회 — ‘강남 미용실 추천해 줘’처럼 지역 질문이 <code>{{ '{동네}' }} {{ '{업종}' }} 추천해 줘</code> 꼴인 것을 확인해 제안 초안에 반영</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">{{ SNAPSHOT_DATE }}에 11회 호출했다(개발 트랙 한도 하루 1,000회). 응답 원문은 저장소 <code>data/raw/</code>에, 그 주의 스냅샷은 <code>data/snapshot/{{ w.start }}/</code>에 있다. 사이트는 저장본으로만 빌드되고 런타임에 API를 부르지 않는다 — 브라우저에도 키가 가지 않는다. API 문서: <a href="https://www.genrank.com/api/v2/docs.md" rel="noopener">genrank.com/api/v2/docs.md</a>.</p>
+  </section>
+
+  <section class="reg-sec" id="week">
+    <h2 class="h-sec">3. 측정 주와 방법론</h2>
+    <p class="sec-lede">GenRank.com의 주는 일요일 00:00 KST에 시작하고, 그 주의 측정이 <code>completed</code>가 되면 숫자가 확정된다. 이 화면은 <b>{{ w.label }}</b>(week_start {{ w.start }})을 쓴다.</p>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">주차</th><th scope="col">week_start</th><th scope="col" class="num">지역 문항</th><th scope="col">상태</th></tr></thead>
+      <tbody>
+        {% for rn in runs_recent %}
+        <tr{% if rn.label == w.label %} class="is-me"{% endif %}><th scope="row">{{ rn.label }}</th><td>{{ rn.start }}</td><td class="num">{{ rn.total|comma }}</td><td>{{ rn.status }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="note">{{ w.label }} 측정은 {{ w.start }} 05:40 KST 무렵 완료됐다. 방법론 v{{ m.methodology.version }}({{ m.methodology.effective_from }}부터) · 지역 패널 {{ m.models|length }}곳: {% for mm in m.models %}{{ mm.name }} {{ (mm.weight * 100)|round(0)|int }}%{% if not loop.last %} · {% endif %}{% endfor %}.</p>
+  </section>
+
+  <section class="reg-sec" id="limits">
+    <h2 class="h-sec">4. 알아 둘 것</h2>
+    <ul class="rules rules-lg">
+      <li><b>순위를 다시 그리지 않는다.</b> GenRank.com이 발표한 지역 순위·점수·브랜드 이름은 이 사이트에 없다. 질문이 있는지 없는지만 본다.</li>
+      <li><b>세는 대상이 다른 숫자가 하나 있다.</b> <code>/runs</code>가 알린 {{ w.label }} 지역 문항 수는 {{ w.questions_total|comma }}개, <code>/regions</code>가 나열한 쌍은 {{ s.pairs|comma }}개다. 화면의 모든 집계는 뒤의 {{ s.pairs|comma }}쌍으로 한다.</li>
+      <li><b>발행 기준 미통과 {{ s.unpublished }}쌍.</b> {{ unpub_sentence }}</li>
+      <li><b>구멍은 비판이 아니다.</b> ‘빠진 업종’은 GenRank.com이 아직 그 동네에 그 업종의 질문을 두지 않았다는 뜻일 뿐, 수요가 없다는 뜻도, GenRank.com이 잘못했다는 뜻도 아니다. 그래서 화면마다 질문 제안으로 가는 길을 붙였다.</li>
+      <li><b>지도는 도식이다.</b> 실제 행정구역 경계 데이터를 쓰지 않았다. 75개 동네를 실제 위치에 가깝게 늘어놓은 타일 지도이며, 면적·거리·경계를 정확히 나타내지 않는다.</li>
+      <li><b>AI 추천은 품질·판매 순위가 아니다.</b> GenRank.com은 AI {{ m.models|length }}곳이 답에서 이름을 부른 횟수를 집계한다. 이 사이트는 그 집계를 인용하지도 않는다.</li>
+    </ul>
+  </section>
+
+  <section class="reg-sec" id="update">
+    <h2 class="h-sec">5. 주간 갱신</h2>
+    <p>매주 월요일 06:00 KST에 GitHub Actions(<code>.github/workflows/weekly.yml</code>)가 <code>/runs?language=ko&amp;scope=regional</code>로 새로 완료된 주가 있는지 확인하고, 있으면 <code>scripts/fetch.py</code> → <code>scripts/build.py</code>를 차례로 돌려 <code>data/snapshot/&lt;week_start&gt;/</code>와 사이트를 다시 만든다. 저장소 시크릿에 <code>GENRANK_API_KEY</code>가 없으면 이 작업은 조용히 건너뛴다.</p>
+    <p class="note">응답은 <code>ETag</code>·<code>If-None-Match</code>로 다시 받는다(바뀐 것이 없으면 304). 저장소에는 키가 없다 — <code>git log -S grk_</code>로도 나오지 않는다.</p>
+  </section>
+
+  <section class="reg-sec" id="made">
+    <h2 class="h-sec">6. 만든 사람, AI, 라이선스</h2>
+    <ul class="rules rules-lg">
+      <li><b>기획·검수·제출</b>: 하재언 (GenRank.com 개발·영상 공모전 2027 개발 트랙, 참가번호 0755)</li>
+      <li><b>코드·문안 초안</b>: AI 어시스턴트 Pickle(Anthropic Claude 기반)이 작성하고 사람이 검토했다. 데이터 수집 스크립트, 정적 사이트 생성기, 문장 초안이 해당한다.</li>
+      <li><b>데이터</b>: GenRank.com API v2 응답만. 사이트 화면을 긁어오지 않았다.</li>
+      <li><b>글꼴</b>: Noto Serif KR · Noto Sans KR — SIL Open Font License 1.1 (<code>fonts-src/OFL-*.txt</code>). 사이트에는 쓰인 글자만 잘라낸 woff2로 싣는다.</li>
+      <li><b>코드</b>: MIT (<code>LICENSE</code>). 데이터의 권리는 GenRank.com에 있고, <a href="https://www.genrank.com/terms" rel="noopener">이용약관</a> 3조에 따라 출처를 밝혀 인용한다 — <b>출처: GenRank.com</b>.</li>
+    </ul>
+  </section>
+
+  <footer class="data-note">
+    <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
+  </footer>
+</article>
+{% endblock %}

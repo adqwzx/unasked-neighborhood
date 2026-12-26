@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="page page-404">
+  <p class="kicker">404</p>
+  <h1 class="page-title">그런 동네는 없습니다</h1>
+  <p class="page-line">찾으신 주소는 이 지도에 없습니다. 주소가 바뀌었거나, 동네 이름을 잘못 적었을 수 있습니다.</p>
+  <p class="draft-actions">
+    <a class="btn btn-ink" href="{{ root }}">지도로 돌아가기 →</a>
+    <a class="btn btn-ghost" href="{{ root }}#regions">동네 75곳 목록</a>
+    <a class="btn btn-ghost" href="{{ root }}#industries">업종 91개 목록</a>
+  </p>
+</article>
+{% endblock %}

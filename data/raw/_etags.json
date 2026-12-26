@@ -1,0 +1,61 @@
+{
+ "runs_regional": {
+  "url_path": "/runs",
+  "params": {
+   "scope": "regional",
+   "weeks": 12,
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-26T08:37:34+0900",
+  "status": 200
+ },
+ "regions": {
+  "url_path": "/regions",
+  "params": {
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-26T08:37:37+0900",
+  "status": 200
+ },
+ "categories": {
+  "url_path": "/categories",
+  "params": {
+   "limit": 1000,
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-26T08:37:39+0900",
+  "status": 200
+ },
+ "methodology": {
+  "url_path": "/methodology",
+  "params": {
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-26T08:37:42+0900",
+  "status": 200
+ },
+ "models_regional": {
+  "url_path": "/models",
+  "params": {
+   "scope": "regional",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-26T08:37:44+0900",
+  "status": 200
+ },
+ "models_national": {
+  "url_path": "/models",
+  "params": {
+   "scope": "national",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-26T08:37:47+0900",
+  "status": 200
+ }
+}

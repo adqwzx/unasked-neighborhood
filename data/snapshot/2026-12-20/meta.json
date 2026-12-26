@@ -1,0 +1,69 @@
+{
+ "week_start": "2026-12-20",
+ "week_label": "2026-52주",
+ "snapshot_date": "2026-12-26",
+ "methodology_version": "7.2",
+ "endpoints": [
+  "GET /api/v2/runs?language=ko&scope=regional&weeks=12",
+  "GET /api/v2/regions?language=ko",
+  "GET /api/v2/categories?language=ko&limit=1000",
+  "GET /api/v2/models?language=ko&scope=regional",
+  "GET /api/v2/models?language=ko&scope=national",
+  "GET /api/v2/methodology?language=ko",
+  "GET /api/v2/categories/{key}/questions?language=ko&region_id={slug} (5 samples)"
+ ],
+ "raw_files": {
+  "categories.json": {
+   "sha256": "02591c55ab001eda",
+   "bytes": 358774
+  },
+  "methodology.json": {
+   "sha256": "8ee6801e7109fdb1",
+   "bytes": 16804
+  },
+  "models_national.json": {
+   "sha256": "d2ea32c48d1bc8db",
+   "bytes": 4258
+  },
+  "models_regional.json": {
+   "sha256": "fed9ba9f7e9cd586",
+   "bytes": 1555
+  },
+  "q_places-cafes__seoul-seongbuk.json": {
+   "sha256": "725a3c622d06f93e",
+   "bytes": 1019
+  },
+  "q_places-dining__seoul-seongbuk.json": {
+   "sha256": "8421226d041cbdb6",
+   "bytes": 1005
+  },
+  "q_services-beauty-hair__seoul-gangnam.json": {
+   "sha256": "24b73f361d8fa164",
+   "bytes": 1016
+  },
+  "q_services-beauty-hair__seoul-seongbuk.json": {
+   "sha256": "c5726ea44c10d28c",
+   "bytes": 374
+  },
+  "q_services-health-dental__seoul-gangnam.json": {
+   "sha256": "2901c28b0c20337d",
+   "bytes": 1015
+  },
+  "regions.json": {
+   "sha256": "963e1b894c01df00",
+   "bytes": 270699
+  },
+  "runs_regional.json": {
+   "sha256": "901087e75a5bfc9e",
+   "bytes": 4090
+  }
+ },
+ "etag_fetched_at": {
+  "runs_regional": "2026-12-26T08:37:34+0900",
+  "regions": "2026-12-26T08:37:37+0900",
+  "categories": "2026-12-26T08:37:39+0900",
+  "methodology": "2026-12-26T08:37:42+0900",
+  "models_regional": "2026-12-26T08:37:44+0900",
+  "models_national": "2026-12-26T08:37:47+0900"
+ }
+}

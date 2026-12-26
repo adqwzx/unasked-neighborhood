@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Build the static site 「묻지 않은 동네」 into docs/ (GitHub Pages: main branch /docs)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import sys
+from collections import Counter
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import jinja2  # noqa: E402
+
+import fonts  # noqa: E402
+import og  # noqa: E402
+from model import FIELD_ORDER, build_model, week_label_of  # noqa: E402
+
+SITE_URL = "https://adqwzx.github.io/unasked-neighborhood"
+SNAPSHOT_DATE = "2026-12-26"
+OUT = ROOT / "docs"
+TEMPLATES = ROOT / "templates"
+SRC = ROOT / "src"
+
+
+def has_batchim(word: str) -> bool:
+    ch = word.strip()[-1]
+    if "가" <= ch <= "힣":
+        return (ord(ch) - 0xAC00) % 28 > 0
+    return False
+
+
+def josa(word: str, with_b: str, without_b: str) -> str:
+    return with_b if has_batchim(word) else without_b
+
+
+def comma(n) -> str:
+    try:
+        return f"{int(n):,}"
+    except Exception:
+        return str(n)
+
+
+def build():
+    m = build_model()
+    s = m["stats"]
+    w = m["week"]
+    regions = m["regions"]
+    industries = m["industries"]
+    reg_by_slug = m["reg_by_slug"]
+    ind_by_key = m["ind_by_key"]
+
+    fields = m["fields"]
+    provinces = m["provinces"]
+    kst = timezone(timedelta(hours=9))
+
+    # ---------- derived lookups ----------
+    ind_index = {ind["key"]: i for i, ind in enumerate(industries)}
+    regions_in_province_order = [r for p in provinces for r in p["regions"]]
+
+    seoul_regions = []
+    korea_regions = []
+    for r in regions_in_province_order:
+        r["meas_set"] = {lf["key"] for lf in r["leaves"]}
+    for r in regions:
+        r["pair"] = {lf["key"]: lf for lf in r["leaves"]}
+        if r["slug"] in m["seoul_layout"]:
+            r["col"], r["row"] = m["seoul_layout"][r["slug"]]
+            seoul_regions.append(r)
+        else:
+            r["col"], r["row"] = m["korea_layout"][r["slug"]]
+            korea_regions.append(r)
+
+    seoul_regions.sort(key=lambda r: (r["row"], r["col"]))
+    korea_regions.sort(key=lambda r: (r["row"], r["col"]))
+    assert len(seoul_regions) == 25 and len(korea_regions) == 50, (len(seoul_regions), len(korea_regions))
+
+    top_region = regions[0]
+    low_region = regions[-1]
+    seongbuk = reg_by_slug["seoul-seongbuk"]
+    gangnam = reg_by_slug["seoul-gangnam"]
+    seongbuk_keys = seongbuk["meas_set"]
+
+    # ---------- statements ----------
+    for r in regions:
+        pop = r["popular_missing"]
+        base = f"{r['name']}에서는 {s['industries']}개 업종 가운데 {r['count']}개를 묻는다."
+        if r["missing_count"] == 0:
+            r["statement"] = f"{r['name']}{josa(r['name'], '은', '는')} {s['industries']}개 업종을 모두 묻는다."
+        elif len(pop) >= 2:
+            r["statement"] = base + f" 빠진 {r['missing_count']}개에는 {pop[0]['name']}·{pop[1]['name']}처럼 50곳 넘는 동네가 묻는 업종이 {len(pop)}개 들어 있다."
+        elif len(pop) == 1:
+            r["statement"] = base + f" 빠진 {r['missing_count']}개에는 {pop[0]['name']}처럼 50곳 넘는 동네가 묻는 업종도 들어 있다."
+        else:
+            r["statement"] = base + f" 빠진 {r['missing_count']}개는 모두 50곳 미만이 묻는 업종이다."
+        # leaves_view: field order, then coverage
+        lv = []
+        for fk in FIELD_ORDER:
+            items = [ind_by_key[lf["key"]] for lf in r["leaves"] if ind_by_key[lf["key"]]["field"] == fk]
+            items.sort(key=lambda i: (-i["coverage"], i["name"]))
+            for i in items:
+                lf = r["pair"][i["key"]]
+                lv.append({"key": i["key"], "name": i["name"], "field_label": i["field_label"],
+                           "weeks_measured": lf["weeks_measured"], "published": lf["published"], "coverage": i["coverage"]})
+        r["leaves_view"] = lv
+
+    prov_by_name = {p["name"]: p for p in provinces}
+    for r in regions:
+        p = prov_by_name[r["province"]]
+        r["province_obj"] = p
+        r["within_rank"] = [x["slug"] for x in p["regions"]].index(r["slug"]) + 1
+
+    for i in industries:
+        names = [reg_by_slug[sl]["name"] for sl in i["missing_slugs"]]
+        if i["coverage"] == s["regions"]:
+            i["statement"] = f"{i['name']}{josa(i['name'], '은', '는')} {s['regions']}개 동네 모두가 묻는다."
+        else:
+            tail_names = "·".join(names[:4])
+            if i["missing_regions"] <= 4:
+                tail = f" 안 묻는 곳은 {tail_names} {i['missing_regions']}곳이다."
+            else:
+                tail = f" 안 묻는 곳은 {i['missing_regions']}곳이다."
+            i["statement"] = f"{i['name']}{josa(i['name'], '은', '는')} {s['regions']}개 동네 가운데 {i['coverage']}곳이 묻는다." + tail
+
+    # ---------- runs for methodology ----------
+    runs_raw = json.loads((ROOT / "data" / "raw" / "runs_regional.json").read_text(encoding="utf-8"))["runs"]
+    seen_weeks = {}
+    for rn in runs_raw:
+        if rn["scope"] != "regional":
+            continue
+        ws = rn["week_start"]
+        if ws not in seen_weeks or rn["status"] == "completed":
+            seen_weeks[ws] = rn
+    runs_recent = []
+    for ws in sorted(seen_weeks, reverse=True)[:5]:
+        rn = seen_weeks[ws]
+        runs_recent.append({"label": week_label_of(ws), "start": ws, "total": rn["questions_total"], "status": rn["status"]})
+
+    # unpub sentence
+    u = m["summaries"]["unpub_by_industry"]
+    main = [x for x in u if x["n"] > 1]
+    other = [x for x in u if x["n"] == 1]
+    other_txt = ", ".join(f"{reg_by_slug[p['region']]['name']}의 {p['industry']}" for p in m["summaries"]["unpub_pairs"] if p["key"] in {o["key"] for o in other})
+    unpub_sentence = (
+        f"{s['unpublished']}쌍 가운데 {sum(x['n'] for x in main)}쌍이 식당 분야("
+        + ", ".join(f"{x['name']} {x['n']}" for x in main)
+        + ")이고, 나머지 1쌍은 " + other_txt + "다."
+        if len(main) == 5 and sum(x["n"] for x in main) == s["unpublished"] - 1
+        else f"{s['unpublished']}쌍은 " + ", ".join(f"{x['name']} {x['n']}쌍" for x in u) + "이다."
+    )
+
+    # ---------- jinja ----------
+    env = jinja2.Environment(loader=jinja2.FileSystemLoader(str(TEMPLATES)), autoescape=True, trim_blocks=False, lstrip_blocks=False)
+    env.filters["comma"] = comma
+
+    def render(name: str, ctx: dict) -> str:
+        return env.get_template(name).render(**ctx)
+
+    base_ctx = {
+        "m": m, "s": s, "w": w, "fields": fields, "provinces": provinces, "industries": industries,
+        "SITE_URL": SITE_URL, "SNAPSHOT_DATE": SNAPSHOT_DATE,
+    }
+    written: list[str] = []
+    texts: list[str] = []
+
+    def write(rel: str, content: str) -> None:
+        p = OUT / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        written.append(rel)
+        if rel.endswith(".html"):
+            texts.append(content)
+
+    # ---------- assets ----------
+    def copy_assets() -> None:
+        (OUT / "assets").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(SRC / "style.css", OUT / "assets" / "style.css")
+        shutil.copyfile(SRC / "app.js", OUT / "assets" / "app.js")
+        texts.append((SRC / "app.js").read_text(encoding="utf-8"))
+        (OUT / "assets" / "favicon.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+            '<rect width="64" height="64" fill="#16150f"/>'
+            '<rect x="14" y="14" width="36" height="36" fill="none" stroke="#f3efe4" stroke-width="4"/>'
+            '<rect x="26" y="26" width="12" height="12" fill="#bf3625"/>'
+            "</svg>", encoding="utf-8")
+        (OUT / ".nojekyll").write_text("", encoding="utf-8")
+
+    copy_assets()
+
+    # ---------- home ----------
+    atlas = {}
+    for r in regions:
+        ms = [[x["name"], x["coverage"]] for x in r["missing_sorted"][:4]]
+        atlas[r["slug"]] = {
+            "short": r["short"], "full": r["full_title"], "count": r["count"], "missing": r["missing_count"],
+            "published": r["published"], "unpublished": r["unpublished"], "miss": ms,
+            "missMore": max(0, r["missing_count"] - len(ms)),
+        }
+    gap_regions = {}
+    for r in regions_in_province_order:
+        gap_regions[r["slug"]] = {
+            "short": r["short"], "name": r["name"], "full": r["full_title"],
+            "l": [[ind_index[lf["key"]], 1 if lf["published"] else 0, lf["weeks_measured"]] for lf in r["leaves"]],
+        }
+    gap_payload = {
+        "root": "",
+        "regions": gap_regions,
+        "industries": [[i["key"], i["name"], i["proposal_name"], i["coverage"]] for i in industries],
+    }
+    page = {
+        "title": "묻지 않은 동네 — 강남 59개, 성북 4개. 75개 동네 AI 질문 커버리지 지도",
+        "description": f"GenRank.com 지역 지수 {w["label"]}. {s['regions']}개 동네 × {s['industries']}개 업종, {comma(s['pairs'])}개 질문 쌍을 동네·업종별로 뒤집어 어느 동네에 어떤 업종의 질문이 없는지(구멍) 보고, GenRank.com 질문 제안 문장까지 만든다. 출처: GenRank.com",
+        "canonical": SITE_URL + "/",
+        "og_image": SITE_URL + "/og/home.png",
+        "og_title": "묻지 않은 동네 — 강남 59개, 성북 4개",
+    }
+    home_html = render("index.html", dict(base_ctx, root="", page=page, seoul_regions=seoul_regions, korea_regions=korea_regions,
+                                           top_region=top_region, low_region=low_region, seongbuk=seongbuk, seongbuk_keys=seongbuk_keys,
+                                           gangnam=gangnam, atlas_json=json.dumps(atlas, ensure_ascii=False, separators=(",", ":")),
+                                           gap_json=json.dumps(gap_payload, ensure_ascii=False, separators=(",", ":")),
+                                           unpub_top="식당 75·한식당 59·양식당 47·중식당 46·일식당 37, 그리고 군포시 비뇨의학과 1"))
+    write("index.html", home_html)
+
+    # ---------- regions ----------
+    for r in regions:
+        root = "../../"
+        page = {
+            "title": f"{r['list_name']} — {s['industries']}개 업종 가운데 {r['count']}개를 묻는다 | 묻지 않은 동네",
+            "description": f"{r['full_title']}{josa(r['full_title'], '은', '는')} GenRank.com 지역 지수 {s['industries']}개 업종 가운데 {r['count']}개 업종 질문을 갖고 있다. 빠진 {r['missing_count']}개 업종 목록과 GenRank.com 질문 제안용 문장 초안. {w["label"]} · 출처: GenRank.com",
+            "canonical": f"{SITE_URL}/r/{r['slug']}/",
+            "og_image": f"{SITE_URL}/og/r-{r['slug']}.png",
+            "og_type": "article",
+            "og_title": f"{r['list_name']} — {s['industries']}개 업종 가운데 {r['count']}개를 묻는다",
+        }
+        propose = {"short": r["short"], "drafts": {i["key"]: f"{r['short']} {i['proposal_name']} 추천해 줘" for i in r["missing_sorted"]}}
+        html = render("region.html", dict(base_ctx, root=root, page=page, r=r, region_keys=r["meas_set"],
+                                          province=r["province_obj"], within_rank=r["within_rank"], province_top=max(x["count"] for x in r["province_obj"]["regions"]),
+                                          propose_json=json.dumps(propose, ensure_ascii=False, separators=(",", ":"))))
+        write(f"r/{r['slug']}/index.html", html)
+
+    # ---------- industries ----------
+    for i in industries:
+        root = "../../"
+        page = {
+            "title": f"{i['name']} — {s['regions']}개 동네 가운데 {i['coverage']}곳이 묻는다 | 묻지 않은 동네",
+            "description": f"{i['name']}{josa(i['name'], '은', '는')} GenRank.com 지역 지수에 {s['regions']}개 동네 가운데 {i['coverage']}곳이 질문을 갖고 있다. 안 묻는 동네 {i['missing_regions']}곳과 질문 제안 안내. {w["label"]} · 출처: GenRank.com",
+            "canonical": f"{SITE_URL}/u/{i['key']}/",
+            "og_image": f"{SITE_URL}/og/u-{i['key']}.png",
+            "og_type": "article",
+            "og_title": f"{i['name']} — {s['regions']}개 동네 가운데 {i['coverage']}곳이 묻는다",
+        }
+        cover_cells = [{"slug": r["slug"], "short": r["short"], "name": r["name"], "covered": r["slug"] in set(i["regions"])} for r in regions_in_province_order]
+        missing_list = [r for r in regions_in_province_order if r["slug"] in set(i["missing_slugs"])]
+        prov_cover = []
+        for p in provinces:
+            tot = len(p["regions"])
+            cov = sum(1 for r in p["regions"] if r["slug"] in set(i["regions"]))
+            prov_cover.append({"name": p["name"], "covered": cov, "total": tot, "pct": round(cov / tot * 100)})
+        html = render("industry.html", dict(base_ctx, root=root, page=page, i=i, cover_cells=cover_cells,
+                                            missing_list=missing_list, province_cover=prov_cover))
+        write(f"u/{i['key']}/index.html", html)
+
+    # ---------- matrix ----------
+    field_max = {}
+    field_counts = {}
+    for r in regions:
+        c = Counter(ind_by_key[lf["key"]]["field"] for lf in r["leaves"])
+        field_counts[r["slug"]] = c
+        for fk, n in c.items():
+            field_max[fk] = max(field_max.get(fk, 0), n)
+    field_cols = [{"key": f["key"], "short": f["short"], "label": f["label"], "n": f["n"]} for f in fields]
+    matrix_groups = []
+    for p in provinces:
+        rows = []
+        for r in p["regions"]:
+            cells = []
+            for f in fields:
+                n = field_counts[r["slug"]].get(f["key"], 0)
+                if n == 0:
+                    cls = "mx-h0"
+                else:
+                    ratio = n / max(1, field_max[f["key"]])
+                    cls = "mx-h1" if ratio <= 0.25 else "mx-h2" if ratio <= 0.5 else "mx-h3" if ratio <= 0.75 else "mx-h4"
+                cells.append({"n": n, "cls": cls})
+            rows.append({"slug": r["slug"], "list_name": r["list_name"], "count": r["count"], "cells": cells})
+        matrix_groups.append({"province": p["name"], "avg": p["avg"], "regions": rows})
+    page = {
+        "title": f"커버리지 매트릭스 — {s['regions']}개 동네 × {len(fields)}개 분야 | 묻지 않은 동네",
+        "description": f"동네 {s['regions']}곳과 분야 {len(fields)}개(의료·뷰티·교육·홈·법률·자동차·돌봄·웨딩·피트니스·반려동물·전문·카페·식당·여행·장소·부동산·이사)의 커버리지 표. 칸의 숫자는 그 동네가 그 분야에서 묻는 업종 수. GenRank.com 지역 지수 {w["label"]} · 출처: GenRank.com",
+        "canonical": f"{SITE_URL}/matrix/",
+        "og_image": f"{SITE_URL}/og/matrix.png",
+    }
+    write("matrix/index.html", render("matrix.html", dict(base_ctx, root="../", page=page, field_cols=field_cols, matrix_groups=matrix_groups)))
+
+    # ---------- methodology ----------
+    page = {
+        "title": "방법론과 데이터 — GenRank.com API v2로 세는 법 | 묻지 않은 동네",
+        "description": f"{s['regions']}개 동네·{s['industries']}개 업종·{comma(s['pairs'])}쌍은 어떻게 셌나. 쓴 GenRank.com API v2 경로, 측정 주 {w["label"]}, 방법론 v{m['methodology']['version']}, 한계, 주간 갱신, AI 사용 범위.",
+        "canonical": f"{SITE_URL}/methodology/",
+        "og_image": f"{SITE_URL}/og/methodology.png",
+    }
+    write("methodology/index.html", render("methodology.html", dict(base_ctx, root="../", page=page, runs_recent=runs_recent,
+                                                                    top_region=top_region, low_region=low_region, unpub_sentence=unpub_sentence)))
+
+    # ---------- 404 ----------
+    page = {
+        "title": "404 — 그런 동네는 없습니다 | 묻지 않은 동네",
+        "description": "찾으신 주소는 이 지도에 없습니다.",
+        "canonical": SITE_URL + "/404.html",
+        "og_image": SITE_URL + "/og/home.png",
+        "robots": "noindex,follow",
+    }
+    write("404.html", render("404.html", dict(base_ctx, root="/unasked-neighborhood/", page=page)))
+
+    # ---------- sitemap / robots ----------
+    urls = [SITE_URL + "/", f"{SITE_URL}/matrix/", f"{SITE_URL}/methodology/"]
+    urls += [f"{SITE_URL}/r/{r['slug']}/" for r in regions]
+    urls += [f"{SITE_URL}/u/{i['key']}/" for i in industries]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        sm.append(f"<url><loc>{u}</loc><lastmod>{SNAPSHOT_DATE}</lastmod></url>")
+    sm.append("</urlset>")
+    (OUT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+
+    # ---------- fonts (subset to characters actually used) + OG cards ----------
+    have_fonts = all((ROOT / "fonts-src" / f).exists() for f in ("NotoSerifKR-VF.ttf", "NotoSansKR-VF.ttf"))
+    if have_fonts:
+        all_text = "\n".join(texts)
+        sizes = fonts.subset_woff2(all_text, OUT / "assets")
+        print("[fonts]", {k: f"{v // 1024} KB" for k, v in sizes.items()})
+
+        og_dir = OUT / "og"
+        if og_dir.exists():
+            shutil.rmtree(og_dir)
+        og.save(og.home(w["label"], w["start"], s), og_dir / "home.png")
+        og.save(og.methodology(w["label"], w["start"]), og_dir / "methodology.png")
+        og.save(og.matrix_card(w["label"], w["start"], s, len(fields)), og_dir / "matrix.png")
+        for r in regions:
+            kicker = f"동네 · {r['province']}"
+            og.save(og.region(r["short"], r["full_title"], r["count"], s["industries"], r["missing_count"], w["label"], w["start"], kicker), og_dir / f"r-{r['slug']}.png")
+        for i in industries:
+            og.save(og.industry(i["name"], i["field_label"], i["coverage"], s["regions"], w["label"], w["start"]), og_dir / f"u-{i['key']}.png")
+        print(f"[og] {len(list(og_dir.glob('*.png')))} cards")
+    else:
+        print("[fonts+og] fonts-src variable fonts missing — kept existing docs/assets/fonts and docs/og (see README)")
+
+    # ---------- snapshot ----------
+    snap_dir = ROOT / "data" / "snapshot" / w["start"]
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    snap = {
+        "week": {"week_start": w["start"], "week_label": w["label"], "methodology_version": m["methodology"]["version"]},
+        "stats": s,
+        "regions": [{"slug": r["slug"], "name": r["name"], "count": r["count"], "published": r["published"],
+                     "leaves": [{"key": lf["key"], "published": lf["published"], "weeks_measured": lf["weeks_measured"]} for lf in r["leaves"]]} for r in regions],
+        "industries": [{"key": i["key"], "name": i["name"], "coverage": i["coverage"], "published": i["published"]} for i in industries],
+    }
+    (snap_dir / "snapshot.json").write_text(json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8")
+    raw_dir = ROOT / "data" / "raw"
+    etags = json.loads((raw_dir / "_etags.json").read_text(encoding="utf-8")) if (raw_dir / "_etags.json").exists() else {}
+    meta = {
+        "week_start": w["start"], "week_label": w["label"], "snapshot_date": SNAPSHOT_DATE,
+        "methodology_version": m["methodology"]["version"],
+        "endpoints": ["GET /api/v2/runs?language=ko&scope=regional&weeks=12", "GET /api/v2/regions?language=ko",
+                      "GET /api/v2/categories?language=ko&limit=1000", "GET /api/v2/models?language=ko&scope=regional",
+                      "GET /api/v2/models?language=ko&scope=national", "GET /api/v2/methodology?language=ko",
+                      "GET /api/v2/categories/{key}/questions?language=ko&region_id={slug} (5 samples)"],
+        "raw_files": {p.name: {"sha256": hashlib.sha256(p.read_bytes()).hexdigest()[:16], "bytes": p.stat().st_size} for p in sorted(raw_dir.glob("*.json")) if p.name != "_etags.json"},
+        "etag_fetched_at": {k: v.get("fetched_at") for k, v in etags.items() if isinstance(v, dict)},
+    }
+    (snap_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # ---------- report ----------
+    total_bytes = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
+    print(f"[build] wrote {len(written)} html files, {len(urls)} sitemap urls, total {total_bytes / 1024 / 1024:.1f} MB in docs/")
+    return m
+
+
+if __name__ == "__main__":
+    build()

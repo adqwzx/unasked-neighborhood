@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="page page-industry">
+  <nav class="crumbs" aria-label="위치"><a href="{{ root }}">홈</a><span aria-hidden="true">/</span><span>업종</span><span aria-hidden="true">/</span><span aria-current="page">{{ i.name }}</span></nav>
+
+  <header class="page-head">
+    <p class="kicker">업종 · {{ i.field_label }}</p>
+    <h1 class="page-title">{{ i.name }}</h1>
+    <p class="page-line">{{ i.statement }}</p>
+    <dl class="tally tally-4">
+      <div><dt>묻는 동네</dt><dd>{{ i.coverage }}</dd></div>
+      <div><dt>빠진 동네</dt><dd>{{ i.missing_regions }}</dd></div>
+      <div><dt>발행 기준 통과</dt><dd>{{ i.published }}</dd></div>
+      <div><dt>91개 업종 중</dt><dd>{{ i.rank }}위</dd></div>
+    </dl>
+  </header>
+
+  <section class="reg-sec" id="coverage">
+    <h2 class="h-sec">75개 동네 — 묻는 곳과 안 묻는 곳</h2>
+    <p class="sec-lede">칸 이름을 누르면 그 동네 페이지로 간다. 검은 칸이 이 업종을 묻는 동네, 붉은 테두리 칸이 안 묻는 동네다.</p>
+    <div class="cover-grid" role="list">
+      {% for c in cover_cells %}
+      <a role="listitem" class="cchip{% if c.covered %} on{% endif %}" href="{{ root }}r/{{ c.slug }}/" aria-label="{{ c.name }} {% if c.covered %}묻는다{% else %}안 묻는다{% endif %}">{{ c.short }}</a>
+      {% endfor %}
+    </div>
+    <ul class="legend legend-inline">
+      <li><i class="sw t5"></i>묻는다 {{ i.coverage }}곳</li>
+      <li><i class="sw t1"></i>안 묻는다 {{ i.missing_regions }}곳</li>
+    </ul>
+  </section>
+
+  {% if missing_list %}
+  <section class="reg-sec" id="missing">
+    <h2 class="h-sec">안 묻는 동네 <span class="h-n">{{ i.missing_regions }}</span></h2>
+    <ul class="miss-regions">
+      {% for r in missing_list %}
+      <li><a href="{{ root }}r/{{ r.slug }}/"><span class="nm">{{ r.list_name }}</span><span class="sub">{{ r.province }} · {{ r.count }}개 업종</span></a><a class="prop" href="{{ root }}r/{{ r.slug }}/#propose">이 동네에 제안 →</a></li>
+      {% endfor %}
+    </ul>
+    <p class="note">이 동네들에는 ‘{{ i.name }}’ 지역 질문이 없다. 동네 페이지의 제안 칸에서 <b>{{ i.proposal_name }}</b> 질문 초안을 복사해 <a href="https://www.genrank.com/ko-kr/proposals" rel="noopener">GenRank.com 질문 제안</a>에 붙일 수 있다.</p>
+  </section>
+  {% endif %}
+
+  <section class="reg-sec" id="by-province">
+    <h2 class="h-sec">시도별로 보면</h2>
+    <div class="tbl-wrap">
+    <table class="tbl tbl-prov">
+      <thead><tr><th scope="col">시도</th><th scope="col" class="num">묻는 동네</th><th scope="col" class="num">곳</th></tr></thead>
+      <tbody>
+        {% for p in province_cover %}
+        <tr><th scope="row">{{ p.name }}</th><td class="num">{{ p.covered }} / {{ p.total }}</td><td class="num">{{ p.pct }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="data-note">
+    <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
+    <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/c/{{ i.key }}" rel="noopener">genrank.com/ko-kr/c/{{ i.key }} ↗</a>. 이 업종을 묻는 동네의 질문 주소는 <code>{{ i.key }}--{동네}</code> 꼴이다.</p>
+  </footer>
+</article>
+{% endblock %}
