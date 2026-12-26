@@ -1,58 +1,63 @@
 name: weekly-snapshot
-
 # 매주 월요일 06:00 KST (일요일 21:00 UTC) — 일요일(KST)은 측정일이라 하루 한도가 낮으므로 월요일 아침에 돈다.
 # 저장소 시크릿 GENRANK_API_KEY 가 없으면 이 작업은 조용히 건너뛴다(실패하지 않음).
 on:
   schedule:
     - cron: "0 21 * * 0"
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   refresh:
-    if: ${{ secrets.GENRANK_API_KEY != '' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check for the GenRank API key secret
+        id: gate
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          if [ -z "$GENRANK_API_KEY" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "GENRANK_API_KEY secret is not set — skipping quietly."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Checkout
+        if: steps.gate.outputs.run == 'true'
         uses: actions/checkout@v4
-
       - name: Set up Python
+        if: steps.gate.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
         run: pip install -r requirements.txt
-
       - name: Check for a newly completed regional week
         id: check
+        if: steps.gate.outputs.run == 'true'
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: |
           echo "new=$(python3 scripts/check_new_week.py)" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
-
       - name: Fetch Noto KR variable fonts (OFL) for OG cards + woff2 subset
-        if: steps.check.outputs.new == 'true'
+        if: steps.gate.outputs.run == 'true' && steps.check.outputs.new == 'true'
         run: |
           mkdir -p fonts-src
           curl -fsSL -o fonts-src/NotoSerifKR-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifkr/NotoSerifKR%5Bwght%5D.ttf"
           curl -fsSL -o fonts-src/NotoSansKR-VF.ttf  "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
           curl -fsSL -o fonts-src/OFL-NotoSerifKR.txt "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifkr/OFL.txt"
           curl -fsSL -o fonts-src/OFL-NotoSansKR.txt  "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt"
-
       - name: Fetch the new week and rebuild the site
-        if: steps.check.outputs.new == 'true'
+        if: steps.gate.outputs.run == 'true' && steps.check.outputs.new == 'true'
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: |
           python3 scripts/fetch.py
           python3 scripts/build.py
-
       - name: Commit snapshot and docs/
-        if: steps.check.outputs.new == 'true'
+        if: steps.gate.outputs.run == 'true' && steps.check.outputs.new == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -63,3 +68,6 @@ jobs:
             git commit -m "data: weekly snapshot $(date -u +%F)"
             git push
           fi
+
+
+
