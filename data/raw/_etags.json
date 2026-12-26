@@ -7,7 +7,7 @@
    "language": "ko"
   },
   "etag": null,
-  "fetched_at": "2026-12-26T08:37:34+0900",
+  "fetched_at": "2026-12-27T08:47:46+0900",
   "status": 200
  },
  "regions": {
@@ -16,7 +16,7 @@
    "language": "ko"
   },
   "etag": null,
-  "fetched_at": "2026-12-26T08:37:37+0900",
+  "fetched_at": "2026-12-27T08:47:49+0900",
   "status": 200
  },
  "categories": {
@@ -26,7 +26,7 @@
    "language": "ko"
   },
   "etag": null,
-  "fetched_at": "2026-12-26T08:37:39+0900",
+  "fetched_at": "2026-12-27T08:47:52+0900",
   "status": 200
  },
  "methodology": {
@@ -35,7 +35,7 @@
    "language": "ko"
   },
   "etag": null,
-  "fetched_at": "2026-12-26T08:37:42+0900",
+  "fetched_at": "2026-12-27T08:47:54+0900",
   "status": 200
  },
  "models_regional": {
@@ -45,7 +45,7 @@
    "language": "ko"
   },
   "etag": null,
-  "fetched_at": "2026-12-26T08:37:44+0900",
+  "fetched_at": "2026-12-27T08:47:56+0900",
   "status": 200
  },
  "models_national": {
@@ -55,7 +55,7 @@
    "language": "ko"
   },
   "etag": null,
-  "fetched_at": "2026-12-26T08:37:47+0900",
+  "fetched_at": "2026-12-27T08:47:59+0900",
   "status": 200
  }
 }

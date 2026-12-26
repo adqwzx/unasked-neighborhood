@@ -1,0 +1,3788 @@
+{
+ "has_prev": true,
+ "prev_label": "2026-52주",
+ "prev_start": "2026-12-20",
+ "prev_published": 3326,
+ "prev_unpublished": 265,
+ "prev_pairs": 3591,
+ "prev_published_pct": 92.6,
+ "published_delta": 264,
+ "pairs_delta": 0,
+ "newly_published_n": 265,
+ "newly_unpublished_n": 1,
+ "newly_published": [
+  {
+   "slug": "daegu",
+   "short": "대구",
+   "region": "대구광역시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daegu",
+   "short": "대구",
+   "region": "대구광역시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daegu",
+   "short": "대구",
+   "region": "대구광역시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daegu",
+   "short": "대구",
+   "region": "대구광역시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daegu",
+   "short": "대구",
+   "region": "대구광역시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daejeon",
+   "short": "대전",
+   "region": "대전광역시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daejeon",
+   "short": "대전",
+   "region": "대전광역시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daejeon",
+   "short": "대전",
+   "region": "대전광역시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daejeon",
+   "short": "대전",
+   "region": "대전광역시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daejeon",
+   "short": "대전",
+   "region": "대전광역시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan",
+   "short": "부산",
+   "region": "부산광역시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan",
+   "short": "부산",
+   "region": "부산광역시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan",
+   "short": "부산",
+   "region": "부산광역시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan",
+   "short": "부산",
+   "region": "부산광역시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan",
+   "short": "부산",
+   "region": "부산광역시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju",
+   "short": "광주",
+   "region": "광주광역시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju",
+   "short": "광주",
+   "region": "광주광역시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju",
+   "short": "광주",
+   "region": "광주광역시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju",
+   "short": "광주",
+   "region": "광주광역시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju",
+   "short": "광주",
+   "region": "광주광역시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-suwon",
+   "short": "수원",
+   "region": "수원시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-suwon",
+   "short": "수원",
+   "region": "수원시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-suwon",
+   "short": "수원",
+   "region": "수원시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-suwon",
+   "short": "수원",
+   "region": "수원시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-suwon",
+   "short": "수원",
+   "region": "수원시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon",
+   "short": "인천",
+   "region": "인천광역시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon",
+   "short": "인천",
+   "region": "인천광역시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon",
+   "short": "인천",
+   "region": "인천광역시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon",
+   "short": "인천",
+   "region": "인천광역시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon",
+   "short": "인천",
+   "region": "인천광역시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeonju",
+   "short": "전주",
+   "region": "전주시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeonju",
+   "short": "전주",
+   "region": "전주시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeonju",
+   "short": "전주",
+   "region": "전주시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeonju",
+   "short": "전주",
+   "region": "전주시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeonju",
+   "short": "전주",
+   "region": "전주시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheongju",
+   "short": "청주",
+   "region": "청주시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheongju",
+   "short": "청주",
+   "region": "청주시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheongju",
+   "short": "청주",
+   "region": "청주시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheongju",
+   "short": "청주",
+   "region": "청주시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheongju",
+   "short": "청주",
+   "region": "청주시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheonan",
+   "short": "천안",
+   "region": "천안시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheonan",
+   "short": "천안",
+   "region": "천안시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheonan",
+   "short": "천안",
+   "region": "천안시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheonan",
+   "short": "천안",
+   "region": "천안시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "cheonan",
+   "short": "천안",
+   "region": "천안시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "ulsan",
+   "short": "울산",
+   "region": "울산광역시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "ulsan",
+   "short": "울산",
+   "region": "울산광역시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "ulsan",
+   "short": "울산",
+   "region": "울산광역시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "ulsan",
+   "short": "울산",
+   "region": "울산광역시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "ulsan",
+   "short": "울산",
+   "region": "울산광역시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ansan",
+   "short": "안산",
+   "region": "안산시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ansan",
+   "short": "안산",
+   "region": "안산시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ansan",
+   "short": "안산",
+   "region": "안산시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ansan",
+   "short": "안산",
+   "region": "안산시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ansan",
+   "short": "안산",
+   "region": "안산시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "changwon",
+   "short": "창원",
+   "region": "창원시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "changwon",
+   "short": "창원",
+   "region": "창원시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "changwon",
+   "short": "창원",
+   "region": "창원시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "changwon",
+   "short": "창원",
+   "region": "창원시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "changwon",
+   "short": "창원",
+   "region": "창원시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-pyeongtaek",
+   "short": "평택",
+   "region": "평택시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-pyeongtaek",
+   "short": "평택",
+   "region": "평택시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-pyeongtaek",
+   "short": "평택",
+   "region": "평택시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-pyeongtaek",
+   "short": "평택",
+   "region": "평택시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-pyeongtaek",
+   "short": "평택",
+   "region": "평택시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "wonju",
+   "short": "원주",
+   "region": "원주시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "wonju",
+   "short": "원주",
+   "region": "원주시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "wonju",
+   "short": "원주",
+   "region": "원주시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "wonju",
+   "short": "원주",
+   "region": "원주시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "wonju",
+   "short": "원주",
+   "region": "원주시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bucheon",
+   "short": "부천",
+   "region": "부천시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bucheon",
+   "short": "부천",
+   "region": "부천시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bucheon",
+   "short": "부천",
+   "region": "부천시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bucheon",
+   "short": "부천",
+   "region": "부천시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bucheon",
+   "short": "부천",
+   "region": "부천시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-dongtan",
+   "short": "동탄",
+   "region": "화성시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-dongtan",
+   "short": "동탄",
+   "region": "화성시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-dongtan",
+   "short": "동탄",
+   "region": "화성시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-dongtan",
+   "short": "동탄",
+   "region": "화성시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-dongtan",
+   "short": "동탄",
+   "region": "화성시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ilsan",
+   "short": "일산",
+   "region": "고양시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ilsan",
+   "short": "일산",
+   "region": "고양시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ilsan",
+   "short": "일산",
+   "region": "고양시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ilsan",
+   "short": "일산",
+   "region": "고양시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-ilsan",
+   "short": "일산",
+   "region": "고양시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-uijeongbu",
+   "short": "의정부",
+   "region": "의정부시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-uijeongbu",
+   "short": "의정부",
+   "region": "의정부시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-uijeongbu",
+   "short": "의정부",
+   "region": "의정부시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-uijeongbu",
+   "short": "의정부",
+   "region": "의정부시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "pohang",
+   "short": "포항",
+   "region": "포항시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "pohang",
+   "short": "포항",
+   "region": "포항시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "pohang",
+   "short": "포항",
+   "region": "포항시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "pohang",
+   "short": "포항",
+   "region": "포항시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "pohang",
+   "short": "포항",
+   "region": "포항시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gangneung",
+   "short": "강릉",
+   "region": "강릉시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gangneung",
+   "short": "강릉",
+   "region": "강릉시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gangneung",
+   "short": "강릉",
+   "region": "강릉시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gangneung",
+   "short": "강릉",
+   "region": "강릉시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gangneung",
+   "short": "강릉",
+   "region": "강릉시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gumi",
+   "short": "구미",
+   "region": "구미시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gumi",
+   "short": "구미",
+   "region": "구미시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gumi",
+   "short": "구미",
+   "region": "구미시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gumi",
+   "short": "구미",
+   "region": "구미시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gumi",
+   "short": "구미",
+   "region": "구미시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gimhae",
+   "short": "김해",
+   "region": "김해시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gimhae",
+   "short": "김해",
+   "region": "김해시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gimhae",
+   "short": "김해",
+   "region": "김해시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gimhae",
+   "short": "김해",
+   "region": "김해시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gimhae",
+   "short": "김해",
+   "region": "김해시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "sejong",
+   "short": "세종",
+   "region": "세종특별자치시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "sejong",
+   "short": "세종",
+   "region": "세종특별자치시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "sejong",
+   "short": "세종",
+   "region": "세종특별자치시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "sejong",
+   "short": "세종",
+   "region": "세종특별자치시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "sejong",
+   "short": "세종",
+   "region": "세종특별자치시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "suncheon",
+   "short": "순천",
+   "region": "순천시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "suncheon",
+   "short": "순천",
+   "region": "순천시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "suncheon",
+   "short": "순천",
+   "region": "순천시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "suncheon",
+   "short": "순천",
+   "region": "순천시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "suncheon",
+   "short": "순천",
+   "region": "순천시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jinju",
+   "short": "진주",
+   "region": "진주시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jinju",
+   "short": "진주",
+   "region": "진주시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jinju",
+   "short": "진주",
+   "region": "진주시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jinju",
+   "short": "진주",
+   "region": "진주시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jinju",
+   "short": "진주",
+   "region": "진주시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "chuncheon",
+   "short": "춘천",
+   "region": "춘천시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "chuncheon",
+   "short": "춘천",
+   "region": "춘천시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "chuncheon",
+   "short": "춘천",
+   "region": "춘천시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "chuncheon",
+   "short": "춘천",
+   "region": "춘천시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "chuncheon",
+   "short": "춘천",
+   "region": "춘천시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangnam",
+   "short": "강남",
+   "region": "강남구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangnam",
+   "short": "강남",
+   "region": "강남구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangnam",
+   "short": "강남",
+   "region": "강남구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangnam",
+   "short": "강남",
+   "region": "강남구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangnam",
+   "short": "강남",
+   "region": "강남구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gimpo",
+   "short": "김포",
+   "region": "김포시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gimpo",
+   "short": "김포",
+   "region": "김포시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gimpo",
+   "short": "김포",
+   "region": "김포시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gimpo",
+   "short": "김포",
+   "region": "김포시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yangsan",
+   "short": "양산",
+   "region": "양산시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yangsan",
+   "short": "양산",
+   "region": "양산시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yangsan",
+   "short": "양산",
+   "region": "양산시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yangsan",
+   "short": "양산",
+   "region": "양산시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "iksan",
+   "short": "익산",
+   "region": "익산시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "iksan",
+   "short": "익산",
+   "region": "익산시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "iksan",
+   "short": "익산",
+   "region": "익산시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "iksan",
+   "short": "익산",
+   "region": "익산시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeju",
+   "short": "제주",
+   "region": "제주특별자치도",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeju",
+   "short": "제주",
+   "region": "제주특별자치도",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeju",
+   "short": "제주",
+   "region": "제주특별자치도",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeju",
+   "short": "제주",
+   "region": "제주특별자치도",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "jeju",
+   "short": "제주",
+   "region": "제주특별자치도",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-songdo",
+   "short": "송도",
+   "region": "연수구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-songdo",
+   "short": "송도",
+   "region": "연수구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-songdo",
+   "short": "송도",
+   "region": "연수구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-songdo",
+   "short": "송도",
+   "region": "연수구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-songdo",
+   "short": "송도",
+   "region": "연수구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "mokpo",
+   "short": "목포",
+   "region": "목포시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "mokpo",
+   "short": "목포",
+   "region": "목포시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "mokpo",
+   "short": "목포",
+   "region": "목포시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "mokpo",
+   "short": "목포",
+   "region": "목포시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "asan",
+   "short": "아산",
+   "region": "아산시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "asan",
+   "short": "아산",
+   "region": "아산시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "asan",
+   "short": "아산",
+   "region": "아산시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yeosu",
+   "short": "여수",
+   "region": "여수시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yeosu",
+   "short": "여수",
+   "region": "여수시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yeosu",
+   "short": "여수",
+   "region": "여수시",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yeosu",
+   "short": "여수",
+   "region": "여수시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "yeosu",
+   "short": "여수",
+   "region": "여수시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-yongin",
+   "short": "용인",
+   "region": "용인시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-yongin",
+   "short": "용인",
+   "region": "용인시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-yongin",
+   "short": "용인",
+   "region": "용인시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-yongin",
+   "short": "용인",
+   "region": "용인시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-paju",
+   "short": "파주",
+   "region": "파주시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-paju",
+   "short": "파주",
+   "region": "파주시",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-paju",
+   "short": "파주",
+   "region": "파주시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-paju",
+   "short": "파주",
+   "region": "파주시",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bundang",
+   "short": "분당",
+   "region": "성남시 분당구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bundang",
+   "short": "분당",
+   "region": "성남시 분당구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bundang",
+   "short": "분당",
+   "region": "성남시 분당구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bundang",
+   "short": "분당",
+   "region": "성남시 분당구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-bundang",
+   "short": "분당",
+   "region": "성남시 분당구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-haeundae",
+   "short": "해운대",
+   "region": "해운대구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-haeundae",
+   "short": "해운대",
+   "region": "해운대구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-haeundae",
+   "short": "해운대",
+   "region": "해운대구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-haeundae",
+   "short": "해운대",
+   "region": "해운대구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-haeundae",
+   "short": "해운대",
+   "region": "해운대구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-bupyeong",
+   "short": "부평",
+   "region": "부평구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-bupyeong",
+   "short": "부평",
+   "region": "부평구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-bupyeong",
+   "short": "부평",
+   "region": "부평구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "incheon-bupyeong",
+   "short": "부평",
+   "region": "부평구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-guri",
+   "short": "구리",
+   "region": "구리시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-guri",
+   "short": "구리",
+   "region": "구리시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-hanam",
+   "short": "하남",
+   "region": "하남시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-hanam",
+   "short": "하남",
+   "region": "하남시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gwangmyeong",
+   "short": "광명",
+   "region": "광명시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gwangmyeong",
+   "short": "광명",
+   "region": "광명시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-namyangju",
+   "short": "다산",
+   "region": "남양주시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-namyangju",
+   "short": "다산",
+   "region": "남양주시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-nowon",
+   "short": "노원",
+   "region": "노원구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-nowon",
+   "short": "노원",
+   "region": "노원구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-songpa",
+   "short": "송파",
+   "region": "송파구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-songpa",
+   "short": "송파",
+   "region": "송파구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-siheung",
+   "short": "시흥",
+   "region": "시흥시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-siheung",
+   "short": "시흥",
+   "region": "시흥시",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yangcheon",
+   "short": "목동",
+   "region": "양천구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yeongdeungpo",
+   "short": "영등포",
+   "region": "영등포구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yeongdeungpo",
+   "short": "영등포",
+   "region": "영등포구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yeongdeungpo",
+   "short": "영등포",
+   "region": "영등포구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-seomyeon",
+   "short": "서면",
+   "region": "부산진구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-seomyeon",
+   "short": "서면",
+   "region": "부산진구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-seomyeon",
+   "short": "서면",
+   "region": "부산진구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-seomyeon",
+   "short": "서면",
+   "region": "부산진구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "busan-seomyeon",
+   "short": "서면",
+   "region": "부산진구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gunpo",
+   "short": "산본",
+   "region": "군포시",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-gunpo",
+   "short": "산본",
+   "region": "군포시",
+   "key": "services-health-urology",
+   "name": "비뇨의학과",
+   "kind": "published"
+  },
+  {
+   "slug": "daegu-suseong",
+   "short": "수성구",
+   "region": "수성구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daegu-suseong",
+   "short": "수성구",
+   "region": "수성구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gg-anyang",
+   "short": "평촌",
+   "region": "안양시 동안구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yongsan",
+   "short": "용산",
+   "region": "용산구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yongsan",
+   "short": "용산",
+   "region": "용산구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yongsan",
+   "short": "용산",
+   "region": "용산구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yongsan",
+   "short": "용산",
+   "region": "용산구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-yongsan",
+   "short": "용산",
+   "region": "용산구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gwangjin",
+   "short": "건대",
+   "region": "광진구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gwangjin",
+   "short": "건대",
+   "region": "광진구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gwangjin",
+   "short": "건대",
+   "region": "광진구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gwangjin",
+   "short": "건대",
+   "region": "광진구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gwangjin",
+   "short": "건대",
+   "region": "광진구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-mapo",
+   "short": "마포",
+   "region": "마포구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-mapo",
+   "short": "마포",
+   "region": "마포구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju-sangmu",
+   "short": "상무지구",
+   "region": "서구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju-sangmu",
+   "short": "상무지구",
+   "region": "서구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "gwangju-sangmu",
+   "short": "상무지구",
+   "region": "서구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seodaemun",
+   "short": "신촌",
+   "region": "서대문구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seodaemun",
+   "short": "신촌",
+   "region": "서대문구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seodaemun",
+   "short": "신촌",
+   "region": "서대문구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jongno",
+   "short": "종로",
+   "region": "종로구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jongno",
+   "short": "종로",
+   "region": "종로구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jongno",
+   "short": "종로",
+   "region": "종로구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jongno",
+   "short": "종로",
+   "region": "종로구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seocho",
+   "short": "서초",
+   "region": "서초구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seongdong",
+   "short": "성수",
+   "region": "성동구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seongdong",
+   "short": "성수",
+   "region": "성동구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seongdong",
+   "short": "성수",
+   "region": "성동구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seongdong",
+   "short": "성수",
+   "region": "성동구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seongdong",
+   "short": "성수",
+   "region": "성동구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangdong",
+   "short": "강동",
+   "region": "강동구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gwanak",
+   "short": "신림",
+   "region": "관악구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-dongjak",
+   "short": "사당",
+   "region": "동작구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-dongjak",
+   "short": "사당",
+   "region": "동작구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-guro",
+   "short": "구로",
+   "region": "구로구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-dongdaemun",
+   "short": "청량리",
+   "region": "동대문구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangbuk",
+   "short": "수유",
+   "region": "강북구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-gangseo",
+   "short": "강서",
+   "region": "강서구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-geumcheon",
+   "short": "가산",
+   "region": "금천구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jung",
+   "short": "을지로",
+   "region": "중구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jung",
+   "short": "을지로",
+   "region": "중구",
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jung",
+   "short": "을지로",
+   "region": "중구",
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jung",
+   "short": "을지로",
+   "region": "중구",
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jung",
+   "short": "을지로",
+   "region": "중구",
+   "key": "places-dining-western",
+   "name": "양식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-eunpyeong",
+   "short": "은평",
+   "region": "은평구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "daejeon-dunsan",
+   "short": "둔산",
+   "region": "서구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-jungnang",
+   "short": "중랑",
+   "region": "중랑구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-dobong",
+   "short": "도봉",
+   "region": "도봉구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  },
+  {
+   "slug": "seoul-seongbuk",
+   "short": "성북",
+   "region": "성북구",
+   "key": "places-dining",
+   "name": "식당",
+   "kind": "published"
+  }
+ ],
+ "newly_unpublished": [
+  {
+   "slug": "pohang",
+   "short": "포항",
+   "region": "포항시",
+   "key": "services-care-postpartum",
+   "name": "산후조리원 및 산후도우미",
+   "kind": "unpublished"
+  }
+ ],
+ "newly_by_industry": [
+  {
+   "key": "places-dining",
+   "name": "식당",
+   "n": 75,
+   "where": "대구광역시"
+  },
+  {
+   "key": "places-dining-korean",
+   "name": "한식당",
+   "n": 59,
+   "where": "대구광역시"
+  },
+  {
+   "key": "places-dining-western",
+   "name": "양식당",
+   "n": 47,
+   "where": "대구광역시"
+  },
+  {
+   "key": "places-dining-chinese",
+   "name": "중식당",
+   "n": 46,
+   "where": "대구광역시"
+  },
+  {
+   "key": "places-dining-japanese",
+   "name": "일식당",
+   "n": 37,
+   "where": "대구광역시"
+  },
+  {
+   "key": "services-health-urology",
+   "name": "비뇨의학과",
+   "n": 1,
+   "where": "군포시"
+  }
+ ],
+ "by_region": {
+  "daegu": 5,
+  "daejeon": 5,
+  "busan": 5,
+  "gwangju": 5,
+  "gg-suwon": 5,
+  "incheon": 5,
+  "jeonju": 5,
+  "cheongju": 5,
+  "cheonan": 5,
+  "ulsan": 5,
+  "gg-ansan": 5,
+  "changwon": 5,
+  "gg-pyeongtaek": 5,
+  "wonju": 5,
+  "gg-bucheon": 5,
+  "gg-dongtan": 5,
+  "gg-ilsan": 5,
+  "gg-uijeongbu": 4,
+  "pohang": 5,
+  "gangneung": 5,
+  "gumi": 5,
+  "gimhae": 5,
+  "sejong": 5,
+  "suncheon": 5,
+  "jinju": 5,
+  "chuncheon": 5,
+  "seoul-gangnam": 5,
+  "gg-gimpo": 4,
+  "yangsan": 4,
+  "iksan": 4,
+  "jeju": 5,
+  "incheon-songdo": 5,
+  "mokpo": 4,
+  "asan": 3,
+  "yeosu": 5,
+  "gg-yongin": 4,
+  "gg-paju": 4,
+  "gg-bundang": 5,
+  "busan-haeundae": 5,
+  "incheon-bupyeong": 4,
+  "gg-guri": 2,
+  "gg-hanam": 2,
+  "gg-gwangmyeong": 2,
+  "gg-namyangju": 2,
+  "seoul-nowon": 2,
+  "seoul-songpa": 2,
+  "gg-siheung": 2,
+  "seoul-yangcheon": 1,
+  "seoul-yeongdeungpo": 3,
+  "busan-seomyeon": 5,
+  "gg-gunpo": 2,
+  "daegu-suseong": 2,
+  "gg-anyang": 1,
+  "seoul-yongsan": 5,
+  "seoul-gwangjin": 5,
+  "seoul-mapo": 2,
+  "gwangju-sangmu": 3,
+  "seoul-seodaemun": 3,
+  "seoul-jongno": 4,
+  "seoul-seocho": 1,
+  "seoul-seongdong": 5,
+  "seoul-gangdong": 1,
+  "seoul-gwanak": 1,
+  "seoul-dongjak": 2,
+  "seoul-guro": 1,
+  "seoul-dongdaemun": 1,
+  "seoul-gangbuk": 1,
+  "seoul-gangseo": 1,
+  "seoul-geumcheon": 1,
+  "seoul-jung": 5,
+  "seoul-eunpyeong": 1,
+  "daejeon-dunsan": 1,
+  "seoul-jungnang": 1,
+  "seoul-dobong": 1,
+  "seoul-seongbuk": 1
+ },
+ "changes_by_region": {
+  "daegu": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "daejeon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "busan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gwangju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-suwon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "incheon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "jeonju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "cheongju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "cheonan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "ulsan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-ansan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "changwon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-pyeongtaek": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "wonju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-bucheon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-dongtan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-ilsan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-uijeongbu": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "pohang": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ],
+   [
+    "services-care-postpartum",
+    "산후조리원 및 산후도우미",
+    -1
+   ]
+  ],
+  "gangneung": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gumi": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gimhae": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "sejong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "suncheon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "jinju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "chuncheon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-gangnam": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-gimpo": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "yangsan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "iksan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "jeju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "incheon-songdo": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "mokpo": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "asan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "yeosu": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-yongin": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-paju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-bundang": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "busan-haeundae": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "incheon-bupyeong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-guri": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "gg-hanam": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "gg-gwangmyeong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "gg-namyangju": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "seoul-nowon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "seoul-songpa": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "gg-siheung": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "seoul-yangcheon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-yeongdeungpo": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "busan-seomyeon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "gg-gunpo": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "services-health-urology",
+    "비뇨의학과",
+    1
+   ]
+  ],
+  "daegu-suseong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "gg-anyang": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-yongsan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-gwangjin": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-mapo": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "gwangju-sangmu": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-seodaemun": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-jongno": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-seocho": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-seongdong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-gangdong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-gwanak": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-dongjak": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ]
+  ],
+  "seoul-guro": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-dongdaemun": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-gangbuk": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-gangseo": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-geumcheon": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-jung": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ],
+   [
+    "places-dining-chinese",
+    "중식당",
+    1
+   ],
+   [
+    "places-dining-japanese",
+    "일식당",
+    1
+   ],
+   [
+    "places-dining-korean",
+    "한식당",
+    1
+   ],
+   [
+    "places-dining-western",
+    "양식당",
+    1
+   ]
+  ],
+  "seoul-eunpyeong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "daejeon-dunsan": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-jungnang": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-dobong": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ],
+  "seoul-seongbuk": [
+   [
+    "places-dining",
+    "식당",
+    1
+   ]
+  ]
+ },
+ "wm_changed_n": 264,
+ "wm_changed_to": [
+  {
+   "after": 4,
+   "n": 264
+  }
+ ],
+ "wm_from": 3,
+ "regions_affected": 75,
+ "max_per_region": 5,
+ "min_per_region": 1,
+ "top_regions": [
+  {
+   "slug": "daegu",
+   "short": "대구",
+   "n": 5
+  },
+  {
+   "slug": "daejeon",
+   "short": "대전",
+   "n": 5
+  },
+  {
+   "slug": "busan",
+   "short": "부산",
+   "n": 5
+  },
+  {
+   "slug": "gwangju",
+   "short": "광주",
+   "n": 5
+  },
+  {
+   "slug": "gg-suwon",
+   "short": "수원",
+   "n": 5
+  },
+  {
+   "slug": "incheon",
+   "short": "인천",
+   "n": 5
+  }
+ ],
+ "questions_delta": 1,
+ "prev_total": 3611,
+ "total": 3612
+}

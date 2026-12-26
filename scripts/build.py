@@ -7,7 +7,7 @@ import json
 import shutil
 import sys
 from collections import Counter
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,10 +20,85 @@ import og  # noqa: E402
 from model import FIELD_ORDER, build_model, week_label_of  # noqa: E402
 
 SITE_URL = "https://adqwzx.github.io/unasked-neighborhood"
-SNAPSHOT_DATE = "2026-12-26"
+SNAPSHOT_DATE = "2026-12-27"
 OUT = ROOT / "docs"
 TEMPLATES = ROOT / "templates"
 SRC = ROOT / "src"
+GENRANK = "https://www.genrank.com/ko-kr"
+WD_KO = "월화수목금토일"
+
+
+def compute_week_diff(prev_snap: dict | None, m: dict) -> dict:
+    """지난주 스냅샷(디스크에 남은 실제 응답)과 이번 주 모델을 견줘 바뀐 점을 센다."""
+    s = m["stats"]
+    w = m["week"]
+    if not prev_snap:
+        return {"has_prev": False, "prev_label": None, "prev_start": None, "changes_by_region": {}}
+    prev_regions = {r["slug"]: r for r in prev_snap["regions"]}
+    cur_regions = {r["slug"]: r for r in m["regions"]}
+    ind_name = {i["key"]: i["name"] for i in m["industries"]}
+    newly_pub, newly_unpub, wm_changed = [], [], []
+    for slug, cr in cur_regions.items():
+        pr = prev_regions.get(slug)
+        if not pr:
+            continue
+        pl = {lf["key"]: lf for lf in pr["leaves"]}
+        ck = {lf["key"] for lf in cr["leaves"]}
+        for lf in cr["leaves"]:
+            p = pl.get(lf["key"])
+            if p is None:
+                newly_pub.append({"slug": slug, "short": cr["short"], "region": cr["name"], "key": lf["key"], "name": ind_name.get(lf["key"], lf["key"]), "kind": "new"})
+                continue
+            if not p["published"] and lf["published"]:
+                newly_pub.append({"slug": slug, "short": cr["short"], "region": cr["name"], "key": lf["key"], "name": ind_name.get(lf["key"], lf["key"]), "kind": "published"})
+            if p["published"] and not lf["published"]:
+                newly_unpub.append({"slug": slug, "short": cr["short"], "region": cr["name"], "key": lf["key"], "name": ind_name.get(lf["key"], lf["key"]), "kind": "unpublished"})
+            if p["weeks_measured"] != lf["weeks_measured"]:
+                wm_changed.append({"slug": slug, "key": lf["key"], "before": p["weeks_measured"], "after": lf["weeks_measured"]})
+        for k in pl:
+            if k not in ck:
+                newly_unpub.append({"slug": slug, "short": cr["short"], "region": cr["name"], "key": k, "name": ind_name.get(k, k), "kind": "removed"})
+    by_ind = Counter(x["key"] for x in newly_pub)
+    ind_where = {}
+    for x in newly_pub:
+        ind_where.setdefault(x["key"], x["region"])
+    newly_by_industry = [{"key": k, "name": ind_name.get(k, k), "n": n, "where": ind_where.get(k, "")} for k, n in by_ind.most_common()]
+    by_reg = Counter(x["slug"] for x in newly_pub)
+    changes_by_region: dict[str, list] = {}
+    for x in newly_pub:
+        changes_by_region.setdefault(x["slug"], []).append([x["key"], x["name"], 1])
+    for x in newly_unpub:
+        changes_by_region.setdefault(x["slug"], []).append([x["key"], x["name"], -1])
+    wm_counts = Counter(x["after"] for x in wm_changed)
+    wm_before = Counter(x["before"] for x in wm_changed)
+    return {
+        "has_prev": True,
+        "prev_label": prev_snap["week"]["week_label"],
+        "prev_start": prev_snap["week"]["week_start"],
+        "prev_published": prev_snap["stats"]["published"],
+        "prev_unpublished": prev_snap["stats"]["unpublished"],
+        "prev_pairs": prev_snap["stats"]["pairs"],
+        "prev_published_pct": prev_snap["stats"].get("published_pct"),
+        "published_delta": s["published"] - prev_snap["stats"]["published"],
+        "pairs_delta": s["pairs"] - prev_snap["stats"]["pairs"],
+        "newly_published_n": len(newly_pub),
+        "newly_unpublished_n": len(newly_unpub),
+        "newly_published": newly_pub,
+        "newly_unpublished": newly_unpub,
+        "newly_by_industry": newly_by_industry,
+        "by_region": dict(by_reg),
+        "changes_by_region": changes_by_region,
+        "wm_changed_n": len(wm_changed),
+        "wm_changed_to": [{"after": k, "n": v} for k, v in sorted(wm_counts.items())],
+        "wm_from": wm_before.most_common(1)[0][0] if wm_changed else None,
+        "regions_affected": len(by_reg),
+        "max_per_region": max(by_reg.values()) if by_reg else 0,
+        "min_per_region": min(by_reg.values()) if by_reg else 0,
+        "top_regions": [{"slug": sl, "short": m["reg_by_slug"][sl]["short"], "n": n} for sl, n in by_reg.most_common(6)],
+        "questions_delta": w.get("delta", 0),
+        "prev_total": w.get("prev_total"),
+        "total": w.get("questions_total"),
+    }
 
 
 def has_batchim(word: str) -> bool:
@@ -56,6 +131,66 @@ def build():
     fields = m["fields"]
     provinces = m["provinces"]
     kst = timezone(timedelta(hours=9))
+    now_kst = datetime.now(kst)
+    snapshot_date = now_kst.strftime("%Y-%m-%d")
+
+    # ---------- 지난 주 스냅샷과 비교 + 다음 갱신 + 데이터 점검 ----------
+    snap_root = ROOT / "data" / "snapshot"
+    prev_snap = None
+    for p in sorted(snap_root.glob("*"), key=lambda x: x.name):
+        if p.is_dir() and p.name < w["start"] and (p / "snapshot.json").exists():
+            prev_snap = json.loads((p / "snapshot.json").read_text(encoding="utf-8"))
+    week_diff = compute_week_diff(prev_snap, m)
+    next_week_start = date.fromisoformat(w["start"]) + timedelta(days=7)
+    next_update_date = next_week_start + timedelta(days=1)
+    next_update = {
+        "week_start": next_week_start.isoformat(),
+        "date": next_update_date.isoformat(),
+        "label": f"{next_update_date.isoformat()} ({WD_KO[next_update_date.weekday()]}) 06:00 KST",
+        "short": f"{next_update_date.month}월 {next_update_date.day}일({WD_KO[next_update_date.weekday()]}) 06:00 KST",
+        "iso": f"{next_update_date.isoformat()}T06:00:00+09:00",
+    }
+
+    fetch_error_path = snap_root / "fetch_error.json"
+    fetch_error = None
+    if fetch_error_path.exists():
+        try:
+            fetch_error = json.loads(fetch_error_path.read_text(encoding="utf-8"))
+        except Exception:
+            fetch_error = {"error": "읽을 수 없는 오류 기록"}
+
+    checks = []
+
+    def add_check(cid, ok, label, detail):
+        checks.append({"id": cid, "ok": bool(ok), "label": label, "detail": detail})
+
+    regions_with_questions = sum(1 for r in regions if r["count"] > 0)
+    add_check("regions", s["regions"] == 75 and regions_with_questions == 75, "동네 75곳 · 모두 질문 1개 이상", f"{s['regions']}곳 중 {regions_with_questions}곳에 질문 쌍 있음")
+    add_check("industries", s["industries"] == 91, "업종 91개", f"{s['industries']}개 업종")
+    add_check("pairs", s["pairs"] == s["published"] + s["unpublished"] and s["pairs"] > 0, "(동네·업종) 쌍 합계가 안 맞지 않음", f"{comma(s['pairs'])}쌍 = 발행 {comma(s['published'])} + 미통과 {s['unpublished']}")
+    add_check("runs", bool(w.get("completed_at")) and w.get("questions_total", 0) > 0, "이번 주 측정 완료", f"{w['label']} · /runs 문항 {comma(w['questions_total'])}개 · completed")
+    add_check("prev_snapshot", week_diff["has_prev"], "직전 주 스냅샷과 비교", f"{week_diff.get('prev_label')} → {w['label']}" if week_diff["has_prev"] else "직전 스냅샷이 없어 비교할 수 없음")
+    add_check("fetch_error", fetch_error is None, "마지막 API 수집 오류 없음", "오류 기록 없음" if fetch_error is None else f"{fetch_error.get('at', '')} · {fetch_error.get('error', '')}")
+    checks_ok = sum(1 for c in checks if c["ok"])
+    messages = []
+    if fetch_error:
+        messages.append("마지막 API 수집 실패: " + str(fetch_error.get("error", ""))[:140])
+    for c in checks:
+        if not c["ok"] and c["id"] != "fetch_error":
+            messages.append(c["label"] + " — " + c["detail"])
+    status = {
+        "status": "ok" if checks_ok == len(checks) else "error",
+        "checked_at": now_kst.isoformat(timespec="seconds"),
+        "checked_short": now_kst.strftime("%m-%d %H:%M KST"),
+        "week_start": w["start"],
+        "week_label": w["label"],
+        "snapshot_date": snapshot_date,
+        "checks": checks,
+        "checks_ok": checks_ok,
+        "checks_total": len(checks),
+        "messages": messages,
+        "next_update": next_update,
+    }
 
     # ---------- derived lookups ----------
     ind_index = {ind["key"]: i for i, ind in enumerate(industries)}
@@ -143,15 +278,22 @@ def build():
     # unpub sentence
     u = m["summaries"]["unpub_by_industry"]
     main = [x for x in u if x["n"] > 1]
-    other = [x for x in u if x["n"] == 1]
-    other_txt = ", ".join(f"{reg_by_slug[p['region']]['name']}의 {p['industry']}" for p in m["summaries"]["unpub_pairs"] if p["key"] in {o["key"] for o in other})
-    unpub_sentence = (
-        f"{s['unpublished']}쌍 가운데 {sum(x['n'] for x in main)}쌍이 식당 분야("
-        + ", ".join(f"{x['name']} {x['n']}" for x in main)
-        + ")이고, 나머지 1쌍은 " + other_txt + "다."
-        if len(main) == 5 and sum(x["n"] for x in main) == s["unpublished"] - 1
-        else f"{s['unpublished']}쌍은 " + ", ".join(f"{x['name']} {x['n']}쌍" for x in u) + "이다."
-    )
+    unpub_pairs = m["summaries"]["unpub_pairs"]
+    if s["unpublished"] == 0:
+        unpub_sentence = "발행 기준을 아직 통과하지 못한 쌍은 없다."
+    elif len(unpub_pairs) <= 8:
+        unpub_sentence = f"발행 기준을 아직 통과하지 못한 {s['unpublished']}쌍은 " + ", ".join(
+            f"{reg_by_slug[p['region']]['name']}의 {p['industry']}" for p in unpub_pairs) + "다."
+    elif len(main) == 5 and sum(x["n"] for x in main) == s["unpublished"] - 1:
+        other = [x for x in u if x["n"] == 1]
+        other_txt = ", ".join(f"{reg_by_slug[p['region']]['name']}의 {p['industry']}" for p in unpub_pairs if p["key"] in {o["key"] for o in other})
+        unpub_sentence = (
+            f"{s['unpublished']}쌍 가운데 {sum(x['n'] for x in main)}쌍이 식당 분야("
+            + ", ".join(f"{x['name']} {x['n']}" for x in main)
+            + ")이고, 나머지 1쌍은 " + other_txt + "다."
+        )
+    else:
+        unpub_sentence = f"발행 기준을 아직 통과하지 못한 {s['unpublished']}쌍은 " + ", ".join(f"{x['name']} {x['n']}쌍" for x in u) + "이다."
 
     # ---------- jinja ----------
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(str(TEMPLATES)), autoescape=True, trim_blocks=False, lstrip_blocks=False)
@@ -163,7 +305,8 @@ def build():
     asset_v = hashlib.sha1((SRC / "style.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
     base_ctx = {
         "m": m, "s": s, "w": w, "fields": fields, "provinces": provinces, "industries": industries, "regions": regions,
-        "SITE_URL": SITE_URL, "SNAPSHOT_DATE": SNAPSHOT_DATE, "ASSET_V": asset_v,
+        "SITE_URL": SITE_URL, "SNAPSHOT_DATE": snapshot_date, "ASSET_V": asset_v,
+        "status": status, "next_update": next_update, "week_diff": week_diff, "GENRANK": GENRANK,
     }
     written: list[str] = []
     texts: list[str] = []
@@ -204,13 +347,23 @@ def build():
     gap_regions = {}
     for r in regions_in_province_order:
         gap_regions[r["slug"]] = {
-            "short": r["short"], "name": r["name"], "full": r["full_title"],
+            "short": r["short"], "name": r["name"], "full": r["full_title"], "province": r["province"],
+            "count": r["count"], "missing": r["missing_count"], "pub": r["published"],
+            "rank": r["rank"], "topPct": r["top_pct"], "seoulRank": r.get("seoul_rank"),
+            "emptyFields": r["empty_fields"], "fieldFilled": r["field_filled"],
             "l": [[ind_index[lf["key"]], 1 if lf["published"] else 0, lf["weeks_measured"]] for lf in r["leaves"]],
+            "miss": [[ind_index[i["key"]], i["name"], i["proposal_name"], i["coverage"]] for i in r["missing_sorted"][:5]],
         }
     gap_payload = {
         "root": "",
+        "gr": GENRANK,
+        "week": {"label": w["label"], "start": w["start"], "prevLabel": week_diff.get("prev_label"), "prevStart": week_diff.get("prev_start")},
+        "stats": {"regions": s["regions"], "industries": s["industries"], "pairs": s["pairs"], "mean": s["mean"], "median": s["median"],
+                  "seoulAvg": s["seoul_avg"], "seoulN": s["seoul_n"], "nonseoulAvg": s["nonseoul_avg"], "fieldsLen": len(fields)},
+        "nextUpdate": next_update["iso"], "nextUpdateLabel": next_update["short"],
         "regions": gap_regions,
-        "industries": [[i["key"], i["name"], i["proposal_name"], i["coverage"]] for i in industries],
+        "industries": [[i["key"], i["name"], i["proposal_name"], i["coverage"], i["field_label"], i["seoul_coverage"]] for i in industries],
+        "changes": week_diff.get("changes_by_region", {}),
     }
     page = {
         "title": "묻지 않은 동네 — 강남 59개, 성북 4개. 75개 동네 AI 질문 커버리지 지도",
@@ -223,7 +376,7 @@ def build():
                                            top_region=top_region, low_region=low_region, seongbuk=seongbuk, seongbuk_keys=seongbuk_keys,
                                            gangnam=gangnam, atlas_json=json.dumps(atlas, ensure_ascii=False, separators=(",", ":")),
                                            gap_json=json.dumps(gap_payload, ensure_ascii=False, separators=(",", ":")),
-                                           unpub_top="식당 75·한식당 59·양식당 47·중식당 46·일식당 37, 그리고 군포시 비뇨의학과 1"))
+                                           unpub_sentence=unpub_sentence))
     write("index.html", home_html)
 
     # ---------- regions ----------
@@ -254,14 +407,16 @@ def build():
             "og_type": "article",
             "og_title": f"{i['name']} — {s['regions']}개 동네 가운데 {i['coverage']}곳이 묻는다",
         }
-        cover_cells = [{"slug": r["slug"], "short": r["short"], "name": r["name"], "covered": r["slug"] in set(i["regions"])} for r in regions_in_province_order]
+        covered_set = set(i["regions"])
+        cover_cells = [{"slug": r["slug"], "short": r["short"], "name": r["name"], "covered": r["slug"] in covered_set} for r in regions_in_province_order]
+        cover_rows = [{"slug": r["slug"], "short": r["short"], "list_name": r["list_name"], "province": r["province"], "covered": r["slug"] in covered_set} for r in regions_in_province_order]
         missing_list = [r for r in regions_in_province_order if r["slug"] in set(i["missing_slugs"])]
         prov_cover = []
         for p in provinces:
             tot = len(p["regions"])
-            cov = sum(1 for r in p["regions"] if r["slug"] in set(i["regions"]))
+            cov = sum(1 for r in p["regions"] if r["slug"] in covered_set)
             prov_cover.append({"name": p["name"], "covered": cov, "total": tot, "pct": round(cov / tot * 100)})
-        html = render("industry.html", dict(base_ctx, root=root, page=page, i=i, cover_cells=cover_cells,
+        html = render("industry.html", dict(base_ctx, root=root, page=page, i=i, cover_cells=cover_cells, cover_rows=cover_rows,
                                             missing_list=missing_list, province_cover=prov_cover))
         write(f"u/{i['key']}/index.html", html)
 
@@ -273,7 +428,7 @@ def build():
         field_counts[r["slug"]] = c
         for fk, n in c.items():
             field_max[fk] = max(field_max.get(fk, 0), n)
-    field_cols = [{"key": f["key"], "short": f["short"], "label": f["label"], "n": f["n"]} for f in fields]
+    field_cols = [{"key": f["key"], "short": f["short"], "label": f["label"], "n": f["n"], "gr_key": "" if f["key"] == "food" else f["key"]} for f in fields]
     matrix_groups = []
     for p in provinces:
         rows = []
@@ -304,8 +459,13 @@ def build():
         "canonical": f"{SITE_URL}/methodology/",
         "og_image": f"{SITE_URL}/og/methodology.png",
     }
+    try:
+        completed_kst = datetime.fromisoformat(str(w.get("completed_at", "")).replace("Z", "+00:00")).astimezone(kst).strftime("%Y-%m-%d %H:%M KST")
+    except Exception:
+        completed_kst = str(w.get("completed_at", ""))
     write("methodology/index.html", render("methodology.html", dict(base_ctx, root="../", page=page, runs_recent=runs_recent,
-                                                                    top_region=top_region, low_region=low_region, unpub_sentence=unpub_sentence)))
+                                                                    top_region=top_region, low_region=low_region, unpub_sentence=unpub_sentence,
+                                                                    completed_kst=completed_kst)))
 
     # ---------- 404 ----------
     page = {
@@ -315,7 +475,7 @@ def build():
         "og_image": SITE_URL + "/og/home.png",
         "robots": "noindex,follow",
     }
-    write("404.html", render("404.html", dict(base_ctx, root="/unasked-neighborhood/", page=page)))
+    write("404.html", render("404.html", dict(base_ctx, root="/unasked-neighborhood/", page=page, seoul_regions=seoul_regions)))
 
     # ---------- sitemap / robots ----------
     urls = [SITE_URL + "/", f"{SITE_URL}/matrix/", f"{SITE_URL}/methodology/"]
@@ -323,7 +483,7 @@ def build():
     urls += [f"{SITE_URL}/u/{i['key']}/" for i in industries]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        sm.append(f"<url><loc>{u}</loc><lastmod>{SNAPSHOT_DATE}</lastmod></url>")
+        sm.append(f"<url><loc>{u}</loc><lastmod>{snapshot_date}</lastmod></url>")
     sm.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
@@ -361,23 +521,33 @@ def build():
         "industries": [{"key": i["key"], "name": i["name"], "coverage": i["coverage"], "published": i["published"]} for i in industries],
     }
     (snap_dir / "snapshot.json").write_text(json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8")
+    if week_diff.get("has_prev"):
+        (snap_dir / "week_diff.json").write_text(json.dumps(week_diff, ensure_ascii=False, indent=1), encoding="utf-8")
     raw_dir = ROOT / "data" / "raw"
     etags = json.loads((raw_dir / "_etags.json").read_text(encoding="utf-8")) if (raw_dir / "_etags.json").exists() else {}
     meta = {
-        "week_start": w["start"], "week_label": w["label"], "snapshot_date": SNAPSHOT_DATE,
+        "week_start": w["start"], "week_label": w["label"], "snapshot_date": snapshot_date,
         "methodology_version": m["methodology"]["version"],
+        "fetched_at": {k: v.get("fetched_at") for k, v in etags.items() if isinstance(v, dict)},
         "endpoints": ["GET /api/v2/runs?language=ko&scope=regional&weeks=12", "GET /api/v2/regions?language=ko",
                       "GET /api/v2/categories?language=ko&limit=1000", "GET /api/v2/models?language=ko&scope=regional",
                       "GET /api/v2/models?language=ko&scope=national", "GET /api/v2/methodology?language=ko",
                       "GET /api/v2/categories/{key}/questions?language=ko&region_id={slug} (5 samples)"],
         "raw_files": {p.name: {"sha256": hashlib.sha256(p.read_bytes()).hexdigest()[:16], "bytes": p.stat().st_size} for p in sorted(raw_dir.glob("*.json")) if p.name != "_etags.json"},
         "etag_fetched_at": {k: v.get("fetched_at") for k, v in etags.items() if isinstance(v, dict)},
+        "health": {"status": status["status"], "checks_ok": status["checks_ok"], "checks_total": status["checks_total"]},
     }
     (snap_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # ---------- runtime status files (docs/status.json + week diff) ----------
+    (OUT / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / "data").mkdir(parents=True, exist_ok=True)
+    (OUT / "data" / "week-diff.json").write_text(json.dumps(week_diff, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # ---------- report ----------
     total_bytes = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     print(f"[build] wrote {len(written)} html files, {len(urls)} sitemap urls, total {total_bytes / 1024 / 1024:.1f} MB in docs/")
+    print(f"[status] {status['status']} — {status['checks_ok']}/{status['checks_total']} checks · {w['label']} · week_diff={'yes' if week_diff.get('has_prev') else 'no'}")
     return m
 
 

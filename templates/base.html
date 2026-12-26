@@ -27,22 +27,29 @@
   <link rel="stylesheet" href="{{ root }}assets/style.css?v={{ ASSET_V }}">
 {% block head_extra %}{% endblock %}
 </head>
-<body>
+<body data-root="{{ root }}" data-week="{{ w.label }}" data-start="{{ w.start }}" data-next-update="{{ next_update.iso }}" data-snapshot-date="{{ SNAPSHOT_DATE }}">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="masthead">
   <div class="masthead-in">
     <div class="mast-top">
       <a class="wordmark" href="{{ root }}">묻지 않은 동네</a>
-      <p class="mast-meta"><span class="mm-week">{{ w.label }}</span><span class="mm-sep">·</span><span class="mm-date">{{ w.start }} 측정</span><span class="mm-sep">·</span><a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
+      <p class="mast-meta"><span class="mm-week">{{ w.label }}</span><span class="mm-sep">·</span><span class="mm-date">{{ w.start }} 측정</span><span class="mm-sep">·</span><a href="https://www.genrank.com/ko-kr/r" rel="noopener">출처: GenRank.com</a></p>
     </div>
     <nav class="mast-nav" aria-label="주요 메뉴">
+      <a href="{{ root }}#mycheck">내 동네 확인</a>
+      <a href="{{ root }}#weekly">이번 주 변화</a>
       <a href="{{ root }}#atlas">지도</a>
-      <a href="{{ root }}#finder">구멍 찾기</a>
       <a href="{{ root }}#regions">동네 75</a>
       <a href="{{ root }}#industries">업종 91</a>
       <a href="{{ root }}matrix/">매트릭스</a>
       <a href="{{ root }}methodology/">방법론</a>
     </nav>
+    <div class="status-strip status-{{ status.status }}" id="status-strip" role="status" aria-live="polite" data-week-label="{{ w.label }}" data-week-start="{{ w.start }}">
+      <span class="st-mark" aria-hidden="true"></span>
+      <span class="st-text" id="status-text">{% if status.status == 'ok' %}데이터 상태 정상 · {{ w.label }} 스냅샷({{ w.start }} 측정) · 점검 {{ status.checked_short }} · 항목 {{ status.checks_ok }}/{{ status.checks_total }} 통과{% else %}데이터 점검 실패 {{ status.checks_total - status.checks_ok }}건 — {{ status.messages|join(' / ') }} · 화면은 {{ w.label }} 스냅샷으로 표시 중{% endif %}</span>
+      <button type="button" class="st-retry" id="status-retry" hidden>다시 확인</button>
+      <a class="st-link" href="{{ root }}methodology/#health">점검 내역</a>
+    </div>
   </div>
 </header>
 <main id="main">
@@ -54,6 +61,7 @@
       <p class="foot-name">묻지 않은 동네</p>
       <p class="foot-line">GenRank.com 지역 지수 <b>{{ w.label }}</b> ({{ w.start }} 측정) · 방법론 v{{ m.methodology.version }} · <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
       <p class="foot-note">이 사이트의 모든 수치는 GenRank.com API v2의 <code>/regions</code>·<code>/categories</code>·<code>/runs</code>·<code>/models</code>·<code>/methodology</code> 응답을 {{ SNAPSHOT_DATE }}에 받아 저장한 것입니다. GenRank.com은 AI 6곳이 실제로 어떤 이름을 부르는지 집계하는 곳이며, 이 사이트는 그 지역 지수가 ‘어느 동네에 어느 업종의 질문을 두고 있는지’만 셉니다. AI 추천은 품질·판매 순위가 아닙니다.</p>
+      <p class="foot-note">주간 자동 갱신: 매주 월요일 06:00 KST에 GitHub Actions(<code>.github/workflows/weekly.yml</code>)가 새 측정 주를 확인해 <code>scripts/fetch.py</code> → <code>scripts/build.py</code>를 돌립니다. 다음 갱신 예정 <b>{{ next_update.label }}</b>(측정 주 {{ next_update.week_start }}).</p>
     </div>
     <nav class="foot-nav" aria-label="GenRank.com 원문">
       <p class="foot-head">GenRank.com 원문</p>
@@ -62,6 +70,7 @@
       <a href="https://www.genrank.com/data/api" rel="noopener">데이터 &amp; API</a>
       <a href="https://www.genrank.com/methodology" rel="noopener">방법론</a>
       <a href="{{ root }}methodology/">이 사이트의 방법론</a>
+      <a href="{{ root }}methodology/#health">데이터 상태 점검</a>
     </nav>
   </div>
 </footer>

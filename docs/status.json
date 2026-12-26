@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "checked_at": "2026-12-27T08:58:03+09:00",
+ "checked_short": "12-27 08:58 KST",
+ "week_start": "2026-12-27",
+ "week_label": "2026-53주",
+ "snapshot_date": "2026-12-27",
+ "checks": [
+  {
+   "id": "regions",
+   "ok": true,
+   "label": "동네 75곳 · 모두 질문 1개 이상",
+   "detail": "75곳 중 75곳에 질문 쌍 있음"
+  },
+  {
+   "id": "industries",
+   "ok": true,
+   "label": "업종 91개",
+   "detail": "91개 업종"
+  },
+  {
+   "id": "pairs",
+   "ok": true,
+   "label": "(동네·업종) 쌍 합계가 안 맞지 않음",
+   "detail": "3,591쌍 = 발행 3,590 + 미통과 1"
+  },
+  {
+   "id": "runs",
+   "ok": true,
+   "label": "이번 주 측정 완료",
+   "detail": "2026-53주 · /runs 문항 3,612개 · completed"
+  },
+  {
+   "id": "prev_snapshot",
+   "ok": true,
+   "label": "직전 주 스냅샷과 비교",
+   "detail": "2026-52주 → 2026-53주"
+  },
+  {
+   "id": "fetch_error",
+   "ok": true,
+   "label": "마지막 API 수집 오류 없음",
+   "detail": "오류 기록 없음"
+  }
+ ],
+ "checks_ok": 6,
+ "checks_total": 6,
+ "messages": [],
+ "next_update": {
+  "week_start": "2027-01-03",
+  "date": "2027-01-04",
+  "label": "2027-01-04 (월) 06:00 KST",
+  "short": "1월 4일(월) 06:00 KST",
+  "iso": "2027-01-04T06:00:00+09:00"
+ }
+}

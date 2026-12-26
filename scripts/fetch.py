@@ -23,7 +23,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 RAW.mkdir(parents=True, exist_ok=True)
+ERROR_FILE = ROOT / "data" / "snapshot" / "fetch_error.json"
 BASE = "https://www.genrank.com/api/v2"
+
+
+def write_fetch_error(endpoint: str, message: str) -> None:
+    """Record the last failed fetch so the built site can tell users (docs/status.json)."""
+    ERROR_FILE.parent.mkdir(parents=True, exist_ok=True)
+    ERROR_FILE.write_text(json.dumps({
+        "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "endpoint": endpoint,
+        "error": message[:300],
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def clear_fetch_error() -> None:
+    if ERROR_FILE.exists():
+        ERROR_FILE.unlink()
 
 
 def load_state() -> dict:
@@ -87,12 +103,19 @@ def main() -> None:
         ("models_regional", "/models", {"scope": "regional"}),
         ("models_national", "/models", {"scope": "national"}),
     ]
-    for name, path, params in calls:
-        data = get(name, path, params, state)
-        save_state(state)
-        n = len(data.get("regions", data.get("categories", data.get("runs", [])))) if isinstance(data, dict) else 0
-        print(f"[ok] {name}: {n} rows, week? {data.get('week_start', '')}")
-        time.sleep(2.2)
+    current = "runs_regional"
+    try:
+        for name, path, params in calls:
+            current = name
+            data = get(name, path, params, state)
+            save_state(state)
+            n = len(data.get("regions", data.get("categories", data.get("runs", [])))) if isinstance(data, dict) else 0
+            print(f"[ok] {name}: {n} rows, week? {data.get('week_start', '')}")
+            time.sleep(2.2)
+    except SystemExit as e:
+        write_fetch_error(current, str(e))
+        raise
+    clear_fetch_error()
 
     if len(sys.argv) > 1 and sys.argv[1] == "sample":
         # a handful of (leaf, region) pairs to learn the gate / question shape
@@ -122,6 +145,7 @@ def main() -> None:
             save_state(state)
             print(f"[ok] {name}: {data.get('total')} questions")
             time.sleep(2.2)
+            clear_fetch_error()
 
 
 if __name__ == "__main__":

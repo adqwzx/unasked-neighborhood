@@ -412,6 +412,27 @@ def build_model() -> dict:
     for i, p in enumerate(sorted(provinces, key=lambda p: -p["avg"]), 1):
         p["avg_rank"] = i
 
+    # ---- 분야별 공백·서울 통계 (v2에서 추가)
+    region_keys = {r["slug"]: {lf["key"] for lf in r["leaves"]} for r in regions}
+    for f in fields:
+        fkeys = [it["key"] for it in f["items"]]
+        f["zero_slugs"] = [r["slug"] for r in regions if not any(k in region_keys[r["slug"]] for k in fkeys)]
+        f["zero_count"] = len(f["zero_slugs"])
+        f["seoul_zero"] = sum(1 for sl in f["zero_slugs"] if sl.startswith("seoul-"))
+        f["seoul_max"] = max((sum(1 for k in fkeys if k in region_keys[r["slug"]]) for r in regions if r["slug"].startswith("seoul-")), default=0)
+    for r in regions:
+        r["empty_fields"] = sum(1 for f in fields if r["slug"] in set(f["zero_slugs"]))
+        r["field_filled"] = len(fields) - r["empty_fields"]
+        r["coverage_pct"] = round(r["count"] / total_industries * 100, 1)
+        r["top_pct"] = round(r["rank"] / total_regions * 100)
+    seoul_sorted = sorted([r for r in regions if r["province"] == "서울특별시"], key=lambda r: (-r["count"], r["name"]))
+    for i, r in enumerate(seoul_sorted, 1):
+        r["seoul_rank"] = i
+    for ind in ind_sorted_all:
+        ind["seoul_coverage"] = sum(1 for sl in ind["regions"] if sl.startswith("seoul-"))
+    seoul_absent = [i for i in ind_sorted_all if i["seoul_coverage"] == 0]
+    seoul_fields_zero_most = sorted(fields, key=lambda f: -f["seoul_zero"])[:4]
+
     # 통계
     counts = [r["count"] for r in regions]
     pub_total = sum(r["published"] for r in regions)
@@ -468,6 +489,14 @@ def build_model() -> dict:
             "published": pub_total,
             "unpublished": unpub_total,
             "published_pct": round(pub_total / total_pairs * 100, 1),
+            "published_pct2": round(pub_total / total_pairs * 100, 2),
+            "unpublished_pct": round(unpub_total / total_pairs * 100, 2),
+            "nonseoul_avg": round((total_pairs - seoul_pairs) / (total_regions - len(seoul)), 1) if len(seoul) < total_regions else 0,
+            "seoul_share_pct": round(seoul_pairs / total_pairs * 100, 1),
+            "seoul_min": min(r["count"] for r in seoul) if seoul else 0,
+            "seoul_max": max(r["count"] for r in seoul) if seoul else 0,
+            "seoul_ratio": round(max(r["count"] for r in seoul) / min(r["count"] for r in seoul), 1) if seoul else 0,
+            "seoul_absent_n": len(seoul_absent),
             "mean": round(total_pairs / total_regions, 1),
             "median": sorted(counts)[len(counts) // 2],
             "min": min(counts),
@@ -487,6 +516,11 @@ def build_model() -> dict:
             "bottom_industries": [{"key": i["key"], "name": i["name"], "coverage": i["coverage"]} for i in bottom_industries],
             "full_cover": [{"key": i["key"], "name": i["name"]} for i in full_cover],
             "rare": [{"key": i["key"], "name": i["name"], "coverage": i["coverage"]} for i in rare],
+            "seoul_absent": [{"key": i["key"], "name": i["name"], "coverage": i["coverage"]} for i in seoul_absent],
+            "seoul_absent_top": [{"key": i["key"], "name": i["name"], "coverage": i["coverage"], "seoul_coverage": i["seoul_coverage"]} for i in seoul_absent[:6]],
+            "seoul_top": [{"slug": r["slug"], "short": r["short"], "count": r["count"]} for r in seoul_sorted[:5]],
+            "seoul_bottom": [{"slug": r["slug"], "short": r["short"], "count": r["count"]} for r in seoul_sorted[-5:]],
+            "seoul_fields_zero_most": [{"key": f["key"], "label": f["label"], "short": f["short"], "seoul_zero": f["seoul_zero"], "n": f["n"]} for f in seoul_fields_zero_most],
         },
         "reg_by_slug": reg_by_slug,
         "ind_by_key": industries,

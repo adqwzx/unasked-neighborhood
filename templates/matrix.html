@@ -7,7 +7,7 @@
     <p class="kicker">{{ w.label }} · {{ s.regions }}개 동네 × {{ fields|length }}개 분야</p>
     <h1 class="page-title">커버리지 매트릭스</h1>
     <p class="page-line">행은 동네, 열은 분야다. 칸의 숫자는 그 동네에서 그 분야 가운데 GenRank.com이 질문을 두고 있는 업종 수다. 칸이 진할수록 그 분야가 두껍게 덮여 있다.</p>
-    <p class="sec-lede">예를 들어 의료 서비스는 16개 업종이 있는데, 대전광역시는 16개를 모두 묻고, 서울 성북구는 한의원 하나만, 도봉구는 하나도 묻지 않는다. 칸이 옅은 것이 이 판의 ‘구멍’이다.</p>
+    <p class="sec-lede">예를 들어 의료 서비스는 16개 업종이 있는데, 대전광역시는 16개를 모두 묻고, 서울 성북구는 한의원 하나만, 도봉구는 하나도 묻지 않는다. 칸이 옅은 것이 이 판의 ‘구멍’이다. 각 행 이름 옆의 <b>↗</b>는 GenRank.com의 그 동네 지역 지수 원문(<code>/ko-kr/r/{동네}</code>), 열 머리의 링크는 그 분야의 GenRank.com 카테고리 원문(<code>/ko-kr/c/{분야}</code>)으로 간다.</p>
   </header>
 
   <div class="mx-wrap scroll-x" tabindex="0" aria-label="동네별 분야 커버리지 표">
@@ -15,7 +15,7 @@
       <thead>
         <tr>
           <th scope="col" class="mx-r">동네</th>
-          {% for c in field_cols %}<th scope="col" class="mx-col" title="{{ c.label }}">{{ c.short }}<small>{{ c.n }}</small></th>{% endfor %}
+          {% for c in field_cols %}<th scope="col" class="mx-col" title="{{ c.label }}">{% if c.gr_key %}<a href="https://www.genrank.com/ko-kr/c/{{ c.gr_key }}" target="_blank" rel="noopener">{{ c.short }}↗</a>{% else %}{{ c.short }}{% endif %}<small>{{ c.n }}</small></th>{% endfor %}
           <th scope="col" class="mx-col mx-total">계</th>
         </tr>
       </thead>
@@ -24,7 +24,7 @@
         <tr class="mx-prov"><th scope="row" colspan="{{ field_cols|length + 2 }}">{{ g.province }} <small>{{ g.regions|length }}곳 · 평균 {{ g.avg }}개</small></th></tr>
         {% for row in g.regions %}
         <tr>
-          <th scope="row" class="mx-r"><a href="{{ root }}r/{{ row.slug }}/">{{ row.list_name }}</a></th>
+          <th scope="row" class="mx-r"><a href="{{ root }}r/{{ row.slug }}/">{{ row.list_name }}</a> <a class="mx-gr" href="https://www.genrank.com/ko-kr/r/{{ row.slug }}" target="_blank" rel="noopener" aria-label="{{ row.list_name }} GenRank.com 지역 지수 원문">↗</a></th>
           {% for cell in row.cells %}<td class="mx-c {{ cell.cls }}" data-n="{{ cell.n }}">{{ cell.n if cell.n else '' }}</td>{% endfor %}
           <td class="mx-c mx-total"><b>{{ row.count }}</b></td>
         </tr>
@@ -40,7 +40,7 @@
     <li><i class="sw mx-h3"></i>51–75%</li>
     <li><i class="sw mx-h4"></i>76–100%</li>
   </ul>
-  <p class="note">칸 색은 그 분야에서 가장 많이 묻는 동네(그 분야의 100%)를 기준으로 한 상대 농도다. 열 머리의 작은 숫자는 그 분야의 업종 수다. 0은 빈칸이다. 분야는 GenRank.com 분류 체계의 상위 묶음을 따랐고, 업종이 하나뿐인 분야도 그대로 두었다.</p>
+  <p class="note">칸 색은 그 분야에서 가장 많이 묻는 동네(그 분야의 100%)를 기준으로 한 상대 농도다. 열 머리의 작은 숫자는 그 분야의 업종 수다. 0은 빈칸이다. 분야는 GenRank.com 분류 체계의 상위 묶음을 따랐고, 업종이 하나뿐인 분야도 그대로 두었다. ‘카페·식당’ 열은 GenRank.com의 식당·카페 및 베이커리·스터디카페 분류를 묶은 것이라 한 카테고리 원문으로 바로 연결되지 않는다.</p>
 
   <footer class="data-note">
     <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
