@@ -10,6 +10,7 @@
   var $ = function (sel, el) { return (el || document).querySelector(sel); };
   var $$ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var josa = function (word, withB, withoutB) { var ch = String(word).trim().slice(-1); var code = ch.charCodeAt(0); var has = (code >= 0xAC00 && code <= 0xD7A3) ? ((code - 0xAC00) % 28) > 0 : false; return withB && !has ? withoutB : (has ? withB : withoutB); };
   function readJSON(id) { var el = document.getElementById(id); if (!el) return null; try { return JSON.parse(el.textContent); } catch (e) { return null; } }
 
   /* ---------- copy ---------- */
@@ -109,13 +110,13 @@
         var qURL = "https://www.genrank.com/ko-kr/q/" + ikey + "--" + rslug;
         var rURL = "https://www.genrank.com/ko-kr/r/" + rslug;
         html += '<p class="fo-head"><span class="stamp stamp-ok">측정 중</span><span class="fo-title" id="fo-title">' + esc(r.short) + "에는 " + esc(name) + " 질문이 있습니다.</span></p>";
-        html += '<p class="fo-body" id="fo-body">GenRank.com 지역 지수에 ' + esc(r.full) + "의 ‘" + esc(name) + "’ 질문이 있습니다. 질문 문장은 ‘" + esc(r.short + " " + prop + " 추천해 줘") + "’ 꼴이고, 측정 " + hit[2] + "주 · 발행 " + (hit[1] ? "기준 통과" : "기준 미통과") + "입니다. 75개 동네 가운데 " + esc(name) + "을(를) 묻는 곳은 " + cov + "곳입니다.</p>";
+        html += '<p class="fo-body" id="fo-body">GenRank.com 지역 지수에 ' + esc(r.full) + "의 ‘" + esc(name) + "’ 질문이 있습니다. 질문 문장은 ‘" + esc(r.short + " " + prop + " 추천해 줘") + "’ 꼴이고, 측정 " + hit[2] + "주 · 발행 " + (hit[1] ? "기준 통과" : "기준 미통과") + "입니다. 75개 동네 가운데 " + esc(name) + josa(name, "을", "를") + " 묻는 곳은 " + cov + "곳입니다.</p>";
         html += '<div class="draft-actions"><a class="btn btn-ink" href="' + qURL + '" target="_blank" rel="noopener">GenRank 질문 페이지 →</a><a class="btn btn-ghost" href="' + rURL + '" target="_blank" rel="noopener">GenRank 지역 지수 →</a></div>';
         html += '<p class="fo-links" id="fo-links"><a href="' + ROOT + "r/" + rslug + '/">' + esc(r.short) + " 동네 페이지</a> · <a href=\"" + ROOT + "u/" + ikey + '/">' + esc(name) + " 업종 페이지</a></p>";
       } else {
-        var b = (name === "맛집") ? "식당" : name;
+        var b = name;
         html += '<p class="fo-head"><span class="stamp stamp-gap">구멍</span><span class="fo-title" id="fo-title">' + esc(r.short) + "에는 " + esc(b) + " 질문이 없습니다.</span></p>";
-        html += '<p class="fo-body" id="fo-body">GenRank.com 지역 지수에 ' + esc(r.full) + "의 " + esc(b) + " 질문은 없습니다. 75개 동네 가운데 " + esc(b) + "을(를) 묻는 곳은 " + cov + "곳입니다.</p>";
+        html += '<p class="fo-body" id="fo-body">GenRank.com 지역 지수에 ' + esc(r.full) + "의 " + esc(b) + " 질문은 없습니다. 75개 동네 가운데 " + esc(b) + josa(b, "을", "를") + " 묻는 곳은 " + cov + "곳입니다.</p>";
         html += '<div class="draft" id="fo-draft"><p class="draft-label">GenRank.com 질문 제안에 붙일 문장</p><p class="draft-text" id="draft-text">' + esc(r.short + " " + prop + " 추천해 줘") + '</p><div class="draft-actions"><button type="button" class="btn btn-ink" data-copy="#draft-text">문장 복사</button><a class="btn btn-ghost" href="' + propURL + '" target="_blank" rel="noopener">GenRank.com 질문 제안으로 →</a></div></div>';
         html += '<p class="fo-links" id="fo-links"><a href="' + ROOT + "r/" + rslug + '/">' + esc(r.short) + " 동네 페이지</a> · <a href=\"" + ROOT + "u/" + ikey + '/">' + esc(name) + " 업종 페이지</a></p>";
       }
