@@ -71,7 +71,8 @@ def build():
             r["col"], r["row"] = m["seoul_layout"][r["slug"]]
             seoul_regions.append(r)
         else:
-            r["col"], r["row"] = m["korea_layout"][r["slug"]]
+            c0, r0 = m["korea_layout"][r["slug"]]
+            r["col"], r["row"] = c0 + 1, r0 + 1  # CSS grid is 1-indexed
             korea_regions.append(r)
 
     seoul_regions.sort(key=lambda r: (r["row"], r["col"]))
