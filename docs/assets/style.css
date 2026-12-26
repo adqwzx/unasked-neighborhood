@@ -98,7 +98,8 @@ main { display: block; }
 
 /* ---------- atlas ---------- */
 .atlas { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr); gap: 26px 36px; align-items: start; }
-@media (max-width: 900px) { .atlas { grid-template-columns: 1fr; } }
+.atlas > * { min-width: 0; }
+@media (max-width: 900px) { .atlas { grid-template-columns: minmax(0, 1fr); } }
 .panel-title { font-family: var(--sans); font-size: 0.95rem; font-weight: 700; margin: 0 0 10px; letter-spacing: 0; }
 .panel-title small { font-weight: 400; color: var(--ink-3); margin-left: 8px; font-size: 0.78rem; }
 .scroll-x { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
