@@ -160,9 +160,10 @@ def build():
     def render(name: str, ctx: dict) -> str:
         return env.get_template(name).render(**ctx)
 
+    asset_v = hashlib.sha1((SRC / "style.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
     base_ctx = {
         "m": m, "s": s, "w": w, "fields": fields, "provinces": provinces, "industries": industries,
-        "SITE_URL": SITE_URL, "SNAPSHOT_DATE": SNAPSHOT_DATE,
+        "SITE_URL": SITE_URL, "SNAPSHOT_DATE": SNAPSHOT_DATE, "ASSET_V": asset_v,
     }
     written: list[str] = []
     texts: list[str] = []
