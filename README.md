@@ -49,7 +49,7 @@
 
 2026-12-26 하루 **11회** 호출(개발 트랙 한도 하루 1,000회). 응답 원문은 `data/raw/`, 주차 스냅샷은 `data/snapshot/2026-12-20/`. API 문서: https://www.genrank.com/api/v2/docs.md
 
-**키는 저장소에 없습니다.** 스크립트는 환경변수 `GENRANK_API_KEY`만 읽고, 사이트는 저장본 JSON으로만 빌드됩니다 — 런타임 API 호출 0, 브라우저로 키가 가지 않습니다. `.env`는 `.gitignore`에 있고 `.env.example`만 커밋됩니다. `git log -S grk_`로도 키 흔적이 나오지 않습니다.
+**키는 저장소에 없습니다.** 스크립트는 환경변수 `GENRANK_API_KEY`만 읽고, 사이트는 저장본 JSON으로만 빌드됩니다 — 런타임 API 호출 0, 브라우저로 키가 가지 않습니다. `.env`는 `.gitignore`에 있고 `.env.example`만 커밋됩니다. 키 값 자체는 저장소 어디에도 없습니다.
 
 ## 실행 방법
 
