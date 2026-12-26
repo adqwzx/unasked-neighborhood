@@ -155,7 +155,7 @@ main { display: block; }
 .dots { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; max-width: 300px; margin: 0 0 10px; }
 .dot { display: block; aspect-ratio: 1 / 1; border: 1.5px solid var(--verm); background: transparent; }
 .dot.on { background: var(--ink); border-color: var(--ink); }
-.dots-region { max-width: 100%; margin: 20px 0 8px; }
+.dots-region { max-width: 440px; margin: 20px 0 8px; gap: 4px; }
 .dots-cap { font-size: 0.76rem; color: var(--ink-3); margin: 0; }
 
 /* buttons */
@@ -204,9 +204,9 @@ select:hover { border-color: var(--verm); }
 .rk-n { text-align: right; font-family: var(--serif); font-weight: 700; font-size: 0.98rem; }
 
 /* ---------- industry coverage (home §04) ---------- */
-.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 56px; align-items: start; }
-@media (max-width: 860px) { .field-grid { grid-template-columns: 1fr; } }
-.field-block { border-top: 1px solid var(--ink); padding: 12px 0 10px; break-inside: avoid; }
+.field-grid { columns: 2; column-gap: 56px; }
+@media (max-width: 860px) { .field-grid { columns: 1; } }
+.field-block { border-top: 1px solid var(--ink); padding: 12px 0 10px; break-inside: avoid; margin: 0 0 22px; }
 .field-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--sans); font-size: 1rem; font-weight: 700; margin: 0 0 4px; }
 .field-h small { font-weight: 400; color: var(--ink-3); font-size: 0.74rem; white-space: nowrap; }
 .cov { list-style: none; margin: 0; padding: 0; }

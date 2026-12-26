@@ -107,7 +107,7 @@
     <li class="rk-row{% if r.tier == 1 %} rk-low{% endif %}">
       <a href="{{ root }}r/{{ r.slug }}/">
         <span class="rk-no">{{ '%02d' % r.rank }}</span>
-        <span class="rk-name">{{ r.list_name }}<small>{{ r.province }}</small></span>
+        <span class="rk-name">{{ r.list_name }}{% if r.province != r.name %}<small>{{ r.province }}</small>{% endif %}</span>
         <span class="rk-bar" aria-hidden="true"><i style="width:{{ (r.count / s.max * 100)|round(1) }}%"></i></span>
         <span class="rk-n">{{ r.count }}</span>
       </a>
