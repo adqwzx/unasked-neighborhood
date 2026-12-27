@@ -1,15 +1,15 @@
-/* 묻지 않은 동네 — progressive enhancement (v3)
+/* 상권 오디션 — progressive enhancement (v4)
    0) status probe: read status.json; show slow / error states in the header strip (data-state)
-   1) atlas inspector (hover / keyboard focus on a tile) + GenRank source link + population line
-   2) 10초 사각지대 진단 (home):
-        · 동네 × 업종 → ① 측정 중/사각지대 판정 ② 주민 10만 명당 AI 질문 수 ③ 제안 문장 복사 → GenRank /proposals
-        · 내 위치로 10초 진단 (navigator.geolocation → 가장 가까운 동네; 권한 거부/실패/밖 안내)
-        · 진단서 이미지 저장 (Canvas PNG 1080×1350)
-        · 핀(localStorage) · 지난 방문 비교 · 결과 주소 공유 · .ics 캘린더 · 인쇄 · 이름 검색
-   3) region page: proposal composer + proposal bundle
-   4) copy / print / png
+   1) 오디션 보드 (home):
+        · Audition.judge(industry, A, B) — 4라운드 9점 판정 (scripts/audition.py judge_core와 같은 규칙)
+        · 선택(업종 · A · B)이 바뀌면 결과·도장·일련번호·딥링크·공유 주소가 즉시 다시 계산된다
+        · 내 위치를 A로 (navigator.geolocation → 가장 가까운 동네; 거부/실패/8초 초과/미지원/밖 안내)
+        · 영수증 이미지 저장 (Canvas PNG 1080×1920) · 인쇄 · 결과 주소 복사 · .ics 캘린더
+        · 워치리스트 · 영수증 보관함 (localStorage) — 저장 때 승패와 지금 승패를 비교해 '뒤집힘' 표시
+   2) region page: proposal composer + proposal bundle
+   3) copy / print
    All empty / error / GPS states go through one helper (UIState) and carry a data-state attribute.
-   Without this script every page still shows its full static content. */
+   Without this script every page still shows its full static content (default board: 성북 vs 목동 × 미용실). */
 (function () {
   "use strict";
 
@@ -153,318 +153,366 @@
     if (pr) { try { window.print(); } catch (err) {} }
   });
 
-  var GAP = readJSON("gap-data");
-
-  /* ---------- 1. atlas inspector ---------- */
-  var ATLAS = readJSON("atlas-data");
-  var inspect = $("#inspect");
-  if (ATLAS && inspect) {
-    var iv = {
-      short: $("#ins-short"), full: $("#ins-full"), count: $("#ins-count"), missing: $("#ins-missing"), pop: $("#ins-pop"),
-      pub: $("#ins-pub"), miss: $("#ins-miss"), link: $("#ins-link"), gr: $("#ins-gr"), dots: $$("#ins-dots .dot")
-    };
-    var activeTile = null;
-    function setInspect(slug) {
-      var a = ATLAS[slug]; if (!a) return;
-      if (iv.short) iv.short.textContent = a.short;
-      if (iv.full) iv.full.textContent = a.full;
-      if (iv.count) iv.count.textContent = a.count;
-      if (iv.missing) iv.missing.textContent = a.missing;
-      if (iv.pop) iv.pop.textContent = " · 주민 " + fmt(a.pop) + "명 · 10만 명당 " + num2(a.dens) + "개";
-      if (iv.pub) iv.pub.textContent = "발행 기준 통과 " + a.published + "쌍 · 공개 전 " + a.unpublished + "쌍";
-      if (iv.miss) {
-        if (a.missing === 0) iv.miss.textContent = "91개 업종을 모두 묻습니다. 빠진 업종이 없습니다.";
-        else if (a.miss && a.miss.length) {
-          iv.miss.textContent = "가장 널리 묻는데 여기 없는 업종 — " + a.miss.map(function (m) { return m[0] + "(" + m[1] + "개 동네)"; }).join(", ") + (a.missMore > 0 ? " 외 " + a.missMore + "개" : "");
-        } else iv.miss.textContent = "빠진 업종 " + a.missing + "개";
-      }
-      if (iv.link) { iv.link.href = (GAP ? GAP.root : "") + "r/" + slug + "/"; iv.link.textContent = a.short + " 동네 페이지 보기 →"; }
-      if (iv.gr) {
-        iv.gr.href = "https://www.genrank.com/ko-kr/r/" + slug;
-        iv.gr.textContent = "GenRank.com 지역 지수 원문 — " + slug + " ↗";
-      }
-      var reg = GAP && GAP.regions ? GAP.regions[slug] : null;
-      if (reg && iv.dots.length) {
-        var have = {};
-        reg.l.forEach(function (l) { have[GAP.industries[l[0]][0]] = true; });
-        iv.dots.forEach(function (d) { d.classList.toggle("on", !!have[d.getAttribute("data-k")]); });
-      }
-      if (activeTile) activeTile.classList.remove("is-active");
-      activeTile = document.querySelector('.tile[data-slug="' + slug + '"]');
-      if (activeTile) activeTile.classList.add("is-active");
-    }
-    $$(".tile[data-slug]").forEach(function (t) {
-      var slug = t.getAttribute("data-slug");
-      t.addEventListener("mouseenter", function () { setInspect(slug); });
-      t.addEventListener("focus", function () { setInspect(slug); });
-    });
-    (function () {
-      var d = $("#ins-link");
-      if (d) {
-        var m = d.getAttribute("href").match(/r\/([^\/]+)\//);
-        if (m) { activeTile = document.querySelector('.tile[data-slug="' + m[1] + '"]'); if (activeTile) activeTile.classList.add("is-active"); }
-      }
-    })();
-  }
-
-  /* ---------- 2. 10초 사각지대 진단 (home) ---------- */
-  var qRegion = $("#q-region"), qIndustry = $("#q-industry"), qOut = $("#quick-out");
-  if (GAP && qRegion && qIndustry && qOut) {
-    var PIN_KEY = "unm.pin.v1", VISIT_KEY = "unm.visit.v1";
+  /* ============================================================
+     Audition — 4라운드 9점 판정 (scripts/audition.py judge_core와 1:1)
+     ============================================================ */
+  var Audition = (function () {
+    var D = readJSON("audition-data");
+    if (!D) return null;
     var INDEX = {};
-    for (var ii = 0; ii < GAP.industries.length; ii++) INDEX[GAP.industries[ii][0]] = ii;
-    var ROOT = GAP.root || "";
-    var GR = GAP.gr || "https://www.genrank.com/ko-kr";
-    var P = GAP.pop || { nationalDensity: 7.03, asOf: "2026-11-30", asOfLabel: "2026년 11월 말일 기준" };
-    var NAT = P.nationalDensity;
+    for (var i = 0; i < D.industries.length; i++) INDEX[D.industries[i][0]] = i;
+    var PTS = D.points || { q: 5, density: 2, count: 1, week: 1 };
+    var STATE_LABEL = { 2: "발행 기준 통과", 1: "공개 전(발행 미통과)", 0: "없음" };
+    var STATE_TICKET = { 2: "공개 질문 있음", 1: "공개 전 · 발행 기준 미통과", 0: "공개 질문 없음" };
+    var DELTA_LABEL = { 1: "새로 열림", 0: "변동 없음", "-1": "공개 중단" };
 
-    /* preload the fonts used by the diagnosis canvas */
+    function region(slug) { return D.regions[slug]; }
+    function stateOf(r, idx) { for (var j = 0; j < r.l.length; j++) { if (r.l[j][0] === idx) return r.l[j][1]; } return 0; }
+    function deltaOf(r, idx) { for (var j = 0; j < r.l.length; j++) { if (r.l[j][0] === idx) return r.l[j][2]; } return 0; }
+    function qOf(r, idx) { return (r.q && r.q[String(idx)]) ? r.q[String(idx)] : null; }
+    function indOf(key) { return INDEX[key] !== undefined ? D.industries[INDEX[key]] : null; }
+    function idxOf(key) { return INDEX[key]; }
+
+    function serialOf(key, a, b) {
+      var ra = region(a), rb = region(b);
+      return D.week.start.replace(/-/g, "") + "-" + pad(INDEX[key] + 1) + "-" + pad(ra.o) + "x" + pad(rb.o);
+    }
+
+    /* 순수 판정 함수 — 문서·테스트의 Audition.judge(key, a, b)와 같다. */
+    function judge(key, aSlug, bSlug) {
+      var idx = INDEX[key], ra = region(aSlug), rb = region(bSlug), ind = D.industries[idx];
+      if (idx === undefined || !ra || !rb) return null;
+      var sa = stateOf(ra, idx), sb = stateOf(rb, idx);
+      var da = deltaOf(ra, idx), db = deltaOf(rb, idx);
+      var rounds = [];
+
+      // 1 공개 질문 (5점) — 2 발행 기준 통과 > 1 공개 전(미통과) > 0 없음
+      var w1 = (sa === sb) ? "draw" : (sa > sb ? "a" : "b");
+      rounds.push({ id: "q", no: 1, label: "공개 질문", sub: "발행 기준 포함", points: PTS.q, winner: w1,
+        a: STATE_LABEL[sa], b: STATE_LABEL[sb], a_raw: sa, b_raw: sb });
+
+      // 2 주민 10만 명당 질문 밀도 (2점)
+      var w2 = (Math.abs(ra.dens - rb.dens) < 1e-9) ? "draw" : (ra.dens > rb.dens ? "a" : "b");
+      rounds.push({ id: "density", no: 2, label: "주민 10만 명당 질문 밀도", sub: "행정안전부 주민등록 인구로 나눔",
+        points: PTS.density, winner: w2, a: num2(ra.dens) + "개", b: num2(rb.dens) + "개", a_raw: ra.dens, b_raw: rb.dens,
+        ratio: (ra.dens > 0 && rb.dens > 0) ? Math.round(Math.max(ra.dens, rb.dens) / Math.min(ra.dens, rb.dens) * 10) / 10 : null });
+
+      // 3 전체 질문 업종 수 (1점)
+      var w3 = (ra.count === rb.count) ? "draw" : (ra.count > rb.count ? "a" : "b");
+      rounds.push({ id: "count", no: 3, label: "전체 질문 업종 수", sub: D.stats.industries + "개 업종 가운데",
+        points: PTS.count, winner: w3, a: ra.count + "개", b: rb.count + "개", a_raw: ra.count, b_raw: rb.count });
+
+      // 4 이번 주 새로 열림 (1점)
+      var w4 = (da === db) ? "draw" : (da > db ? "a" : "b");
+      rounds.push({ id: "week", no: 4, label: "이번 주 새로 열림", sub: "지난주 스냅샷 대비",
+        points: PTS.week, winner: w4, a: DELTA_LABEL[String(da)], b: DELTA_LABEL[String(db)], a_raw: da, b_raw: db });
+
+      var aScore = 0, bScore = 0;
+      for (var k = 0; k < rounds.length; k++) {
+        if (rounds[k].winner === "a") aScore += rounds[k].points;
+        else if (rounds[k].winner === "b") bScore += rounds[k].points;
+      }
+      var winner = aScore > bScore ? "a" : (bScore > aScore ? "b" : "draw");
+      var hi = Math.max(ra.pop, rb.pop), lo = Math.min(ra.pop, rb.pop);
+      var popDiff = hi - lo;
+      var popRatio = lo ? Math.round(hi / lo * 1000) / 1000 : null;
+      var popPct = hi ? Math.round(popDiff / hi * 1000) / 10 : 0;
+      var samePop = !!(lo && hi / lo <= 1.05);
+
+      // 판정 문장 (scripts/audition.py _verdict_line과 같은 문장)
+      var na = ra.short, nb = rb.short, nm = ind[1];
+      var v = { headline: "", short: "", who: winner, why: "" };
+      if (winner === "draw") {
+        v.headline = "무승부 " + aScore + " : " + bScore;
+        v.short = "무승부";
+        if (sa === 0 && sb === 0) v.why = "두 동네 모두 " + nm + " 공개 질문이 없습니다. 밀도·규모에서 앞선 쪽이 있어도 라운드 점수가 같아 무승부입니다.";
+        else v.why = "라운드 점수가 같습니다. 업종이나 대진을 바꿔 다시 겨루세요.";
+      } else {
+        var winShort = winner === "a" ? na : nb, loseShort = winner === "a" ? nb : na;
+        var ws = winner === "a" ? sa : sb, ls = winner === "a" ? sb : sa;
+        var wd = winner === "a" ? ra.dens : rb.dens, ld = winner === "a" ? rb.dens : ra.dens;
+        var wc = winner === "a" ? ra.count : rb.count, lc = winner === "a" ? rb.count : ra.count;
+        var parts = [];
+        if (ws === 2 && ls === 0) parts.push(loseShort + "에는 " + nm + " 공개 질문이 없고 " + winShort + "에는 있습니다");
+        else if (ws === 2 && ls === 1) parts.push(winShort + "의 " + nm + " 질문은 발행 기준을 통과했고 " + loseShort + josa(loseShort, "은", "는") + " 아직 공개 전입니다");
+        else if (ws === 1 && ls === 0) parts.push(winShort + "에는 " + nm + " 질문이 있어 공개를 기다리는 중이고 " + loseShort + "에는 없습니다");
+        else parts.push("두 동네 모두 " + nm + " 질문이 있지만 " + winShort + josa(winShort, "이", "가") + " 밀도·규모에서 앞섭니다");
+        if (Math.abs(wd - ld) > 1e-9) parts.push("주민 10만 명당 질문 밀도 " + num2(wd) + "개 대 " + num2(ld) + "개");
+        if (wc !== lc) parts.push("전체 질문 업종 " + wc + "개 대 " + lc + "개");
+        if (samePop) parts.push("주민 수 차이 " + fmt(popDiff) + "명(" + (Math.abs(popRatio - 1) * 100).toFixed(1) + "%)에 불과");
+        v.why = parts.join(", ") + ".";
+        v.headline = (winner === "a" ? "A" : "B") + " 승 " + aScore + " : " + bScore;
+        v.short = (winner === "a" ? "A" : "B") + " 승";
+      }
+
+      return {
+        key: key, a: aSlug, b: bSlug, idx: idx, ind: ind, ra: ra, rb: rb,
+        rounds: rounds, a_score: aScore, b_score: bScore, winner: winner, margin: Math.abs(aScore - bScore),
+        state_a: sa, state_b: sb, delta_a: da, delta_b: db,
+        pop_diff: popDiff, pop_ratio: popRatio, pop_pct: popPct, same_pop: samePop,
+        headline: v.headline, short: v.short, why: v.why,
+        serial: serialOf(key, aSlug, bSlug)
+      };
+    }
+
+    function gr() { return D.gr; }
+    function links(key, a, b) {
+      return {
+        gr_a: gr() + "/r/" + a, gr_b: gr() + "/r/" + b, gr_ind: gr() + "/c/" + key,
+        gr_qa: gr() + "/q/" + key + "--" + a, gr_qb: gr() + "/q/" + key + "--" + b,
+        gr_cra: gr() + "/c/" + key + "/r/" + a, gr_crb: gr() + "/c/" + key + "/r/" + b,
+        gr_prop: gr() + "/proposals"
+      };
+    }
+
+    /* #board-out 안쪽 HTML — templates/_board.html macro와 같은 모양 */
+    function boardHTML(j) {
+      var ra = j.ra, rb = j.rb, ind = j.ind, key = j.key, a = j.a, b = j.b;
+      var qa = qOf(ra, j.idx), qb = qOf(rb, j.idx);
+      var L = links(key, a, b);
+      var root = D.root || "";
+      var prop = ind[2], nm = ind[1];
+      var h = [];
+      h.push('<div class="board-top"><p class="board-kicker">1:1 상권 오디션 판정서 <span>GenRank.com 지역 지수 ' + esc(D.week.label) + " · " + esc(D.week.start) + ' 측정</span></p><p class="board-serial">NO. ' + esc(j.serial) + "</p></div>");
+      h.push('<div class="ticket">');
+      h.push(ticketSide("a", "A · 내가 계약하려는 동네", ra, j.state_a));
+      h.push('<p class="ticket-vs" aria-hidden="true">VS</p>');
+      h.push(ticketSide("b", "B · 맞붙일 옆 동네", rb, j.state_b));
+      h.push("</div>");
+      h.push('<ol class="rounds" aria-label="라운드별 판정">');
+      for (var i = 0; i < j.rounds.length; i++) {
+        var rd = j.rounds[i];
+        var pt = rd.winner === "a" ? "A +" + rd.points : (rd.winner === "b" ? "B +" + rd.points : "동점 0점");
+        h.push('<li class="round round-win-' + rd.winner + '">' +
+          '<div class="round-head"><span class="round-no">' + rd.no + '</span><span class="round-name">' + esc(rd.label) + " <small>" + esc(rd.sub) + " · " + rd.points + '점</small></span><span class="round-pt">' + pt + "</span></div>" +
+          '<div class="round-cells"><p class="rc rc-a"><span class="rc-tag">A ' + esc(ra.short) + '</span><span class="rc-val">' + esc(rd.a) + '</span></p>' +
+          '<p class="rc rc-b"><span class="rc-tag">B ' + esc(rb.short) + '</span><span class="rc-val">' + esc(rd.b) + "</span></p></div></li>");
+      }
+      h.push("</ol>");
+      var stamp = j.winner === "a" ? "A 승" : (j.winner === "b" ? "B 승" : "무승부");
+      var lead = j.winner === "a" ? ("도장은 A " + ra.short + "에. ") : (j.winner === "b" ? ("도장은 B " + rb.short + "에. ") : "아직 도장을 찍지 마세요. ");
+      h.push('<div class="judgement judgement-' + j.winner + '">' +
+        '<p class="judge-stamp judge-stamp-' + j.winner + '">' + stamp + "</p>" +
+        '<div class="judge-main"><p class="judge-score"><b>' + esc(ra.short) + " " + j.a_score + "</b><span> : </span><b>" + j.b_score + " " + esc(rb.short) + "</b></p>" +
+        '<p class="judge-line">' + esc(lead + j.why) + "</p>" +
+        (j.same_pop ? '<p class="judge-pop">같은 인구 조건 — A ' + fmt(ra.pop) + "명 vs B " + fmt(rb.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)</p>" : "") +
+        "</div></div>");
+      h.push('<div class="receipt-lines"><p class="rl-h">질문 원문 · 발행 기준</p>');
+      h.push(receiptLine("A " + ra.short, qa, j.state_a, ra.short + " " + prop + " 추천해 줘"));
+      h.push(receiptLine("B " + rb.short, qb, j.state_b, rb.short + " " + prop + " 추천해 줘"));
+      h.push("</div>");
+      if (j.state_a === 0) {
+        h.push('<div class="draft" id="fo-draft"><p class="draft-label">A에 계속 가려면 — GenRank.com 질문 제안에 붙일 문장</p>' +
+          '<p class="draft-text" id="draft-text">' + esc(ra.short + " " + prop + " 추천해 줘") + "</p>" +
+          '<p class="draft-note">A ' + esc(ra.short) + "에는 " + esc(nm) + " 공개 질문이 없습니다. 이 문장을 GenRank.com 질문 제안에 접수하면 다음 측정 주에 대진이 뒤집힐 수 있습니다.</p>" +
+          '<div class="draft-actions"><button type="button" class="btn btn-ink" data-copy="#draft-text">문장 복사</button>' +
+          '<a class="btn btn-ghost" href="' + L.gr_prop + '" target="_blank" rel="noopener">GenRank.com 질문 제안</a></div></div>');
+      }
+      h.push('<p class="fo-src"><span class="fo-src-h">GenRank.com 원문</span>' +
+        '<a href="' + L.gr_a + '" target="_blank" rel="noopener">' + esc(ra.short) + ' 지역 지수</a>' +
+        '<a href="' + L.gr_b + '" target="_blank" rel="noopener">' + esc(rb.short) + ' 지역 지수</a>' +
+        '<a href="' + L.gr_ind + '" target="_blank" rel="noopener">' + esc(nm) + ' 업종 지수</a>' +
+        (j.state_a === 2 ? '<a href="' + L.gr_qa + '" target="_blank" rel="noopener">A 질문 원문</a><a href="' + L.gr_cra + '" target="_blank" rel="noopener">A 지역 결과</a>' : "") +
+        (j.state_b === 2 ? '<a href="' + L.gr_qb + '" target="_blank" rel="noopener">B 질문 원문</a><a href="' + L.gr_crb + '" target="_blank" rel="noopener">B 지역 결과</a>' : "") +
+        '<a href="' + L.gr_prop + '" target="_blank" rel="noopener">질문 제안</a></p>');
+      h.push('<p class="fo-links"><a href="' + root + "r/" + a + '/">A ' + esc(ra.short) + ' 동네 카드</a> · <a href="' + root + "r/" + b + '/">B ' + esc(rb.short) + ' 동네 카드</a> · <a href="' + root + "u/" + key + '/">' + esc(nm) + " 업종 카드</a></p>");
+      return h.join("");
+    }
+
+    function ticketSide(side, tag, r, st) {
+      return '<div class="ticket-side ticket-' + side + '">' +
+        '<p class="ticket-tag">' + esc(tag) + "</p>" +
+        '<p class="ticket-name">' + esc(r.short) + "</p>" +
+        '<p class="ticket-full">' + esc(r.full) + "</p>" +
+        '<p class="ticket-state ticket-state-' + st + '">' + STATE_TICKET[st] + "</p>" +
+        '<p class="ticket-line">주민 ' + fmt(r.pop) + "명 · 전체 질문 업종 " + r.count + "개</p>" +
+        '<p class="ticket-line">주민 10만 명당 ' + num2(r.dens) + "개 · 75곳 중 " + r.densRankHigh + "위</p>" +
+        '<p class="ticket-line ticket-mut">행정안전부 ' + esc(D.pop.asOf) + " · " + esc(r.mois) + "</p></div>";
+    }
+    function receiptLine(k, q, st, proposal) {
+      var v;
+      if (q) v = "‘" + esc(q.t) + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳";
+      else if (st === 0) v = "공개 질문 없음 — 질문 제안 문장 ‘" + esc(proposal) + "’";
+      else v = "발행 기준 통과 대기 중";
+      return '<p class="rl"><span class="rl-k">' + esc(k) + '</span><span class="rl-v">' + v + "</span></p>";
+    }
+
+    return { D: D, INDEX: INDEX, judge: judge, boardHTML: boardHTML, links: links, serialOf: serialOf, indOf: indOf, idxOf: idxOf, stateOf: stateOf, region: region };
+  })();
+
+  /* ---------- 1. 오디션 보드 (home) ---------- */
+  var bInd = $("#b-industry"), bA = $("#b-a"), bB = $("#b-b"), boardOut = $("#board-out");
+  if (Audition && bInd && bA && bB && boardOut) {
+    var D = Audition.D;
+    var WATCH_KEY = D.week.label + ".board.v1";
+    var WATCH_LIST_KEY = "sangkwon.watch.v1";
+    var ROOT = D.root || "";
+    var GR = D.gr || "https://www.genrank.com/ko-kr";
+    var P = D.pop || { nationalDensity: 7.03 };
+
     if (document.fonts && document.fonts.load) {
       ["900 60px \"Noto Serif KR\"", "700 60px \"Noto Serif KR\"", "400 24px \"Noto Sans KR\"", "500 24px \"Noto Sans KR\"", "700 24px \"Noto Sans KR\""].forEach(function (f) {
         try { document.fonts.load(f, "가나다 성북 미용실 0123"); } catch (e) {}
       });
     }
 
-    function indOf(key) { return INDEX[key] !== undefined ? GAP.industries[INDEX[key]] : null; }
+    function current() { return { key: bInd.value, a: bA.value, b: bB.value }; }
+    function paramsOf(c) { return "?industry=" + encodeURIComponent(c.key) + "&a=" + encodeURIComponent(c.a) + "&b=" + encodeURIComponent(c.b); }
+    function shareUrl() { return location.origin + location.pathname + paramsOf(current()) + "#board"; }
 
-    /* one diagnosis model shared by the result panel and the PNG card */
-    function diagnosis(slug, key) {
-      var r = GAP.regions[slug], idx = INDEX[key];
-      if (!r || idx === undefined) return null;
-      var ind = GAP.industries[idx];
-      var hit = null;
-      for (var j = 0; j < r.l.length; j++) { if (r.l[j][0] === idx) { hit = r.l[j]; break; } }
-      var name = ind[1], prop = ind[2], cov = ind[3];
-      return {
-        r: r, slug: slug, key: key, idx: idx, name: name, prop: prop, cov: cov, field: ind[4],
-        hit: hit, hole: !hit, missingCount: GAP.stats.regions - cov,
-        proposal: r.short + " " + prop + " 추천해 줘",
-        qUrl: GR + "/q/" + key + "--" + slug,
-        cUrl: GR + "/c/" + key,
-        crUrl: GR + "/c/" + key + "/r/" + slug,
-        rUrl: GR + "/r/" + slug
-      };
+    function updateUrl(c) {
+      try { window.history.replaceState(null, "", location.pathname + paramsOf(c)); } catch (e) {}
     }
 
-    function coverageLine(d) {
-      if (d.hit) return GAP.stats.regions + "개 동네 가운데 " + d.name + josa(d.name, "을", "를") + " 묻는 곳은 " + d.cov + "곳입니다.";
-      if (d.cov === 0) return "아직 " + GAP.stats.regions + "개 동네 어디도 이 업종을 묻지 않습니다.";
-      if (d.missingCount === 1) return GAP.stats.regions + "개 동네 가운데 " + d.cov + "곳이 묻고 — 이 동네만 빠졌습니다.";
-      return GAP.stats.regions + "개 동네 가운데 " + d.cov + "곳이 묻고 " + d.missingCount + "곳이 빠졌습니다.";
+    function renderBoard() {
+      var c = current();
+      var j = Audition.judge(c.key, c.a, c.b);
+      if (!j) return;
+      boardOut.innerHTML = Audition.boardHTML(j);
+      boardOut.setAttribute("data-verdict", j.winner);
+      boardOut.setAttribute("data-state", "ok");
+      boardOut.setAttribute("data-key", c.key);
+      boardOut.setAttribute("data-a", c.a);
+      boardOut.setAttribute("data-b", c.b);
+      boardOut.setAttribute("data-serial", j.serial);
+      updateWatchUI();
+      if (window.__lastView) window.__lastView = j;
     }
 
-    function measureHTML(d) {
-      var r = d.r;
-      var popSub = "행정안전부 " + P.asOf + " · " + (r.popMethod === "sum" ? "광주 5개 구 합" : r.mois);
-      var rankTxt = GAP.stats.regions + "곳 중 " + r.densRankHigh + "위" + (r.densRank === 1 ? " (가장 낮음)" : "");
-      var def = r.deficit;
-      var deficitCell = def > 0
-        ? '<div><dt>전국 기준선보다</dt><dd class="is-low">' + num1(def) + '개 부족</dd><span class="fm-sub">기준선이면 ' + num1(r.exp) + '개 · 실제 ' + r.count + '개 · ' + num2(r.dens / NAT) + '배</span></div>'
-        : '<div><dt>전국 기준선보다</dt><dd class="is-high">' + num1(Math.abs(def)) + '개 많음</dd><span class="fm-sub">기준선이면 ' + num1(r.exp) + '개 · 실제 ' + r.count + '개 · ' + num2(r.dens / NAT) + '배</span></div>';
-      return '<p class="fo-step fo-step2">② 인구 대비 불균형 — 주민 10만 명당 AI 업종 질문 수</p>' +
-        '<dl class="fo-measure" id="fo-measure">' +
-        '<div><dt>주민등록 인구</dt><dd>' + fmt(r.pop) + '명</dd><span class="fm-sub">' + esc(popSub) + '</span></div>' +
-        '<div><dt>이 동네 질문 업종</dt><dd>' + r.count + '개 / ' + GAP.stats.industries + '개</dd><span class="fm-sub">GenRank.com 지역 지수 ' + esc(GAP.week.label) + '</span></div>' +
-        '<div><dt>주민 10만 명당</dt><dd>' + num2(r.dens) + '개</dd><span class="fm-sub">전국 기준선 ' + num2(NAT) + '개 · ' + esc(rankTxt) + '</span></div>' +
-        deficitCell +
-        '</dl>';
-    }
-
-    function finderHTML(slug, key) {
-      var d = diagnosis(slug, key);
-      if (!d) return UIState.panelHTML("empty", "고른 동네·업종을 찾지 못했습니다.", "목록에서 다시 골라 주세요. 75개 동네·91개 업종 가운데 하나를 고르면 진단이 바로 나옵니다.");
-      var r = d.r, name = d.name, prop = d.prop;
-      var h = "";
-      if (d.hit) {
-        h += '<p class="fo-head"><span class="fo-step">① 판정</span><span class="stamp stamp-ok">측정 중</span><span class="fo-title" id="fo-title">' + esc(r.short) + "에는 " + esc(name) + " 질문이 있습니다.</span></p>";
-        h += '<p class="fo-body" id="fo-body">GenRank.com 지역 지수(' + esc(GAP.week.label) + " · " + esc(GAP.week.start) + " 측정)에 " + esc(r.full) + "의 ‘" + esc(name) + "’ 질문이 있습니다. 질문 문장은 ‘" + esc(r.short + " " + prop + " 추천해 줘") + "’ 꼴이고, 측정 " + d.hit[2] + "주 · " + (d.hit[1] ? "발행 기준 통과" : "발행 기준 미통과") + "입니다. " + esc(coverageLine(d)) + "</p>";
-        h += measureHTML(d);
-        h += '<div class="draft-actions draft-actions-hit"><a class="btn btn-ink" href="' + d.qUrl + '" target="_blank" rel="noopener">GenRank 질문 원문 →</a><a class="btn btn-ghost" href="' + d.crUrl + '" target="_blank" rel="noopener">GenRank 지역 결과 →</a><button type="button" class="btn btn-ghost" data-png>진단서 이미지 저장(PNG)</button></div>';
-        h += '<p class="fo-src"><span class="fo-src-h">GenRank.com 원문</span><a href="' + d.qUrl + '" target="_blank" rel="noopener">질문 원문 ‘' + esc(r.short + " " + prop + " 추천해 줘") + '’ ↗</a><a href="' + d.crUrl + '" target="_blank" rel="noopener">' + esc(r.short) + " " + esc(name) + ' 지역 결과 ↗</a><a href="' + d.cUrl + '" target="_blank" rel="noopener">' + esc(name) + ' 업종 지수 ↗</a><a href="' + d.rUrl + '" target="_blank" rel="noopener">' + esc(r.short) + " 지역 지수 ↗</a></p>";
-        h += '<p class="fo-links" id="fo-links"><a href="' + ROOT + "r/" + slug + '/">' + esc(r.short) + ' 동네 페이지</a> · <a href="' + ROOT + "u/" + key + '/">' + esc(name) + " 업종 페이지</a></p>";
-      } else {
-        h += '<p class="fo-head"><span class="fo-step">① 판정</span><span class="stamp stamp-gap">사각지대</span><span class="fo-title" id="fo-title">' + esc(r.short) + "에는 " + esc(name) + " 질문이 없습니다.</span></p>";
-        h += '<p class="fo-body" id="fo-body">GenRank.com 지역 지수(' + esc(GAP.week.label) + " · " + esc(GAP.week.start) + " 측정)에 " + esc(r.full) + "의 ‘" + esc(name) + "’ 질문은 없습니다. " + esc(coverageLine(d)) + "</p>";
-        h += measureHTML(d);
-        h += '<div class="draft" id="fo-draft"><p class="draft-label">③ GenRank.com 질문 제안에 붙일 문장 — 복사해서 바로 접수</p><p class="draft-text" id="draft-text">' + esc(d.proposal) + '</p><div class="draft-actions"><button type="button" class="btn btn-ink" data-copy="#draft-text">문장 복사</button><a class="btn btn-proposals" href="' + GR + '/proposals" target="_blank" rel="noopener">GenRank.com 질문 제안으로 →</a><button type="button" class="btn btn-ghost" data-png>진단서 이미지 저장(PNG)</button></div></div>';
-        h += '<p class="fo-src"><span class="fo-src-h">GenRank.com 원문</span><a href="' + d.cUrl + '" target="_blank" rel="noopener">' + esc(name) + ' 업종 지수 ↗</a><a href="' + d.cUrl + '#regions" target="_blank" rel="noopener">' + esc(name) + ' 지역별 결과 ↗</a><a href="' + d.rUrl + '" target="_blank" rel="noopener">' + esc(r.short) + ' 지역 지수 ↗</a><a href="' + GR + '/proposals" target="_blank" rel="noopener">질문 제안 ↗</a></p>';
-        h += '<p class="fo-links" id="fo-links"><a href="' + ROOT + "r/" + slug + '/">' + esc(r.short) + ' 동네 페이지</a> · <a href="' + ROOT + "u/" + key + '/">' + esc(name) + " 업종 페이지</a></p>";
-        if (r.miss && r.miss.length) {
-          h += '<p class="fo-miss">가장 널리 묻는데 여기 없는 업종 — ' + r.miss.map(function (m) { return esc(m[1]) + "(" + m[3] + "개 동네)"; }).join(", ") + (r.missing > r.miss.length ? " 외 " + (r.missing - r.miss.length) + "개" : "") + "</p>";
-        }
-      }
-      var avgLabel, avgVal;
-      if (r.province === "서울특별시") { avgLabel = "서울 25개 구 평균 " + GAP.stats.seoulAvg + "개"; avgVal = GAP.stats.seoulAvg; }
-      else { avgLabel = "전국 평균 " + GAP.stats.mean + "개"; avgVal = GAP.stats.mean; }
-      var diff = Math.round((r.count - avgVal) * 10) / 10;
-      var diag = "전국 " + GAP.stats.regions + "곳 중 " + r.rank + "위";
-      if (r.seoulRank) diag += " · 서울 25개 구 중 " + r.seoulRank + "위";
-      diag += " · " + avgLabel + " 대비 " + (diff >= 0 ? "+" : "") + diff + "개";
-      diag += " · " + GAP.stats.fieldsLen + "개 분야 중 " + r.emptyFields + "개 분야가 통째로 빔";
-      h += '<p class="fo-diag" id="fo-diag">' + esc(diag) + "</p>";
-      return h;
-    }
-
-    function currentPin() { return { slug: qRegion.value, key: qIndustry.value }; }
-    function samePin(a, b) { return !!(a && b && a.slug === b.slug && a.key === b.key); }
-
-    function updatePinUI() {
-      var btn = $("#pin-toggle"), st = $("#pin-status");
-      var cur = currentPin();
-      var p = storeGet(PIN_KEY);
-      var on = samePin(cur, p);
-      if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.textContent = on ? "★ 핀 저장됨 — 누르면 해제" : "★ 핀 저장"; }
-      if (st) {
-        if (on) {
-          st.textContent = "핀 저장됨 — " + GAP.regions[cur.slug].short + " × " + GAP.industries[INDEX[cur.key]][1] + " · 다음 방문 때 이 자리에서 먼저 보여 줍니다.";
-          st.classList.remove("is-error");
-        } else if (p && GAP.regions[p.slug] && INDEX[p.key] !== undefined) {
-          st.textContent = "저장된 핀: " + GAP.regions[p.slug].short + " × " + GAP.industries[INDEX[p.key]][1] + " (지금 고른 조합은 아직 핀 아님)";
-          st.classList.remove("is-error");
-        } else {
-          st.textContent = "‘★ 핀 저장’을 누르면 이 동네·업종을 이 브라우저에 저장합니다(서버 전송 없음).";
-          st.classList.remove("is-error");
-        }
-      }
-    }
-
-    function updateVisitStatus() {
-      var el = $("#visit-status"); if (!el) return;
-      var v = storeGet(VISIT_KEY);
-      var cur = currentPin();
-      var r = GAP.regions[cur.slug];
-      if (!v) { el.textContent = ""; return; }
-      var parts = [];
-      if (v.week && v.week !== GAP.week.label) {
-        var before = v.counts ? v.counts[cur.slug] : undefined;
-        if (typeof before === "number") {
-          var d = r.count - before;
-          parts.push("지난 방문(" + v.week + ") 때 이 동네는 " + before + "개 업종이었습니다. 지금 " + r.count + "개" + (d === 0 ? " — 변화 없음." : " (" + (d > 0 ? "+" : "") + d + ")."));
-        }
-      } else if (v.week === GAP.week.label) {
-        parts.push("이번 주(" + GAP.week.label + ") 스냅샷을 " + (v.at || "이전에") + " 확인했습니다.");
-      }
-      var ch = (GAP.changes && GAP.changes[cur.slug]) ? GAP.changes[cur.slug] : [];
-      var mine = ch.filter(function (c) { return c[0] === cur.key; });
-      if (mine.length) {
-        parts.push("이번 주 이 조합: " + (mine[0][2] > 0 ? "지난주 미통과 → 이번 주 발행 기준 통과." : "지난주 통과 → 이번 주 발행 기준 미통과."));
-      } else if (ch.length) {
-        parts.push("이번 주 이 동네에서 바뀐 쌍 " + ch.length + "개: " + ch.slice(0, 5).map(function (c) { return c[1] + (c[2] > 0 ? " 통과" : " 미통과"); }).join(", ") + (ch.length > 5 ? " 외 " + (ch.length - 5) + "개" : "") + ".");
-      }
-      parts.push("다음 자동 갱신 " + GAP.nextUpdateLabel + " — 그날 다시 오시면 내 동네·내 업종의 판정이 바뀌었는지 먼저 보여 드립니다.");
-      el.textContent = parts.join(" ");
-    }
-
-    function recordVisit() {
-      var counts = {}, ks = Object.keys(GAP.regions);
-      for (var i = 0; i < ks.length; i++) counts[ks[i]] = GAP.regions[ks[i]].count;
-      var now = new Date();
-      var at = (now.getMonth() + 1) + "/" + now.getDate() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
-      storeSet(VISIT_KEY, { at: at, week: GAP.week.label, counts: counts });
-    }
-
-    function shareUrl() {
-      return location.origin + location.pathname + "?region=" + encodeURIComponent(qRegion.value) + "&industry=" + encodeURIComponent(qIndustry.value) + "#mycheck";
-    }
-
-    function renderQuick() {
-      var d = diagnosis(qRegion.value, qIndustry.value);
-      qOut.innerHTML = finderHTML(qRegion.value, qIndustry.value);
-      qOut.setAttribute("data-state", d ? (d.hit ? "measured" : "hole") : "empty");
-      qOut.setAttribute("data-region", qRegion.value);
-      qOut.setAttribute("data-industry", qIndustry.value);
-      updatePinUI();
-      updateVisitStatus();
-    }
-
-    qRegion.addEventListener("change", renderQuick);
-    qIndustry.addEventListener("change", renderQuick);
-
-    /* URL parameters + pin */
+    /* URL ?industry=&a=&b= + 잘못된 값 안내 */
     var notice = $("#url-notice");
     var params = new URLSearchParams(location.search);
-    var pr = params.get("region"), pi = params.get("industry");
+    var pi = params.get("industry"), pa = params.get("a"), pb = params.get("b");
     var bad = [];
-    if (pr) { if (GAP.regions[pr]) qRegion.value = pr; else bad.push("동네 ‘" + pr + "’"); }
-    if (pi) { if (INDEX[pi] !== undefined) qIndustry.value = pi; else bad.push("업종 ‘" + pi + "’"); }
+    if (pi) { if (Audition.idxOf(pi) !== undefined) bInd.value = pi; else bad.push("업종 ‘" + pi + "’"); }
+    if (pa) { if (D.regions[pa]) bA.value = pa; else bad.push("동네 A ‘" + pa + "’"); }
+    if (pb) { if (D.regions[pb]) bB.value = pb; else bad.push("동네 B ‘" + pb + "’"); }
     if (bad.length) {
       UIState.fill(notice, "notfound", "주소에 있는 " + bad.join("·") + "를 찾을 수 없습니다.",
-        "75개 동네·" + GAP.stats.industries + "개 업종 가운데 하나를 고르거나 아래 ‘이름으로 찾기’로 찾아보세요. 지금은 기본값(또는 핀)으로 진단을 보여 드립니다.");
+        "91개 업종·75개 동네 가운데 하나를 고르거나 아래 ‘동네·업종 이름으로 찾기’로 찾아보세요. 지금은 기본 대진(성북 vs 목동, 미용실)으로 판정을 보여 드립니다.");
+      bInd.value = D.defaults.key; bA.value = D.defaults.a; bB.value = D.defaults.b;
     } else {
       UIState.clear(notice);
     }
-    var pinOnLoad = storeGet(PIN_KEY);
-    if (!pr && !pi && pinOnLoad && GAP.regions[pinOnLoad.slug] && INDEX[pinOnLoad.key] !== undefined) {
-      qRegion.value = pinOnLoad.slug;
-      qIndustry.value = pinOnLoad.key;
-    }
+    if (bA.value === bB.value) { bB.value = (bA.value === D.defaults.b) ? D.defaults.a : D.defaults.b; }
 
-    var pinBtn = $("#pin-toggle");
-    if (pinBtn) {
-      pinBtn.addEventListener("click", function () {
-        var cur = currentPin();
-        var p = storeGet(PIN_KEY);
-        if (samePin(cur, p)) {
-          storeRemove(PIN_KEY);
-        } else {
-          var ok = storeSet(PIN_KEY, { slug: cur.slug, key: cur.key, at: Date.now() });
-          var st = $("#pin-status");
-          if (!ok && st) {
-            st.textContent = "이 브라우저에서는 저장(localStorage)이 막혀 있어 핀을 남길 수 없습니다. [결과 주소 복사]로 주소를 보관하세요.";
-            st.classList.add("is-error");
-            return;
-          }
-        }
-        updatePinUI();
-      });
+    function onChange() {
+      var c = current();
+      if (c.a === c.b) {
+        UIState.fill(notice, "empty", "A와 B에 같은 동네가 골라졌습니다.", "서로 다른 두 동네를 골라야 1:1 판정이 됩니다. 한쪽을 다른 동네로 바꿔 주세요.");
+      } else {
+        UIState.clear(notice);
+      }
+      updateUrl(c);
+      renderBoard();
     }
+    bInd.addEventListener("change", onChange);
+    bA.addEventListener("change", onChange);
+    bB.addEventListener("change", onChange);
 
-    var shareBtn = $("#share-btn");
-    if (shareBtn) {
-      shareBtn.addEventListener("click", function () {
-        copyText(shareUrl()).then(function (ok) { flash(shareBtn, ok, "결과 주소 복사됨", "복사 실패 — 주소창에서 복사해 주세요"); });
-      });
-    }
-
-    function download(name, mime, text) {
-      try {
-        var blob = new Blob([text], { type: mime });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
-        return true;
-      } catch (e) { return false; }
-    }
-    function buildICS() {
-      var start = new Date(GAP.nextUpdate);
-      var end = new Date(start.getTime() + 30 * 60000);
-      function z(d) { return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z"; }
-      var cur = currentPin();
-      var r = GAP.regions[cur.slug];
-      var nm = GAP.industries[INDEX[cur.key]][1];
-      var url = shareUrl();
-      return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//unasked-neighborhood//KO", "CALSCALE:GREGORIAN",
-        "BEGIN:VEVENT",
-        "UID:unm-" + GAP.nextUpdate.slice(0, 10) + "-" + cur.slug + "@adqwzx.github.io",
-        "DTSTAMP:" + z(new Date()),
-        "DTSTART:" + z(start), "DTEND:" + z(end),
-        "SUMMARY:묻지 않은 동네 — " + r.short + " × " + nm + " 주간 확인",
-        "DESCRIPTION:GenRank.com 지역 지수 " + GAP.week.label + " 스냅샷 이후 새 측정 주가 반영됐는지 확인합니다. " + url,
-        "URL:" + url,
-        "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:묻지 않은 동네 주간 확인", "END:VALARM",
-        "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    }
-    $$("[data-ics]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var ok = download("unasked-neighborhood-weekly.ics", "text/calendar;charset=utf-8", buildICS());
-        flash(btn, ok, "내려받음 — .ics 파일 열기", "내려받기 실패 — 브라우저가 파일 저장을 막았습니다");
-      });
+    $("#swap-btn").addEventListener("click", function () {
+      var t = bA.value; bA.value = bB.value; bB.value = t;
+      onChange();
+    });
+    $("#pick-btn").addEventListener("click", function () {
+      var list = D.featured || [];
+      if (!list.length) return;
+      var pick = list[Math.floor(Math.random() * list.length)];
+      bInd.value = pick.key; bA.value = pick.a; bB.value = pick.b;
+      onChange();
+      try { document.getElementById("board").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
     });
 
-    /* ---------- geolocation: "내 위치로 10초 진단" ---------- */
+    /* 공유 주소 */
+    var shareBtn = $("#share-btn");
+    if (shareBtn) shareBtn.addEventListener("click", function () {
+      copyText(shareUrl()).then(function (ok) { flash(shareBtn, ok, "결과 주소 복사됨", "복사 실패 — 주소창에서 복사해 주세요"); });
+    });
+
+    /* ---------- 워치리스트 · 영수증 보관함 (localStorage) ---------- */
+    function watchList() { var v = storeGet(WATCH_LIST_KEY); return Array.isArray(v) ? v : []; }
+    function sameMatch(x, c) { return x && x.key === c.key && x.a === c.a && x.b === c.b; }
+    function watchIndex(c) { var l = watchList(); for (var i = 0; i < l.length; i++) if (sameMatch(l[i], c)) return i; return -1; }
+    function updateWatchUI() {
+      var c = current();
+      var j = Audition.judge(c.key, c.a, c.b);
+      var btn = $("#watch-btn"), st = $("#watch-status");
+      var i = watchIndex(c);
+      if (btn) {
+        btn.setAttribute("aria-pressed", i >= 0 ? "true" : "false");
+        btn.textContent = i >= 0 ? "워치리스트에서 빼기" : "워치리스트에 담기";
+      }
+      if (st) {
+        if (i >= 0) {
+          st.textContent = "워치리스트에 담김 — " + j.ind[1] + " · " + j.ra.short + " vs " + j.rb.short + " · 저장 당시 판정 " + j.short + ". 다음 갱신 때 승패가 바뀌면 여기서 먼저 알려 드립니다.";
+          st.classList.remove("is-error");
+        } else {
+          st.textContent = "‘워치리스트에 담기’를 누르면 이 대진과 판정을 이 브라우저에 저장합니다(서버 전송 없음).";
+          st.classList.remove("is-error");
+        }
+      }
+      renderWatchList();
+    }
+    function renderWatchList() {
+      var host = $("#watch-list"); if (!host) return;
+      var list = watchList();
+      if (!list.length) {
+        host.innerHTML = '<p class="watch-empty" id="watch-empty">아직 담긴 대진이 없습니다. 보드에서 마음에 드는 대진을 고르고 [워치리스트에 담기]를 누르면 여기에 쌓입니다(서버 전송 없음 · localStorage).</p>';
+        return;
+      }
+      var h = [];
+      for (var i = 0; i < list.length; i++) {
+        var w = list[i];
+        var cur = Audition.judge(w.key, w.a, w.b);
+        if (!cur) continue;
+        var flipped = w.verdict !== cur.winner;
+        var weekChanged = w.week && w.week !== D.week.label;
+        h.push('<div class="watch-item" data-i="' + i + '">' +
+          '<p class="watch-head"><b>' + esc(cur.ind[1]) + " · " + esc(cur.ra.short) + " vs " + esc(cur.rb.short) + "</b>" +
+          '<span class="watch-stamp watch-' + cur.winner + '">' + esc(cur.short) + " " + cur.a_score + ":" + cur.b_score + "</span></p>" +
+          '<p class="watch-line">' + esc(cur.why) + "</p>" +
+          '<p class="watch-meta">저장: ' + esc(w.week || "?") + " · " + esc(w.short || "") + (w.at ? " · " + esc(w.at) : "") +
+          (flipped ? ' · <b class="watch-flip">뒤집힘 — 저장 때 ' + esc(w.short || w.verdict) + ", 지금 " + esc(cur.short) + "</b>"
+                    : (weekChanged ? " · 주차가 바뀌었지만 판정은 그대로(" + esc(cur.short) + ")" : " · 판정 그대로")) + "</p>" +
+          '<p class="watch-links"><a href="' + ROOT + paramsOf({ key: w.key, a: w.a, b: w.b }) + '#board">보드에서 열기</a> · <button type="button" class="linkbtn" data-watch-remove="' + i + '">빼기</button></p>' +
+          "</div>");
+      }
+      host.innerHTML = h.join("") || '<p class="watch-empty">담긴 대진이 없습니다.</p>';
+    }
+    var watchBtn = $("#watch-btn");
+    if (watchBtn) watchBtn.addEventListener("click", function () {
+      var c = current();
+      var list = watchList();
+      var i = watchIndex(c);
+      if (i >= 0) {
+        list.splice(i, 1);
+        watchListSave(list);
+      } else {
+        var j = Audition.judge(c.key, c.a, c.b);
+        var now = new Date();
+        var at = (now.getMonth() + 1) + "/" + now.getDate() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+        list.unshift({ key: c.key, a: c.a, b: c.b, week: D.week.label, verdict: j.winner, short: j.short, sa: j.a_score, sb: j.b_score, at: at });
+        if (list.length > 20) list = list.slice(0, 20);
+        if (!watchListSave(list)) {
+          var st = $("#watch-status");
+          if (st) { st.textContent = "이 브라우저에서는 저장(localStorage)이 막혀 있어 워치리스트를 남길 수 없습니다. [결과 주소 복사]로 주소를 보관하세요."; st.classList.add("is-error"); }
+          return;
+        }
+      }
+      updateWatchUI();
+    });
+    function watchListSave(list) { return storeSet(WATCH_LIST_KEY, list); }
+    var watchHost = $("#watch-list");
+    if (watchHost) watchHost.addEventListener("click", function (e) {
+      var rm = e.target.closest ? e.target.closest("[data-watch-remove]") : null;
+      if (!rm) return;
+      var idx = parseInt(rm.getAttribute("data-watch-remove"), 10);
+      var list = watchList();
+      if (idx >= 0 && idx < list.length) { list.splice(idx, 1); watchListSave(list); }
+      updateWatchUI();
+    });
+
+    /* ---------- 내 위치를 A로 (geolocation) ---------- */
     var geoBtn = $("#geo-btn"), geoStatus = $("#geo-status");
     function distKm(lat1, lon1, lat2, lon2) {
       var R = 6371, toRad = Math.PI / 180;
@@ -473,57 +521,42 @@
       return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)));
     }
     function nearestRegion(lat, lon) {
-      var best = null, bestD = Infinity, ks = Object.keys(GAP.regions);
+      var best = null, bestD = Infinity, ks = Object.keys(D.regions);
       for (var i = 0; i < ks.length; i++) {
-        var c = GAP.regions[ks[i]].c;
+        var c = D.regions[ks[i]].c;
         if (!c) continue;
         var d = distKm(lat, lon, c[0], c[1]);
         if (d < bestD) { bestD = d; best = ks[i]; }
       }
       return best ? { slug: best, km: bestD } : null;
     }
-    if (geoBtn) {
-      geoBtn.addEventListener("click", function () {
-        if (!navigator.geolocation) {
-          UIState.line(geoStatus, "gps-unsupported", "이 브라우저는 위치 기능을 지원하지 않습니다 — 위 ‘내 동네’에서 직접 고르세요. 위치 없이도 진단은 그대로 쓸 수 있습니다.");
-          return;
-        }
-        geoBtn.disabled = true;
-        geoBtn.textContent = "위치 확인 중…";
-        UIState.line(geoStatus, "busy", "위치 권한을 묻는 중입니다… 브라우저가 허용하면 가장 가까운 동네를 고릅니다.");
-        navigator.geolocation.getCurrentPosition(function (pos) {
-          geoBtn.disabled = false;
-          geoBtn.textContent = "◎ 내 위치로 10초 진단";
-          var n = nearestRegion(pos.coords.latitude, pos.coords.longitude);
-          if (!n) {
-            UIState.line(geoStatus, "gps-unavailable", "가까운 동네를 찾지 못했습니다 — 위 ‘내 동네’에서 직접 고르세요.");
-            return;
-          }
-          qRegion.value = n.slug;
-          renderQuick();
-          var r = GAP.regions[n.slug];
-          if (n.km > 40) {
-            UIState.line(geoStatus, "gps-outside", "내 위치에서 가장 가까운 75개 동네는 " + r.short + " (약 " + Math.round(n.km) + "km) — 75개 동네 밖입니다. 위 ‘내 동네’에서 직접 골라 주세요.");
-          } else {
-            UIState.line(geoStatus, "ok", "내 위치에서 가장 가까운 동네 — " + r.short + " (약 " + (n.km < 10 ? n.km.toFixed(1) : Math.round(n.km)) + "km)로 골랐습니다. 다른 동네라면 위에서 바꾸세요.");
-          }
-        }, function (err) {
-          geoBtn.disabled = false;
-          geoBtn.textContent = "◎ 내 위치로 10초 진단";
-          if (err && err.code === 1) {
-            UIState.line(geoStatus, "gps-denied", "위치 권한이 거부됐습니다 — 브라우저 주소창의 위치 권한을 허용하거나, 위 ‘내 동네’에서 직접 고르세요. 위치 없이도 진단은 그대로 쓸 수 있습니다.");
-          } else if (err && err.code === 3) {
-            UIState.line(geoStatus, "gps-timeout", "위치 확인이 8초 안에 끝나지 않았습니다 — 다시 누르거나 위 ‘내 동네’에서 직접 고르세요.");
-          } else {
-            UIState.line(geoStatus, "gps-unavailable", "지금 위치를 확인할 수 없습니다 — 잠시 뒤 다시 누르거나 위 ‘내 동네’에서 직접 고르세요.");
-          }
-        }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
-      });
-    }
+    if (geoBtn) geoBtn.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        UIState.line(geoStatus, "gps-unsupported", "이 브라우저는 위치 기능을 지원하지 않습니다 — 위 ‘A 동네’에서 직접 고르세요. 위치 없이도 판정은 그대로 쓸 수 있습니다.");
+        return;
+      }
+      geoBtn.disabled = true; geoBtn.textContent = "위치 확인 중…";
+      UIState.line(geoStatus, "busy", "위치 권한을 묻는 중입니다… 브라우저가 허용하면 가장 가까운 동네를 A로 고릅니다.");
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        geoBtn.disabled = false; geoBtn.textContent = "내 위치를 A로";
+        var n = nearestRegion(pos.coords.latitude, pos.coords.longitude);
+        if (!n) { UIState.line(geoStatus, "gps-unavailable", "가까운 동네를 찾지 못했습니다 — 위 ‘A 동네’에서 직접 고르세요."); return; }
+        if (n.slug === bB.value) { var t = bB.value; bB.value = bA.value; bA.value = t; } else { bA.value = n.slug; }
+        onChange();
+        var r = D.regions[bA.value];
+        if (n.km > 40) UIState.line(geoStatus, "gps-outside", "내 위치에서 가장 가까운 75개 동네는 " + r.short + " (약 " + Math.round(n.km) + "km) — 75개 동네 밖입니다. 위 ‘A 동네’에서 직접 골라 주세요.");
+        else UIState.line(geoStatus, "ok", "내 위치에서 가장 가까운 동네 — " + r.short + " (약 " + (n.km < 10 ? n.km.toFixed(1) : Math.round(n.km)) + "km)를 A로 골랐습니다. 다른 동네라면 위에서 바꾸세요.");
+      }, function (err) {
+        geoBtn.disabled = false; geoBtn.textContent = "내 위치를 A로";
+        if (err && err.code === 1) UIState.line(geoStatus, "gps-denied", "위치 권한이 거부됐습니다 — 브라우저 주소창의 위치 권한을 허용하거나, 위 ‘A 동네’에서 직접 고르세요. 위치 없이도 판정은 그대로 쓸 수 있습니다.");
+        else if (err && err.code === 3) UIState.line(geoStatus, "gps-timeout", "위치 확인이 8초 안에 끝나지 않았습니다 — 다시 누르거나 위 ‘A 동네’에서 직접 고르세요.");
+        else UIState.line(geoStatus, "gps-unavailable", "지금 위치를 확인할 수 없습니다 — 잠시 뒤 다시 누르거나 위 ‘A 동네’에서 직접 고르세요.");
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+    });
 
-    /* ---------- diagnosis card (Canvas PNG 1080×1350) ---------- */
-    var C_W = 1080, C_H = 1350;
-    var INK = "#16150f", INK2 = "#3d3a2c", INK3 = "#6d6956", HAIR = "#c8c1ac", VERM = "#bf3625", PAPER = "#f3efe4", PAPER_DEEP = "#e8e1cd";
+    /* ---------- 영수증 이미지 (Canvas PNG 1080×1920) ---------- */
+    var C_W = 1080, C_H = 1920;
+    var INK = "#16150f", INK2 = "#3d3a2c", INK3 = "#6d6956", HAIR = "#c8c1ac", VERM = "#bf3625", PAPER = "#fbf9f1";
     var SERIF = '"Noto Serif KR", serif', SANS = '"Noto Sans KR", -apple-system, sans-serif';
     function wrapLines(ctx, text, maxW) {
       var words = String(text).split(/\s+/), lines = [], cur = "";
@@ -535,149 +568,168 @@
       if (cur) lines.push(cur);
       return lines;
     }
-    function drawDiagnosisCanvas(d) {
+    function fitFont(ctx, text, weight, px, family, maxW, minPx) {
+      var p = px;
+      ctx.font = weight + " " + p + "px " + family;
+      while (p > minPx && ctx.measureText(text).width > maxW) { p -= 2; ctx.font = weight + " " + p + "px " + family; }
+      return p;
+    }
+    function drawReceiptCanvas(j) {
       var canvas = document.createElement("canvas");
       canvas.width = C_W; canvas.height = C_H;
       var ctx = canvas.getContext && canvas.getContext("2d");
       if (!ctx) return null;
-      var r = d.r;
+      var ra = j.ra, rb = j.rb, ind = j.ind, W = C_W, L0 = 72, R0 = C_W - 72;
       try {
         ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = PAPER; ctx.fillRect(0, 0, C_W, C_H);
-        ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(40, 40, C_W - 80, C_H - 80);
+        ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, C_H);
+        // top edge dots (thermal receipt)
+        ctx.fillStyle = INK;
+        for (var dx = L0; dx < R0; dx += 22) { ctx.fillRect(dx, 34, 10, 3); }
+        ctx.textAlign = "left"; ctx.fillStyle = INK; ctx.font = "900 40px " + SERIF;
+        ctx.fillText("상권 오디션", L0, 100);
+        ctx.textAlign = "right"; ctx.fillStyle = INK2; ctx.font = "500 24px " + SANS;
+        ctx.fillText("NO. " + j.serial, R0, 96);
+        ctx.textAlign = "left"; ctx.fillStyle = INK3; ctx.font = "500 23px " + SANS;
+        ctx.fillText("GenRank.com 지역 지수 " + D.week.label + " · " + D.week.start + " 측정 · 행정안전부 주민등록 인구 " + D.pop.asOf, L0, 140);
+        dashedLine(ctx, L0, R0, 164, INK, 2);
 
-        /* header */
-        ctx.textAlign = "left"; ctx.fillStyle = INK; ctx.font = '900 44px ' + SERIF;
-        ctx.fillText("묻지 않은 동네", 76, 108);
-        ctx.textAlign = "right"; ctx.fillStyle = INK2; ctx.font = '500 22px ' + SANS;
-        ctx.fillText("GenRank.com 지역 지수 " + GAP.week.label + " · " + GAP.week.start + " 측정", C_W - 76, 104);
-        ctx.textAlign = "left"; ctx.fillStyle = INK; ctx.fillRect(76, 126, C_W - 152, 3);
-        ctx.fillStyle = INK3; ctx.font = '700 25px ' + SANS;
-        ctx.fillText("상가 계약·간판 전날, 1인 매장 사장님 10초 진단", 76, 176);
+        ctx.fillStyle = INK; ctx.font = "900 68px " + SERIF;
+        ctx.fillText("1:1 판정 영수증", L0, 252);
+        ctx.fillStyle = INK2; ctx.font = "700 30px " + SANS;
+        ctx.fillText(ind[1] + " · " + ind[4], L0, 302);
 
-        /* title block, up to 2 lines, leaving room for the stamp */
-        var title = r.short + " × " + d.name;
-        var maxTitleW = 716;
-        var tpx = 90, tlines = [];
-        while (tpx >= 48) {
-          ctx.font = '900 ' + tpx + 'px ' + SERIF;
-          tlines = wrapLines(ctx, title, maxTitleW);
-          var okWidth = true;
-          for (var z = 0; z < tlines.length; z++) if (ctx.measureText(tlines[z]).width > maxTitleW) okWidth = false;
-          if (tlines.length <= 2 && okWidth) break;
-          tpx -= 4;
-        }
-        if (tlines.length > 2) tlines = tlines.slice(0, 2);
-        var ty = 258;
-        ctx.fillStyle = INK; ctx.font = '900 ' + tpx + 'px ' + SERIF;
-        for (var li = 0; li < tlines.length; li++) { ctx.fillText(tlines[li], 76, ty); ty += Math.round(tpx * 1.12); }
-        var subY = ty - Math.round(tpx * 1.12) + 46;
-        ctx.fillStyle = INK3; ctx.font = '500 27px ' + SANS;
-        var subTxt = r.full + " · " + d.field;
-        var subPx = 27;
-        ctx.font = '500 ' + subPx + 'px ' + SANS;
-        while (subPx > 16 && ctx.measureText(subTxt).width > C_W - 152) { subPx -= 1; ctx.font = '500 ' + subPx + 'px ' + SANS; }
-        ctx.fillText(subTxt, 76, subY);
-
-        /* stamp */
-        ctx.save();
-        ctx.translate(913, 236); ctx.rotate(-5 * Math.PI / 180);
-        if (d.hit) {
-          ctx.fillStyle = INK; ctx.fillRect(-95, -45, 190, 90);
-          ctx.fillStyle = PAPER; ctx.textAlign = "center"; ctx.font = '900 42px ' + SERIF; ctx.fillText("측정 중", 0, 15);
-        } else {
-          ctx.strokeStyle = VERM; ctx.lineWidth = 5; ctx.strokeRect(-95, -45, 190, 90);
-          ctx.fillStyle = VERM; ctx.textAlign = "center"; ctx.font = '900 42px ' + SERIF; ctx.fillText("사각지대", 0, 15);
-        }
-        ctx.restore();
-
-        /* statement */
-        var sRule = subY + 28;
-        ctx.fillStyle = INK; ctx.fillRect(76, sRule, C_W - 152, 3);
-        var stmt = d.hit ? (r.short + "에는 " + d.name + " 질문이 있습니다.") : (r.short + "에는 " + d.name + " 질문이 없습니다.");
-        ctx.fillStyle = INK; ctx.font = '700 42px ' + SERIF;
-        var slines = wrapLines(ctx, stmt, C_W - 152).slice(0, 2);
-        var sy = sRule + 54;
-        for (var si = 0; si < slines.length; si++) { ctx.fillText(slines[si], 76, sy); sy += 54; }
-        var afterStmt = sy - 54;
-
-        /* metrics 2 × 2 */
-        var mTop = afterStmt + 30, cellH = 132, cellW = (C_W - 152) / 2;
+        // ticket A / B
+        var ty = 350, colW = 430, midX = W / 2;
         ctx.strokeStyle = INK; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(76, mTop); ctx.lineTo(C_W - 76, mTop); ctx.stroke();
+        ctx.strokeRect(L0, ty, colW, 262);
+        ctx.strokeRect(R0 - colW, ty, colW, 262);
         ctx.strokeStyle = HAIR; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(76, mTop + cellH); ctx.lineTo(C_W - 76, mTop + cellH); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(76 + cellW, mTop); ctx.lineTo(76 + cellW, mTop + cellH * 2); ctx.stroke();
-        ctx.strokeStyle = INK; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(76, mTop + cellH * 2); ctx.lineTo(C_W - 76, mTop + cellH * 2); ctx.stroke();
-        var def = r.deficit;
-        var cells = [
-          { k: "주민등록 인구", v: fmt(r.pop) + "명", s: "행정안전부 " + P.asOf + " · " + (r.popMethod === "sum" ? "광주 5개 구 합" : r.mois) },
-          { k: "이 동네 질문 업종", v: r.count + "개 / " + GAP.stats.industries + "개", s: "GenRank.com 지역 지수 " + GAP.week.label },
-          { k: "주민 10만 명당 질문 수", v: num2(r.dens) + "개", s: "전국 기준선 " + num2(NAT) + "개 · " + GAP.stats.regions + "곳 중 " + r.densRankHigh + "위" },
-          { k: "전국 기준선보다", v: def > 0 ? num1(def) + "개 부족" : num1(Math.abs(def)) + "개 많음", s: "기준선이면 " + num1(r.exp) + "개 · 실제 " + r.count + "개", low: def > 0 }
-        ];
-        for (var ci = 0; ci < 4; ci++) {
-          var col = ci % 2, row = Math.floor(ci / 2);
-          var cx = 76 + col * cellW + (col ? 24 : 0), cy = mTop + row * cellH;
+        ctx.beginPath(); ctx.moveTo(midX, ty + 30); ctx.lineTo(midX, ty + 232); ctx.stroke();
+        drawTicket(ctx, L0, ty, colW, "A · 계약하려는 동네", ra, j.state_a, false);
+        drawTicket(ctx, R0 - colW, ty, colW, "B · 맞붙일 옆 동네", rb, j.state_b, false);
+        ctx.textAlign = "center"; ctx.fillStyle = INK; ctx.font = "900 34px " + SERIF;
+        ctx.fillText("VS", midX, ty + 140);
+        ctx.textAlign = "left";
+
+        // rounds
+        var ry = 668;
+        dashedLine(ctx, L0, R0, ry - 22, INK, 2);
+        for (var i = 0; i < j.rounds.length; i++) {
+          var rd = j.rounds[i];
+          var pt = rd.winner === "a" ? "A +" + rd.points : (rd.winner === "b" ? "B +" + rd.points : "동점 0점");
+          ctx.fillStyle = INK3; ctx.font = "700 26px " + SANS;
+          ctx.fillText(rd.no + "  " + rd.label + " · " + rd.points + "점", L0, ry);
+          ctx.textAlign = "right"; ctx.fillStyle = rd.winner === "draw" ? INK3 : VERM; ctx.font = "700 27px " + SANS;
+          ctx.fillText(pt, R0, ry);
           ctx.textAlign = "left";
-          ctx.fillStyle = INK3; ctx.font = '500 21px ' + SANS; ctx.fillText(cells[ci].k, cx, cy + 32);
-          ctx.fillStyle = cells[ci].low ? VERM : INK; ctx.font = '900 48px ' + SERIF; ctx.fillText(cells[ci].v, cx, cy + 88);
-          ctx.fillStyle = INK3; ctx.font = '400 19px ' + SANS; ctx.fillText(cells[ci].s, cx, cy + 118);
+          ctx.fillStyle = INK; ctx.font = "500 28px " + SANS;
+          var valA = "A " + ra.short + " · " + rd.a, valB = "B " + rb.short + " · " + rd.b;
+          ctx.fillText("A " + ra.short + " · " + fitText(ctx, rd.a, "500 28px " + SANS, 250), L0, ry + 38);
+          ctx.textAlign = "right";
+          ctx.fillText("B " + rb.short + " · " + fitText(ctx, rd.b, "500 28px " + SANS, 250), R0, ry + 38);
+          ctx.textAlign = "left";
+          ry += 92;
         }
-        var mBottom = mTop + cellH * 2;
-        ctx.fillStyle = INK2; ctx.font = '500 27px ' + SANS;
-        var defLine = def > 0
-          ? ("전국 기준선이면 " + num1(r.exp) + "개여야 할 질문이 " + num1(def) + "개 부족합니다 (" + num2(r.dens / NAT) + "배).")
-          : ("전국 기준선(" + num1(r.exp) + "개)보다 " + num1(Math.abs(def)) + "개 많습니다 (" + num2(r.dens / NAT) + "배).");
-        ctx.fillText(defLine, 76, mBottom + 48);
+        ry += 2;
+        dashedLine(ctx, L0, R0, ry, INK, 2);
+        ry += 62;
 
-        /* proposal / source block */
-        var dRule = mBottom + 48 + 32;
-        ctx.fillStyle = INK; ctx.fillRect(76, dRule, C_W - 152, 2);
-        if (!d.hit) {
-          ctx.fillStyle = INK3; ctx.font = '700 22px ' + SANS;
-          ctx.fillText("③ GenRank.com 질문 제안에 붙일 문장 — 복사해서 바로 접수", 76, dRule + 40);
-          ctx.fillStyle = INK;
-          var ppx = 64; ctx.font = '900 ' + ppx + 'px ' + SERIF;
-          while (ppx > 34 && ctx.measureText(d.proposal).width > C_W - 152) { ppx -= 2; ctx.font = '900 ' + ppx + 'px ' + SERIF; }
-          ctx.fillText(d.proposal, 76, dRule + 40 + 70);
-          ctx.fillStyle = INK2; ctx.font = '500 24px ' + SANS;
-          ctx.fillText("→ genrank.com/ko-kr/proposals 에 붙여넣기", 76, dRule + 40 + 70 + 52);
-        } else {
-          ctx.fillStyle = INK3; ctx.font = '700 22px ' + SANS;
-          ctx.fillText("① 측정 중 — GenRank.com 원문", 76, dRule + 40);
-          ctx.fillStyle = INK2; ctx.font = '500 23px ' + SANS;
-          ctx.fillText("질문 원문  " + GR.replace("https://www.", "") + "/q/" + d.key + "--" + d.slug, 76, dRule + 40 + 44);
-          ctx.fillText("지역 결과  " + GR.replace("https://www.", "") + "/c/" + d.key + "/r/" + d.slug, 76, dRule + 40 + 80);
+        // verdict
+        var stamp = j.winner === "a" ? "A 승" : (j.winner === "b" ? "B 승" : "무승부");
+        ctx.fillStyle = INK; ctx.font = "900 64px " + SERIF;
+        var scoreTxt = ra.short + " " + j.a_score + " : " + j.b_score + " " + rb.short;
+        fitFont(ctx, scoreTxt, "900", 64, SERIF, 660, 36);
+        ctx.fillText(scoreTxt, L0, ry);
+        // stamp box
+        ctx.save();
+        ctx.translate(R0 - 90, ry - 28); ctx.rotate(-4 * Math.PI / 180);
+        if (j.winner === "b" || j.winner === "a") { ctx.strokeStyle = VERM; ctx.lineWidth = 5; ctx.strokeRect(-96, -46, 192, 92); ctx.fillStyle = VERM; }
+        else { ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.strokeRect(-96, -46, 192, 92); ctx.fillStyle = INK; }
+        ctx.textAlign = "center"; ctx.font = "900 42px " + SERIF; ctx.fillText(stamp, 0, 15);
+        ctx.restore();
+        ctx.textAlign = "left";
+        ry += 52;
+        var lead = j.winner === "a" ? ("도장은 A " + ra.short + "에. ") : (j.winner === "b" ? ("도장은 B " + rb.short + "에. ") : "아직 도장을 찍지 마세요. ");
+        ctx.fillStyle = INK; ctx.font = "500 27px " + SANS;
+        var wl = wrapLines(ctx, lead + j.why, R0 - L0 - 10);
+        for (var li = 0; li < wl.length && li < 4; li++) { ctx.fillText(wl[li], L0, ry); ry += 38; }
+        if (j.same_pop) {
+          ctx.fillStyle = INK2; ctx.font = "700 25px " + SANS;
+          ctx.fillText("같은 인구 조건 — A " + fmt(ra.pop) + "명 vs B " + fmt(rb.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)", L0, ry + 6);
+          ry += 40;
+        }
+        ry += 14;
+        dashedLine(ctx, L0, R0, ry, INK, 2);
+        ry += 46;
+
+        // question texts
+        ctx.fillStyle = INK3; ctx.font = "700 24px " + SANS;
+        ctx.fillText("질문 원문 · 발행 기준", L0, ry); ry += 40;
+        var qa = qOf(ra, j.idx), qb = qOf(rb, j.idx);
+        ctx.fillStyle = INK; ctx.font = "500 26px " + SANS;
+        qLine(ctx, "A " + ra.short, qa, j.state_a, ra.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 44;
+        qLine(ctx, "B " + rb.short, qb, j.state_b, rb.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 56;
+
+        if (j.state_a === 0) {
+          ctx.strokeStyle = VERM; ctx.lineWidth = 2; ctx.strokeRect(L0, ry - 10, R0 - L0, 118);
+          ctx.fillStyle = INK3; ctx.font = "700 22px " + SANS;
+          ctx.fillText("A에 계속 가려면 — GenRank.com 질문 제안에 붙일 문장", L0 + 18, ry + 26);
+          ctx.fillStyle = INK; fitFont(ctx, ra.short + " " + ind[2] + " 추천해 줘", "900", 46, SERIF, R0 - L0 - 36, 28);
+          ctx.fillText(ra.short + " " + ind[2] + " 추천해 줘", L0 + 18, ry + 82);
+          ry += 148;
         }
 
-        /* footer */
-        ctx.strokeStyle = INK; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(76, 1150); ctx.lineTo(C_W - 76, 1150); ctx.stroke();
-        var fitLine = function (text, y, px, weight, color) {
-          var p = px;
-          ctx.font = weight + ' ' + p + 'px ' + SANS;
-          while (p > 11 && ctx.measureText(text).width > C_W - 152) { p -= 1; ctx.font = weight + ' ' + p + 'px ' + SANS; }
-          ctx.fillStyle = color; ctx.fillText(text, 76, y);
-        };
-        fitLine("데이터: 출처 GenRank.com — 지역 지수 " + GAP.week.label + " (" + GAP.week.start + " 측정, 방법론 v7.2)", 1190, 20, '400', INK3);
-        fitLine("인구: 행정안전부 주민등록 인구통계 " + P.asOfLabel + " (" + P.asOf + ") · 위치: © OpenStreetMap contributors (ODbL)", 1222, 20, '400', INK3);
-        fitLine("AI 추천은 품질·판매 순위가 아닙니다. · adqwzx.github.io/unasked-neighborhood", 1254, 20, '400', INK3);
-        fitLine("간판 걸기 전날, 우리 동네 내 업종은 AI가 묻고 있나?", 1288, 22, '700', INK);
-      } catch (e) {
-        return null;
-      }
+        // footer
+        var fy = C_H - 150;
+        dashedLine(ctx, L0, R0, fy - 22, INK, 2);
+        ctx.fillStyle = INK2; ctx.font = "700 24px " + SANS;
+        ctx.fillText("다음 오디션 갱신 " + D.nextUpdateLabel + " · 매주 월요일 06:00 KST", L0, fy);
+        ctx.fillStyle = INK3; ctx.font = "400 21px " + SANS;
+        fitFont(ctx, "다시 뽑기: adqwzx.github.io/unasked-neighborhood/?industry=" + j.key + "&a=" + j.a + "&b=" + j.b, "400", 21, SANS, R0 - L0, 12);
+        ctx.fillText("다시 뽑기: adqwzx.github.io/unasked-neighborhood/?industry=" + j.key + "&a=" + j.a + "&b=" + j.b, L0, fy + 34);
+        ctx.fillText("데이터: 출처 GenRank.com · 인구: 행정안전부 주민등록 인구통계 " + D.pop.asOfLabel + " (" + D.pop.asOf + ") · AI 추천은 품질·판매 순위가 아닙니다.", L0, fy + 66);
+        ctx.fillText("심사위원: GenRank.com 지역 패널 " + D.models.length + "곳 가중 합산 · 방법론 v7.2", L0, fy + 98);
+      } catch (e) { return null; }
       return canvas;
     }
-    function saveDiagnosis(btn) {
-      var d = diagnosis(qRegion.value, qIndustry.value);
-      if (!d) return;
-      var canvas = drawDiagnosisCanvas(d);
-      if (!canvas || !canvas.toBlob) { flash(btn, false, "", "진단서 그림을 만들지 못했습니다 — 화면을 캡처해 주세요"); return; }
-      var fname = "unasked-diagnosis-" + d.slug + "-" + d.key + ".png";
+    function dashedLine(ctx, x1, x2, y, color, lw) {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    function fitText(ctx, text, font, maxW) {
+      ctx.font = font;
+      if (ctx.measureText(text).width <= maxW) return text;
+      var s = String(text);
+      while (s.length > 2 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+      return s + "…";
+    }
+    function drawTicket(ctx, x, y, w, tag, r, st, isB) {
+      ctx.textAlign = "left";
+      ctx.fillStyle = INK3; ctx.font = "700 21px " + SANS; ctx.fillText(tag, x + 18, y + 34);
+      ctx.fillStyle = INK; fitFont(ctx, r.short, "900", 74, SERIF, w - 36, 36); ctx.fillText(r.short, x + 16, y + 108);
+      ctx.fillStyle = INK2; ctx.font = "500 22px " + SANS; ctx.fillText(fitText(ctx, r.full, "500 22px " + SANS, w - 36), x + 18, y + 140);
+      ctx.fillStyle = st === 2 ? INK : VERM; ctx.font = "700 23px " + SANS;
+      ctx.fillText(st === 2 ? "공개 질문 있음" : (st === 1 ? "공개 전(미통과)" : "공개 질문 없음"), x + 18, y + 174);
+      ctx.fillStyle = INK2; ctx.font = "500 21px " + SANS;
+      ctx.fillText("주민 " + fmt(r.pop) + "명 · 업종 " + r.count + "개 · 10만 명당 " + num2(r.dens) + "개", x + 18, y + 208);
+      ctx.fillStyle = INK3; ctx.font = "400 19px " + SANS;
+      ctx.fillText("행정안전부 " + D.pop.asOf + " · " + r.mois, x + 18, y + 238);
+    }
+    function qLine(ctx, who, q, st, proposal, x, y, maxW) {
+      var txt = q ? "‘" + q.t + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳"
+        : (st === 0 ? "공개 질문 없음 — 질문 제안 ‘" + proposal + "’" : "발행 기준 통과 대기 중");
+      ctx.fillText(fitText(ctx, who + "  " + txt, "500 26px " + SANS, maxW), x, y);
+    }
+    function saveReceipt(btn) {
+      var c = current();
+      var j = Audition.judge(c.key, c.a, c.b);
+      if (!j) return;
+      var canvas = drawReceiptCanvas(j);
+      if (!canvas || !canvas.toBlob) { flash(btn, false, "", "영수증 그림을 만들지 못했습니다 — 화면을 캡처해 주세요"); return; }
+      var fname = "sangkwon-audition-" + j.key + "-" + j.a + "-vs-" + j.b + ".png";
       canvas.toBlob(function (blob) {
-        if (!blob) { flash(btn, false, "", "진단서 그림을 만들지 못했습니다 — 화면을 캡처해 주세요"); return; }
+        if (!blob) { flash(btn, false, "", "영수증 그림을 만들지 못했습니다 — 화면을 캡처해 주세요"); return; }
         try {
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
@@ -685,24 +737,58 @@
           document.body.appendChild(a); a.click();
           setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e) {} }, 1500);
           flash(btn, true, "저장됨 — PNG 확인", "저장 실패 — 브라우저가 내려받기를 막았습니다");
-        } catch (e2) {
-          flash(btn, false, "", "저장 실패 — 브라우저가 내려받기를 막았습니다");
-        }
+        } catch (e2) { flash(btn, false, "", "저장 실패 — 브라우저가 내려받기를 막았습니다"); }
       }, "image/png");
     }
-    qOut.addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("[data-png]") : null;
-      if (b) saveDiagnosis(b);
+    var pngBtn = $("[data-png]");
+    if (pngBtn) pngBtn.addEventListener("click", function () { saveReceipt(pngBtn); });
+    // 외부(테스트)에서 캔버스 크기를 확인할 수 있게 노출
+    window.AuditionCanvas = { draw: function () { var c = current(); var j = Audition.judge(c.key, c.a, c.b); return { j: j, canvas: drawReceiptCanvas(j) }; } };
+
+    /* ---------- .ics 캘린더 ---------- */
+    function download(name, mime, text) {
+      try {
+        var blob = new Blob([text], { type: mime });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
+        return true;
+      } catch (e) { return false; }
+    }
+    function buildICS() {
+      var start = new Date(D.nextUpdate);
+      var end = new Date(start.getTime() + 30 * 60000);
+      function z(d) { return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z"; }
+      var c = current();
+      var j = Audition.judge(c.key, c.a, c.b);
+      var url = shareUrl();
+      return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//sangkwon-audition//KO", "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        "UID:sangkwon-" + D.nextUpdate.slice(0, 10) + "-" + c.key + "-" + c.a + "@adqwzx.github.io",
+        "DTSTAMP:" + z(new Date()),
+        "DTSTART:" + z(start), "DTEND:" + z(end),
+        "SUMMARY:상권 오디션 — " + j.ind[1] + " " + j.ra.short + " vs " + j.rb.short + " 승패 확인",
+        "DESCRIPTION:매주 월요일 06:00 KST 새 측정 주가 반영됩니다. 워치리스트에서 이 대진의 승패가 뒤집혔는지 확인하세요. " + url,
+        "URL:" + url,
+        "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:상권 오디션 주간 갱신 확인", "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    }
+    $$("[data-ics]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var ok = download("sangkwon-audition-weekly.ics", "text/calendar;charset=utf-8", buildICS());
+        flash(btn, ok, "내려받음 — .ics 파일 열기", "내려받기 실패 — 브라우저가 파일 저장을 막았습니다");
+      });
     });
 
-    /* search */
+    /* ---------- 검색 (동네·업종 이름) ---------- */
     var searchInput = $("#q-search"), searchOut = $("#search-out"), searchClear = $("#search-clear");
     function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
-    var regList = Object.keys(GAP.regions).map(function (sl) {
-      var r = GAP.regions[sl];
+    var regList = Object.keys(D.regions).map(function (sl) {
+      var r = D.regions[sl];
       return { kind: "region", val: sl, text: r.short + " — " + r.name, sub: r.province + " · " + r.count + "개 업종", hay: norm([r.short, r.name, r.full, r.province, sl].join(" ")) };
     });
-    var indList = GAP.industries.map(function (it) {
+    var indList = D.industries.map(function (it) {
       return { kind: "industry", val: it[0], text: it[1], sub: it[4] + " · " + it[3] + "개 동네", hay: norm([it[1], it[2], it[0], it[4]].join(" ")) };
     });
     function renderSearch() {
@@ -718,11 +804,11 @@
       var rs = regList.filter(function (x) { return x.hay.indexOf(nq) >= 0; }).slice(0, 8);
       var is = indList.filter(function (x) { return x.hay.indexOf(nq) >= 0; }).slice(0, 8);
       if (!rs.length && !is.length) {
-        searchOut.innerHTML = UIState.panelHTML("empty", "‘" + q + "’와 맞는 동네·업종이 없습니다.", "이름의 일부만 넣어 보세요 — 예: ‘성북’, ‘미용’, ‘강남’.", '<button type="button" class="btn btn-ghost" data-search-clear>검색 지우기</button>');
+        searchOut.innerHTML = UIState.panelHTML("empty", "‘" + esc(q) + "’와 맞는 동네·업종이 없습니다.", "이름의 일부만 넣어 보세요 — 예: ‘성북’, ‘미용’, ‘목동’.", '<button type="button" class="btn btn-ghost" data-search-clear>검색 지우기</button>');
         return;
       }
       var h = "";
-      if (rs.length) h += '<div class="search-group"><p class="sg-h">동네 ' + rs.length + '곳</p>' + rs.map(function (x) { return '<button type="button" class="sg-item" data-kind="region" data-val="' + esc(x.val) + '">' + esc(x.text) + '<small>' + esc(x.sub) + '</small></button>'; }).join("") + "</div>";
+      if (rs.length) h += '<div class="search-group"><p class="sg-h">동네 ' + rs.length + '곳 — 고르면 A 동네가 됩니다</p>' + rs.map(function (x) { return '<button type="button" class="sg-item" data-kind="region" data-val="' + esc(x.val) + '">' + esc(x.text) + '<small>' + esc(x.sub) + '</small></button>'; }).join("") + "</div>";
       if (is.length) h += '<div class="search-group"><p class="sg-h">업종 ' + is.length + '개</p>' + is.map(function (x) { return '<button type="button" class="sg-item" data-kind="industry" data-val="' + esc(x.val) + '">' + esc(x.text) + '<small>' + esc(x.sub) + '</small></button>'; }).join("") + "</div>";
       searchOut.innerHTML = h;
     }
@@ -735,19 +821,22 @@
       var b = e.target.closest ? e.target.closest(".sg-item") : null;
       if (!b) return;
       var kind = b.getAttribute("data-kind"), val = b.getAttribute("data-val");
-      if (kind === "region" && GAP.regions[val]) qRegion.value = val;
-      if (kind === "industry" && INDEX[val] !== undefined) qIndustry.value = val;
+      if (kind === "region" && D.regions[val]) {
+        if (val === bB.value) { bB.value = bA.value; }
+        bA.value = val;
+      }
+      if (kind === "industry" && Audition.idxOf(val) !== undefined) bInd.value = val;
       searchInput.value = ""; renderSearch();
-      renderQuick();
-      try { document.getElementById("quick-out").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
+      onChange();
+      try { document.getElementById("board").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) {}
     });
 
-    /* first paint: compare with last visit before recording this one */
-    renderQuick();
-    recordVisit();
+    /* first paint */
+    updateUrl(current());
+    renderBoard();
   }
 
-  /* ---------- 3. region page: proposal composer + bundle ---------- */
+  /* ---------- 2. region page: proposal composer + bundle ---------- */
   var propose = readJSON("propose-data");
   var pSel = $("#p-industry"), pText = $("#draft-text");
   if (propose && pSel && pText) {

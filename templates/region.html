@@ -8,16 +8,17 @@
     <h1 class="page-title">{{ r.short }}</h1>
     <p class="page-sub">{{ r.full_title }}</p>
     <p class="page-line">{{ r.statement }}</p>
-    <dl class="tally tally-4">
-      <div><dt>묻는 업종</dt><dd>{{ r.count }}</dd></div>
-      <div><dt>빠진 업종</dt><dd>{{ r.missing_count }}</dd></div>
-      <div><dt>발행 기준 통과</dt><dd>{{ r.published }}</dd></div>
-      <div><dt>{{ s.regions }}곳 중</dt><dd>{{ r.rank }}위</dd></div>
+    <dl class="ledger">
+      <div><dt>묻는 업종</dt><dd>{{ r.count }}개 <small>{{ s.industries }}개 가운데</small></dd></div>
+      <div><dt>빠진 업종</dt><dd>{{ r.missing_count }}개</dd></div>
+      <div><dt>발행 기준 통과</dt><dd>{{ r.published }}쌍</dd></div>
+      <div><dt>질문 수 순위</dt><dd>{{ s.regions }}곳 중 {{ r.rank }}위</dd></div>
+      <div><dt>주민 10만 명당</dt><dd>{{ r.density }}개 <small>전국 기준선 {{ pop.national_density }}개</small></dd></div>
     </dl>
     <div class="dots dots-region" aria-hidden="true">{% for ind in industries %}<i class="dot{% if ind.key in region_keys %} on{% endif %}"></i>{% endfor %}</div>
     <p class="dots-cap">점 하나가 업종 하나({{ s.industries }}개, 널리 묻는 순). 검정이 이 동네가 묻는 업종, 빈 점이 빠진 업종이다.</p>
 
-    <ul class="diag-list" aria-label="이 동네 진단">
+    <ul class="diag-list" aria-label="이 동네 요약">
       <li>전국 {{ s.regions }}곳 중 <b>{{ r.rank }}위</b></li>
       {% if r.province == '서울특별시' %}
       <li>서울 25개 구 중 <b>{{ r.seoul_rank }}위</b> · 서울 평균 {{ s.seoul_avg }}개 대비 {% if r.count >= s.seoul_avg %}+{% endif %}{{ (r.count - s.seoul_avg)|round(1) }}개</li>
@@ -29,7 +30,7 @@
       <li>주민등록 인구 <b>{{ r.population|comma }}명</b> (행정안전부 {{ pop.source.as_of_label }}) → 주민 10만 명당 <b>{{ r.density }}개</b> · 전국 기준선 {{ pop.national_density }}개 대비 {{ r.density_ratio }}배 · 75곳 중 {{ r.density_rank_high }}위</li>
       <li>전국 기준선이면 <b>{{ r.expected }}개</b>여야 하는데 실제 {{ r.count }}개 — <b>{{ r.deficit }}개 부족</b> (기대 대비 부족 순위 75곳 중 {{ r.deficit_rank }}위)</li>
     </ul>
-    <p class="gr-link"><a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank.com 지역 지수 원문 — genrank.com/ko-kr/r/{{ r.slug }} ↗</a></p>
+    <p class="gr-link"><a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank.com 지역 지수 원문 — genrank.com/ko-kr/r/{{ r.slug }}</a></p>
   </header>
 
   {% if week_diff.has_prev %}
@@ -59,7 +60,7 @@
           <th scope="row"><a href="{{ root }}u/{{ lf.key }}/">{{ lf.name }}</a><span class="sub">{{ lf.field_label }}</span></th>
           <td class="num">{{ lf.weeks_measured }}주</td>
           <td>{% if lf.published %}통과{% else %}<span class="warn">미통과</span>{% endif %}</td>
-          <td class="lnk"><a href="https://www.genrank.com/ko-kr/q/{{ lf.key }}--{{ r.slug }}" target="_blank" rel="noopener">질문 원문 ↗</a><br><a href="https://www.genrank.com/ko-kr/c/{{ lf.key }}/r/{{ r.slug }}" target="_blank" rel="noopener">지역 결과 ↗</a></td>
+          <td class="lnk"><a href="https://www.genrank.com/ko-kr/q/{{ lf.key }}--{{ r.slug }}" target="_blank" rel="noopener">질문 원문</a><br><a href="https://www.genrank.com/ko-kr/c/{{ lf.key }}/r/{{ r.slug }}" target="_blank" rel="noopener">지역 결과</a></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -67,19 +68,19 @@
     </div>
     <p class="note">‘측정’은 그 질문이 측정된 주 수, ‘발행’은 발행 기준(publish gate) 통과 여부다. ‘질문 원문’은 GenRank.com의 그 질문 페이지(<code>/ko-kr/q/{업종}--{동네}</code>), ‘지역 결과’는 그 업종의 이 동네 지역 순위(<code>/ko-kr/c/{업종}/r/{동네}</code>)다.</p>
     {% else %}
-    <p class="empty">이 동네에는 아직 등록된 업종 질문이 없습니다. <a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank.com 지역 지수에서 확인하기 ↗</a></p>
+    <p class="empty">이 동네에는 아직 등록된 업종 질문이 없습니다. <a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank.com 지역 지수에서 확인하기</a></p>
     {% endif %}
   </section>
 
   <section class="reg-sec" id="missing">
     <h2 class="h-sec">빠진 업종 <span class="h-n">{{ r.missing_count }}</span></h2>
-    <p class="sec-lede">GenRank.com 지역 지수에 이 동네의 질문이 없는 업종이다. 뒤의 숫자는 그 업종을 묻는 동네 수다 — 많을수록 “남들은 다 묻는데 여기만 없다”에 가깝다. 옆의 <b>GenRank↗</b>는 그 업종 지수 원문(<code>/ko-kr/c/{업종}</code>)으로 간다.</p>
+    <p class="sec-lede">GenRank.com 지역 지수에 이 동네의 질문이 없는 업종이다. 뒤의 숫자는 그 업종을 묻는 동네 수다 — 많을수록 “남들은 다 묻는데 여기만 없다”에 가깝다. 옆의 <b>GenRank 원문</b>는 그 업종 지수 원문(<code>/ko-kr/c/{업종}</code>)으로 간다.</p>
     {% for fb in r.missing_by_field %}
     <div class="miss-field">
       <h3 class="miss-h">{{ fb.label }} <small>{{ fb['items']|length }}</small></h3>
       <ul class="miss-list">
         {% for i in fb['items'] %}
-        <li><a class="miss-main" href="{{ root }}u/{{ i.key }}/"><span class="nm">{{ i.name }}</span><span class="cov">{{ i.coverage }}개 동네</span></a><a class="miss-gr" href="https://www.genrank.com/ko-kr/c/{{ i.key }}" target="_blank" rel="noopener" aria-label="{{ i.name }} GenRank.com 업종 지수 원문">GenRank↗</a></li>
+        <li><a class="miss-main" href="{{ root }}u/{{ i.key }}/"><span class="nm">{{ i.name }}</span><span class="cov">{{ i.coverage }}개 동네</span></a><a class="miss-gr" href="https://www.genrank.com/ko-kr/c/{{ i.key }}" target="_blank" rel="noopener" aria-label="{{ i.name }} GenRank.com 업종 지수 원문">GenRank 원문</a></li>
         {% endfor %}
       </ul>
     </div>
@@ -135,16 +136,16 @@
     <p class="sec-lede">{{ r.province }} {{ province.n }}곳 가운데 {{ within_rank }}번째로 많이 묻는다 — 평균 {{ province.avg }}개, 이 동네 {{ r.count }}개.</p>
     <ol class="nearby-list">
       {% for x in province.regions %}
-      <li{% if x.slug == r.slug %} class="is-me"{% endif %}><a class="nb-main" href="{{ root }}r/{{ x.slug }}/"><span class="nb-name">{{ x.list_name }}</span><span class="nb-bar" aria-hidden="true"><i style="width:{{ (x.count / province_top * 100)|round(1) }}%"></i></span><span class="nb-n">{{ x.count }}</span></a><a class="nb-gr" href="https://www.genrank.com/ko-kr/r/{{ x.slug }}" target="_blank" rel="noopener" aria-label="{{ x.short }} GenRank.com 지역 지수 원문">↗</a></li>
+      <li{% if x.slug == r.slug %} class="is-me"{% endif %}><a class="nb-main" href="{{ root }}r/{{ x.slug }}/"><span class="nb-name">{{ x.list_name }}</span><span class="nb-bar" aria-hidden="true"><i style="width:{{ (x.count / province_top * 100)|round(1) }}%"></i></span><span class="nb-n">{{ x.count }}</span></a><a class="nb-gr" href="https://www.genrank.com/ko-kr/r/{{ x.slug }}" target="_blank" rel="noopener" aria-label="{{ x.short }} GenRank.com 지역 지수 원문">GenRank</a></li>
       {% endfor %}
     </ol>
   </section>
 
   <footer class="data-note">
     <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
-    <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" rel="noopener">genrank.com/ko-kr/r/{{ r.slug }} ↗</a>. 이 페이지의 업종 수는 같은 날 받은 <code>/regions</code> 응답의 이 동네 <code>leaves</code> 개수다. 동네×업종 결과 페이지는 <code>/ko-kr/c/{업종}/r/{{ r.slug }}</code>, 질문 원문은 <code>/ko-kr/q/{업종}--{{ r.slug }}</code> 꼴이다(측정 중인 쌍만 열림).</p>
-    <p>인구 — 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }} · {{ r.pop_name }}{% if r.pop_method == 'sum' %} (광주 지역 5개 구 합){% endif %} {{ r.population|comma }}명 · <a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr ↗</a> · 주민 10만 명당 질문 수 = {{ r.count }} ÷ {{ r.population|comma }} × 100,000 = {{ r.density }}개 (전국 기준선 {{ pop.national_density }}개).</p>
-    <p><button type="button" class="btn btn-ghost" data-print>이 동네 진단서 인쇄 / PDF 저장</button></p>
+    <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" rel="noopener">genrank.com/ko-kr/r/{{ r.slug }}</a>. 이 페이지의 업종 수는 같은 날 받은 <code>/regions</code> 응답의 이 동네 <code>leaves</code> 개수다. 동네×업종 결과 페이지는 <code>/ko-kr/c/{업종}/r/{{ r.slug }}</code>, 질문 원문은 <code>/ko-kr/q/{업종}--{{ r.slug }}</code> 꼴이다(측정 중인 쌍만 열림).</p>
+    <p>인구 — 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }} · {{ r.pop_name }}{% if r.pop_method == 'sum' %} (광주 지역 5개 구 합){% endif %} {{ r.population|comma }}명 · <a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr</a> · 주민 10만 명당 질문 수 = {{ r.count }} ÷ {{ r.population|comma }} × 100,000 = {{ r.density }}개 (전국 기준선 {{ pop.national_density }}개).</p>
+    <p><button type="button" class="btn btn-ghost" data-print>이 동네 오디션 카드 인쇄 / PDF 저장</button></p>
   </footer>
 </article>
 {% endblock %}

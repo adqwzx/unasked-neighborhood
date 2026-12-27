@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_board.html" import board %}
+{% block content %}
+<article class="page page-matchup">
+  <nav class="crumbs" aria-label="위치"><a href="{{ root }}">홈</a><span aria-hidden="true">/</span><a href="{{ root }}#featured">대표 판정서</a><span aria-hidden="true">/</span><span aria-current="page">{{ card.ind_name }} · {{ card.a_short }} vs {{ card.b_short }}</span></nav>
+
+  <header class="page-head">
+    <p class="kicker">대표 판정서 · {{ card.tag }} · GenRank.com 지역 지수 {{ w.label }} ({{ w.start }} 측정)</p>
+    <h1 class="page-title">{{ card.ind_name }} · {{ card.a_short }} vs {{ card.b_short }}</h1>
+    <p class="page-line">{{ card.j.headline }} — {{ card.j.why }}</p>
+  </header>
+
+  <div class="board" id="board-out" data-verdict="{{ v.j.winner }}" data-state="ok" data-key="{{ v.key }}" data-a="{{ v.a }}" data-b="{{ v.b }}" data-serial="{{ v.serial }}">
+    {{ board(v, pop) }}
+  </div>
+
+  <p class="draft-actions">
+    <a class="btn btn-ink" href="{{ board_href }}">보드에서 이 대진 불러오기</a>
+    <a class="btn btn-ghost" href="{{ root }}r/{{ card.a }}/">A {{ card.a_short }} 동네 카드</a>
+    <a class="btn btn-ghost" href="{{ root }}r/{{ card.b }}/">B {{ card.b_short }} 동네 카드</a>
+    <a class="btn btn-ghost" href="{{ root }}u/{{ card.key }}/">{{ card.ind_name }} 업종 카드</a>
+  </p>
+
+  <section class="reg-sec">
+    <h2 class="h-sec">이 판정의 근거</h2>
+    <table class="tbl tbl-blind">
+      <thead><tr><th scope="col">항목</th><th scope="col">A · {{ card.a_full }}</th><th scope="col">B · {{ card.b_full }}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">{{ card.ind_name }} 공개 질문</th><td>{{ v.j.rounds[0].a }}</td><td>{{ v.j.rounds[0].b }}</td></tr>
+        <tr><th scope="row">주민등록 인구 (행정안전부 {{ pop.source.as_of }})</th><td>{{ card.view.ra.population|comma }}명</td><td>{{ card.view.rb.population|comma }}명</td></tr>
+        <tr><th scope="row">전체 질문 업종 (GenRank.com 지역 지수 {{ w.label }})</th><td>{{ card.view.ra.count }}개 / {{ s.industries }}개</td><td>{{ card.view.rb.count }}개 / {{ s.industries }}개</td></tr>
+        <tr><th scope="row">주민 10만 명당 질문 밀도</th><td>{{ card.view.ra.density }}개</td><td>{{ card.view.rb.density }}개</td></tr>
+        <tr><th scope="row">이번 주 새로 열림 ({{ week_diff.prev_label if week_diff.has_prev else '지난주' }} → {{ w.label }})</th><td>{{ v.j.rounds[3].a }}</td><td>{{ v.j.rounds[3].b }}</td></tr>
+      </tbody>
+    </table>
+    <p class="note">밀도 = (그 동네 GenRank.com 지역 지수 <code>leaves</code> 개수 ÷ 행정안전부 주민등록 인구) × 100,000. 이 페이지의 판정은 빌드 시점에 <code>scripts/audition.py</code>의 <code>judge_core</code>로 계산했고, 첫 화면 보드의 <code>Audition.judge</code>와 같은 규칙이다. 계산표: <a href="{{ root }}data/audition.json">data/audition.json</a> · 인구: <a href="{{ root }}data/population.json">data/population.json</a>.</p>
+  </section>
+
+  {% set same = [] %}
+  {% for f in feat_cards if f.key == card.key and not (f.a == card.a and f.b == card.b and f.key == card.key) %}
+  {% if same.append(f) %}{% endif %}
+  {% endfor %}
+  {% if same %}
+  <section class="reg-sec">
+    <h2 class="h-sec">같은 업종({{ card.ind_name }})의 다른 대진</h2>
+    <ul class="mini-matchups">
+      {% for f in same[:6] %}
+      <li><a href="{{ root }}m/{{ f.key }}/{{ f.a }}-vs-{{ f.b }}/">{{ f.a_short }} vs {{ f.b_short }}</a> — {{ f.j.headline }} · {{ f.tag }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer class="data-note">
+    <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> · 인구: 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }}</p>
+    <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/r/{{ card.a }}" target="_blank" rel="noopener">/ko-kr/r/{{ card.a }}</a> · <a href="https://www.genrank.com/ko-kr/r/{{ card.b }}" target="_blank" rel="noopener">/ko-kr/r/{{ card.b }}</a> · <a href="https://www.genrank.com/ko-kr/c/{{ card.key }}" target="_blank" rel="noopener">/ko-kr/c/{{ card.key }}</a>{% if v.j.state_a == 2 %} · <a href="https://www.genrank.com/ko-kr/q/{{ card.key }}--{{ card.a }}" target="_blank" rel="noopener">/ko-kr/q/{{ card.key }}--{{ card.a }}</a>{% endif %}{% if v.j.state_b == 2 %} · <a href="https://www.genrank.com/ko-kr/q/{{ card.key }}--{{ card.b }}" target="_blank" rel="noopener">/ko-kr/q/{{ card.key }}--{{ card.b }}</a>{% endif %}</p>
+  </footer>
+</article>
+{% endblock %}

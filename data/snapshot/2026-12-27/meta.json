@@ -1,7 +1,7 @@
 {
  "week_start": "2026-12-27",
  "week_label": "2026-53주",
- "snapshot_date": "2026-12-27",
+ "snapshot_date": "2026-12-28",
  "methodology_version": "7.2",
  "fetched_at": {
   "runs_regional": "2026-12-27T08:47:46+0900",
@@ -9,7 +9,22 @@
   "categories": "2026-12-27T08:47:52+0900",
   "methodology": "2026-12-27T08:47:54+0900",
   "models_regional": "2026-12-27T08:47:56+0900",
-  "models_national": "2026-12-27T08:47:59+0900"
+  "models_national": "2026-12-27T08:47:59+0900",
+  "q_services-beauty-hair__gumi": "2026-12-28T07:39:14+0900",
+  "q_services-beauty-hair__incheon-songdo": "2026-12-28T07:39:16+0900",
+  "q_services-health-dental__chuncheon": "2026-12-28T07:39:19+0900",
+  "q_services-beauty-hair__seoul-yangcheon": "2026-12-28T07:39:22+0900",
+  "q_services-health-orthopedics__wonju": "2026-12-28T07:39:24+0900",
+  "q_services-health-dental__seoul-seodaemun": "2026-12-28T07:39:27+0900",
+  "q_services-health-oriental__seoul-seodaemun": "2026-12-28T07:39:30+0900",
+  "q_services-health-dental__seoul-yangcheon": "2026-12-28T07:39:32+0900",
+  "q_services-health-oriental__gg-uijeongbu": "2026-12-28T07:39:35+0900",
+  "q_services-beauty-hair__gg-uijeongbu": "2026-12-28T07:39:38+0900",
+  "q_services-health-urology__gg-gunpo": "2026-12-28T07:39:40+0900",
+  "q_services-health-urology__gwangju-sangmu": "2026-12-28T07:39:43+0900",
+  "q_services-beauty-hair__seoul-seocho": "2026-12-28T07:39:45+0900",
+  "q_services-beauty-hair__seoul-gangnam": "2026-12-28T07:39:48+0900",
+  "q_services-health-dental__seoul-gangnam": "2026-12-28T07:39:50+0900"
  },
  "endpoints": [
   "GET /api/v2/runs?language=ko&scope=regional&weeks=12",
@@ -49,17 +64,69 @@
    "sha256": "8421226d041cbdb6",
    "bytes": 1005
   },
+  "q_services-beauty-hair__gg-uijeongbu.json": {
+   "sha256": "d190e6ded50ce229",
+   "bytes": 1019
+  },
+  "q_services-beauty-hair__gumi.json": {
+   "sha256": "58cc37997f7f882f",
+   "bytes": 1008
+  },
+  "q_services-beauty-hair__incheon-songdo.json": {
+   "sha256": "50c65a4022553f62",
+   "bytes": 1019
+  },
   "q_services-beauty-hair__seoul-gangnam.json": {
-   "sha256": "24b73f361d8fa164",
-   "bytes": 1016
+   "sha256": "25b47ad8dac6fbe8",
+   "bytes": 1017
+  },
+  "q_services-beauty-hair__seoul-seocho.json": {
+   "sha256": "19d09f38b0b143ce",
+   "bytes": 1015
   },
   "q_services-beauty-hair__seoul-seongbuk.json": {
    "sha256": "c5726ea44c10d28c",
    "bytes": 374
   },
+  "q_services-beauty-hair__seoul-yangcheon.json": {
+   "sha256": "facf4d7d662cbd83",
+   "bytes": 1019
+  },
+  "q_services-health-dental__chuncheon.json": {
+   "sha256": "def06c560d5a1c4e",
+   "bytes": 1011
+  },
   "q_services-health-dental__seoul-gangnam.json": {
-   "sha256": "2901c28b0c20337d",
-   "bytes": 1015
+   "sha256": "ed223faff276d992",
+   "bytes": 1016
+  },
+  "q_services-health-dental__seoul-seodaemun.json": {
+   "sha256": "2ea6f6b07ec10a08",
+   "bytes": 1017
+  },
+  "q_services-health-dental__seoul-yangcheon.json": {
+   "sha256": "59694201e31a5261",
+   "bytes": 1017
+  },
+  "q_services-health-oriental__gg-uijeongbu.json": {
+   "sha256": "48f9c7137f1805f1",
+   "bytes": 1059
+  },
+  "q_services-health-oriental__seoul-seodaemun.json": {
+   "sha256": "26cfe56fef8aa8f6",
+   "bytes": 1056
+  },
+  "q_services-health-orthopedics__wonju.json": {
+   "sha256": "46ffd04b2fda3e94",
+   "bytes": 1039
+  },
+  "q_services-health-urology__gg-gunpo.json": {
+   "sha256": "9a5f10f4c67accf1",
+   "bytes": 1032
+  },
+  "q_services-health-urology__gwangju-sangmu.json": {
+   "sha256": "c0600d1be7fed093",
+   "bytes": 1043
   },
   "regions.json": {
    "sha256": "86a7fe3b8d0d5b04",
@@ -76,12 +143,27 @@
   "categories": "2026-12-27T08:47:52+0900",
   "methodology": "2026-12-27T08:47:54+0900",
   "models_regional": "2026-12-27T08:47:56+0900",
-  "models_national": "2026-12-27T08:47:59+0900"
+  "models_national": "2026-12-27T08:47:59+0900",
+  "q_services-beauty-hair__gumi": "2026-12-28T07:39:14+0900",
+  "q_services-beauty-hair__incheon-songdo": "2026-12-28T07:39:16+0900",
+  "q_services-health-dental__chuncheon": "2026-12-28T07:39:19+0900",
+  "q_services-beauty-hair__seoul-yangcheon": "2026-12-28T07:39:22+0900",
+  "q_services-health-orthopedics__wonju": "2026-12-28T07:39:24+0900",
+  "q_services-health-dental__seoul-seodaemun": "2026-12-28T07:39:27+0900",
+  "q_services-health-oriental__seoul-seodaemun": "2026-12-28T07:39:30+0900",
+  "q_services-health-dental__seoul-yangcheon": "2026-12-28T07:39:32+0900",
+  "q_services-health-oriental__gg-uijeongbu": "2026-12-28T07:39:35+0900",
+  "q_services-beauty-hair__gg-uijeongbu": "2026-12-28T07:39:38+0900",
+  "q_services-health-urology__gg-gunpo": "2026-12-28T07:39:40+0900",
+  "q_services-health-urology__gwangju-sangmu": "2026-12-28T07:39:43+0900",
+  "q_services-beauty-hair__seoul-seocho": "2026-12-28T07:39:45+0900",
+  "q_services-beauty-hair__seoul-gangnam": "2026-12-28T07:39:48+0900",
+  "q_services-health-dental__seoul-gangnam": "2026-12-28T07:39:50+0900"
  },
  "health": {
   "status": "ok",
-  "checks_ok": 7,
-  "checks_total": 7
+  "checks_ok": 8,
+  "checks_total": 8
  },
  "population": {
   "source": "행정안전부 주민등록 인구통계 — 행정동별 주민등록 인구 및 세대현황(월간현황, 시군구 이상)",

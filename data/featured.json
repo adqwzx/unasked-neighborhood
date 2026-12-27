@@ -1,0 +1,83 @@
+{
+ "note": "대표 대진 목록 — build.py가 /m/{key}/{a}-vs-{b}/ 페이지와 홈 ‘대표 대진’을 만든다. 질문 원문은 scripts/fetch.py가 이 목록의 쌍을 받아 data/raw/q_{key}__{slug}.json에 둔다.",
+ "matchups": [
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "gumi",
+   "tag": "같은 인구 역전"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "incheon-songdo",
+   "tag": "같은 인구 역전"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-dobong",
+   "b": "chuncheon",
+   "tag": "같은 인구 역전"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "seoul-yangcheon",
+   "tag": "같은 인구 역전"
+  },
+  {
+   "key": "services-health-orthopedics",
+   "a": "seoul-jungnang",
+   "b": "wonju",
+   "tag": "같은 인구 역전"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-dobong",
+   "b": "seoul-seodaemun",
+   "tag": "이상 빈칸"
+  },
+  {
+   "key": "services-health-oriental",
+   "a": "seoul-dobong",
+   "b": "seoul-seodaemun",
+   "tag": "이상 빈칸"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-seongbuk",
+   "b": "seoul-yangcheon",
+   "tag": "이상 빈칸"
+  },
+  {
+   "key": "services-health-oriental",
+   "a": "daejeon-dunsan",
+   "b": "gg-uijeongbu",
+   "tag": "이상 빈칸"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-eunpyeong",
+   "b": "gg-uijeongbu",
+   "tag": "이상 빈칸"
+  },
+  {
+   "key": "services-health-urology",
+   "a": "gg-gunpo",
+   "b": "gwangju-sangmu",
+   "tag": "이번 주 반전"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seocho",
+   "b": "seoul-gangnam",
+   "tag": "둘 다 있음"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-dobong",
+   "b": "seoul-gangnam",
+   "tag": "둘 다 있음"
+  }
+ ]
+}

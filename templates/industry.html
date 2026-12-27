@@ -7,14 +7,14 @@
     <p class="kicker">업종 · {{ i.field_label }} · GenRank.com 지역 지수 {{ w.label }}</p>
     <h1 class="page-title">{{ i.name }}</h1>
     <p class="page-line">{{ i.statement }}</p>
-    <dl class="tally tally-4">
-      <div><dt>묻는 동네</dt><dd>{{ i.coverage }}</dd></div>
-      <div><dt>빠진 동네</dt><dd>{{ i.missing_regions }}</dd></div>
-      <div><dt>발행 기준 통과</dt><dd>{{ i.published }}</dd></div>
-      <div><dt>{{ s.industries }}개 업종 중</dt><dd>{{ i.rank }}위</dd></div>
+    <dl class="ledger">
+      <div><dt>묻는 동네</dt><dd>{{ i.coverage }}곳 <small>{{ s.regions }}곳 가운데</small></dd></div>
+      <div><dt>빠진 동네</dt><dd>{{ i.missing_regions }}곳</dd></div>
+      <div><dt>발행 기준 통과</dt><dd>{{ i.published }}곳</dd></div>
+      <div><dt>보급률 순위</dt><dd>{{ s.industries }}개 업종 중 {{ i.rank }}위</dd></div>
     </dl>
-    <p class="gr-link"><a href="https://www.genrank.com/ko-kr/c/{{ i.key }}" target="_blank" rel="noopener">GenRank.com 업종 지수 원문 — genrank.com/ko-kr/c/{{ i.key }} ↗</a> · <a href="https://www.genrank.com/ko-kr/c/{{ i.key }}#regions" target="_blank" rel="noopener">지역별 결과 지도 ↗</a></p>
-    <ul class="diag-list" aria-label="이 업종 진단">
+    <p class="gr-link"><a href="https://www.genrank.com/ko-kr/c/{{ i.key }}" target="_blank" rel="noopener">GenRank.com 업종 지수 원문 — genrank.com/ko-kr/c/{{ i.key }}</a> · <a href="https://www.genrank.com/ko-kr/c/{{ i.key }}#regions" target="_blank" rel="noopener">지역별 결과</a></p>
+    <ul class="diag-list" aria-label="이 업종 요약">
       <li>서울 25개 구 중 <b>{{ i.seoul_coverage }}곳</b>이 묻는다</li>
       <li>{{ s.regions }}개 동네 가운데 <b>{{ i.coverage }}곳</b> ({{ (i.coverage / s.regions * 100)|round(1) }}%)</li>
       <li>측정 주차 {{ i.weeks_min }}–{{ i.weeks_max }}주 · 발행 기준 통과 {{ i.published }}곳</li>
@@ -41,7 +41,7 @@
     <h2 class="h-sec">안 묻는 동네 <span class="h-n">{{ i.missing_regions }}</span></h2>
     <ul class="miss-regions">
       {% for r in missing_list %}
-      <li><a href="{{ root }}r/{{ r.slug }}/"><span class="nm">{{ r.list_name }}</span><span class="sub">{{ r.province }} · {{ r.count }}개 업종</span></a><span class="miss-reg-links"><a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank 지역 지수 ↗</a><a class="prop" href="{{ root }}r/{{ r.slug }}/#propose">이 동네에 제안 →</a></span></li>
+      <li><a href="{{ root }}r/{{ r.slug }}/"><span class="nm">{{ r.list_name }}</span><span class="sub">{{ r.province }} · {{ r.count }}개 업종</span></a><span class="miss-reg-links"><a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank 지역 지수</a><a class="prop" href="{{ root }}r/{{ r.slug }}/#propose">이 동네에 제안 →</a></span></li>
       {% endfor %}
     </ul>
     <p class="note">이 동네들에는 ‘{{ i.name }}’ 지역 질문이 없다. 동네 페이지의 제안 칸에서 <b>{{ i.proposal_name }}</b> 질문 초안을 복사해 <a href="https://www.genrank.com/ko-kr/proposals" rel="noopener">GenRank.com 질문 제안</a>에 붙일 수 있다. 이 동네의 GenRank.com 지역 지수 페이지(<code>/ko-kr/r/{동네}</code>)에서 빠진 업종을 확인할 수 있다.</p>
@@ -59,7 +59,7 @@
         <tr>
           <th scope="row"><a href="{{ root }}r/{{ r.slug }}/">{{ r.list_name }}</a><span class="sub">{{ r.province }}</span></th>
           <td>{% if r.covered %}<span class="stamp-inline on">묻는다</span>{% else %}<span class="stamp-inline gap">안 묻는다</span>{% endif %}</td>
-          <td class="lnk">{% if r.covered %}<a href="https://www.genrank.com/ko-kr/q/{{ i.key }}--{{ r.slug }}" target="_blank" rel="noopener">질문 원문 ↗</a><br><a href="https://www.genrank.com/ko-kr/c/{{ i.key }}/r/{{ r.slug }}" target="_blank" rel="noopener">지역 결과 ↗</a>{% else %}<a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">지역 지수 ↗</a><br><a href="https://www.genrank.com/ko-kr/proposals" target="_blank" rel="noopener">질문 제안 ↗</a>{% endif %}</td>
+          <td class="lnk">{% if r.covered %}<a href="https://www.genrank.com/ko-kr/q/{{ i.key }}--{{ r.slug }}" target="_blank" rel="noopener">질문 원문</a><br><a href="https://www.genrank.com/ko-kr/c/{{ i.key }}/r/{{ r.slug }}" target="_blank" rel="noopener">지역 결과</a>{% else %}<a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">지역 지수</a><br><a href="https://www.genrank.com/ko-kr/proposals" target="_blank" rel="noopener">질문 제안</a>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -83,8 +83,8 @@
 
   <footer class="data-note">
     <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
-    <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/c/{{ i.key }}" rel="noopener">genrank.com/ko-kr/c/{{ i.key }} ↗</a>. 이 업종을 묻는 동네의 질문 주소는 <code>{{ i.key }}--{동네}</code> 꼴이고, 지역 결과 주소는 <code>/ko-kr/c/{{ i.key }}/r/{동네}</code> 꼴이다.</p>
-    <p>인구 — 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }} · <a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr ↗</a> · 안 묻는 동네 인구는 75개 동네 인구(중복 포함) 단순 합 기준이다.</p>
+    <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/c/{{ i.key }}" rel="noopener">genrank.com/ko-kr/c/{{ i.key }}</a>. 이 업종을 묻는 동네의 질문 주소는 <code>{{ i.key }}--{동네}</code> 꼴이고, 지역 결과 주소는 <code>/ko-kr/c/{{ i.key }}/r/{동네}</code> 꼴이다.</p>
+    <p>인구 — 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }} · <a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr</a> · 안 묻는 동네 인구는 75개 동네 인구(중복 포함) 단순 합 기준이다.</p>
   </footer>
 </article>
 {% endblock %}

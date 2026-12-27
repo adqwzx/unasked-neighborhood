@@ -67,7 +67,7 @@ def _fit(d, text: str, name: str, start: int, max_w: int, min_size: int = 28):
 
 def _chrome(d: ImageDraw.ImageDraw, week_label: str, week_start: str) -> None:
     """Top wordmark row + rules, shared by every card."""
-    d.text((64, 30), "묻지 않은 동네", font=_font("serif-900", 34), fill=INK)
+    d.text((64, 30), "상권 오디션", font=_font("serif-900", 34), fill=INK)
     right = f"{week_label} · {week_start} 측정 · 출처: GenRank.com"
     fr = _font("sans-500", 22)
     d.text((W - 64 - _tw(d, right, fr), 42), right, font=fr, fill=INK2)
@@ -94,12 +94,12 @@ def _big_number(img: Image.Image, d: ImageDraw.ImageDraw, number: str, caption: 
 def home(week_label: str, week_start: str, stats: dict) -> Image.Image:
     img, d = _new()
     _chrome(d, week_label, week_start)
-    d.text((64, 112), "상가 계약·간판 전날 · 1인 매장 사장님 10초 진단", font=_font("sans-700", 25), fill=INK3)
-    d.text((60, 150), "묻지 않은 동네", font=_font("serif-900", 126), fill=INK)
-    ft = _fit(d, "간판 걸기 전날, 우리 동네 내 업종은 AI가 묻고 있나?", "serif-700", 44, 1070)
-    d.text((64, 318), "간판 걸기 전날, 우리 동네 내 업종은 AI가 묻고 있나?", font=ft, fill=INK)
+    d.text((64, 112), "상가 계약 도장 전날 · 1인 매장 사장님 · 1:1 블라인드 오디션", font=_font("sans-700", 25), fill=INK3)
+    d.text((60, 150), "상권 오디션", font=_font("serif-900", 126), fill=INK)
+    ft = _fit(d, "간판 걸 동네, 같은 업종으로 A vs B", "serif-700", 46, 1070)
+    d.text((64, 318), "간판 걸 동네, 같은 업종으로 A vs B", font=ft, fill=INK)
     fs = _font("sans-500", 26)
-    d.text((64, 392), "① 측정 중 / 사각지대 판정  ② 주민 10만 명당 AI 질문 수  ③ 질문 제안 문장", font=fs, fill=INK2)
+    d.text((64, 392), "4라운드 9점 판정  ·  인구가 같은데 10배 역전 대진  ·  이상 빈칸  ·  감열지 영수증", font=fs, fill=INK2)
     strip = f"{stats['regions']}개 동네  ·  {stats['industries']}개 업종  ·  {stats['pairs']:,}개 질문 쌍  ·  발행 기준 통과 {stats['published']:,}"
     d.text((64, 452), strip, font=fs, fill=INK2)
     return img
@@ -143,6 +143,19 @@ def industry(name: str, field_label: str, coverage: int, total: int, week_label:
     ft = _fit(d, line, "serif-700", 42, 720)
     d.text((64, 466), line, font=ft, fill=INK)
     _big_number(img, d, str(coverage), f"개 동네 · 빠진 곳 {total - coverage}곳")
+    return img
+
+
+def matchup(name: str, a_short: str, b_short: str, headline: str, tag: str, week_label: str, week_start: str) -> Image.Image:
+    img, d = _new()
+    _chrome(d, week_label, week_start)
+    d.text((64, 112), f"{name} · {tag}", font=_font("sans-700", 26), fill=INK3)
+    line = f"{a_short} vs {b_short}"
+    f1 = _fit(d, line, "serif-900", 112, 1070)
+    d.text((60, 168), line, font=f1, fill=INK)
+    f2 = _fit(d, headline, "serif-900", 88, 1070)
+    d.text((64, 360), headline, font=f2, fill=VERM)
+    d.text((64, 478), "GenRank.com 지역 지수 + 행정안전부 주민등록 인구 · 4라운드 9점 판정 영수증", font=_font("sans-500", 25), fill=INK2)
     return img
 
 

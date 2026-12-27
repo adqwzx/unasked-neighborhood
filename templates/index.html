@@ -1,76 +1,64 @@
 {% extends "base.html" %}
+{% from "_board.html" import board %}
 {% block content %}
 {% set hair = (industries|selectattr('key', 'equalto', 'services-beauty-hair')|list)[0] %}
-{% set health = (fields|selectattr('key', 'equalto', 'services-health')|list)[0] %}
 <article class="home">
 
-<section class="hero hero-quick" id="top">
-  <p class="kicker">1인 매장 사장님 · 상가 계약·간판 전날 10초 진단 · GenRank.com 지역 지수 {{ w.label }} · {{ w.start }} 측정</p>
-  <h1 class="hero-title">간판 걸기 전날, 우리 동네 <em>내 업종</em>은<br class="br-m"> AI가 묻고 있나?</h1>
-  <p class="deck">상가 계약서에 도장을 찍고 간판을 주문하기 전날, 1인 매장 사장님이 <b>동네와 업종 두 칸</b>을 고르면 — ① <b>측정 중 / 사각지대 판정</b>, ② <b>주민 10만 명당 AI 질문 수</b>, ③ <b>빠진 질문 제안 문장 복사 → GenRank.com 질문 제안 접수</b>까지 10초 안에 끝난다.</p>
+<section class="hero" id="top">
+  <p class="kicker">상가 계약 도장 전날 · 1인 매장 사장님 · 1:1 블라인드 오디션 · GenRank.com 지역 지수 {{ w.label }} · {{ w.start }} 측정</p>
+  <h1 class="hero-title">간판 걸 동네, 같은 업종으로 <em>1:1 맞대결</em></h1>
+  <p class="deck">계약하려는 동네 <b>A</b>와 옆 동네 <b>B</b>를 같은 업종으로 세우면, GenRank.com 지역 지수와 행정안전부 주민등록 인구가 <b>4라운드 9점</b>으로 어느 쪽에 도장을 찍을지 판정한다. 결과는 감열지 영수증으로 뽑는다.</p>
 
-  <section class="quick" id="mycheck" aria-labelledby="quick-title">
-    <h2 class="visually-hidden" id="quick-title">10초 사각지대 진단 — 내 동네 × 내 업종</h2>
+  <section class="audition" id="board" aria-labelledby="board-title">
+    <h2 class="visually-hidden" id="board-title">1:1 상권 오디션 보드 — 업종, A 동네, B 동네를 고르면 판정이 바뀐다</h2>
 
-    <form class="finder-form quick-form" id="quick-form" autocomplete="off" onsubmit="return false">
-      <div class="field">
-        <label for="q-region"><span class="field-no">1</span> 내 동네 — 가게 자리</label>
-        <select id="q-region" name="region">
-          {% for p in provinces %}<optgroup label="{{ p.name }} ({{ p.n }})">{% for r in p.regions %}<option value="{{ r.slug }}"{% if r.slug == seongbuk.slug %} selected{% endif %}>{{ r.short }} — {{ r.name }}</option>{% endfor %}</optgroup>{% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label for="q-industry"><span class="field-no">2</span> 내 업종 — 차릴 가게</label>
-        <select id="q-industry" name="industry">
+    <form class="board-form" id="board-form" autocomplete="off" onsubmit="return false">
+      <div class="field field-industry">
+        <label for="b-industry"><span class="field-no">1</span> 업종 — 차릴 가게</label>
+        <select id="b-industry" name="industry">
           {% for f in fields %}<optgroup label="{{ f.label }}">{% for i in f['items'] %}<option value="{{ i.key }}"{% if i.key == 'services-beauty-hair' %} selected{% endif %}>{{ i.name }} ({{ i.coverage }}곳)</option>{% endfor %}</optgroup>{% endfor %}
         </select>
       </div>
-      <button type="button" class="btn btn-ink geo-btn" id="geo-btn" aria-label="내 위치 주변 사각지대 10초 진단">◎ 내 위치로 10초 진단</button>
+      <div class="field">
+        <label for="b-a"><span class="field-no">2</span> A 동네 — 계약하려는 자리</label>
+        <select id="b-a" name="a">
+          {% for p in provinces %}<optgroup label="{{ p.name }} ({{ p.n }})">{% for r in p.regions %}<option value="{{ r.slug }}"{% if r.slug == 'seoul-seongbuk' %} selected{% endif %}>{{ r.short }} — {{ r.name }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="b-b"><span class="field-no">3</span> B 동네 — 맞붙일 옆 동네</label>
+        <select id="b-b" name="b">
+          {% for p in provinces %}<optgroup label="{{ p.name }} ({{ p.n }})">{% for r in p.regions %}<option value="{{ r.slug }}"{% if r.slug == 'seoul-yangcheon' %} selected{% endif %}>{{ r.short }} — {{ r.name }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>
+      </div>
+      <div class="board-form-btns">
+        <button type="button" class="btn btn-ink" id="swap-btn">A와 B 자리 바꾸기</button>
+        <button type="button" class="btn btn-ghost" id="geo-btn">내 위치를 A로</button>
+        <button type="button" class="btn btn-ghost" id="pick-btn">역전 대진 하나 뽑기</button>
+      </div>
     </form>
     <p class="quick-status state-line" id="geo-status" data-state="" role="status" aria-live="polite" hidden></p>
     <div class="url-notice state-panel" id="url-notice" role="alert" data-state="notfound" hidden></div>
 
-    <div class="finder-out" id="quick-out" data-state="hole" data-region="{{ seongbuk.slug }}" data-industry="services-beauty-hair" aria-live="polite">
-      <p class="fo-head"><span class="fo-step">① 판정</span><span class="stamp stamp-gap">사각지대</span><span class="fo-title" id="fo-title">성북구에는 미용실 질문이 없습니다.</span></p>
-      <p class="fo-body" id="fo-body">GenRank.com 지역 지수({{ w.label }} · {{ w.start }} 측정)에 서울특별시 성북구의 ‘미용실’ 질문은 없습니다. {{ s.regions }}개 동네 가운데 {{ hair.coverage }}곳이 묻고 {{ s.regions - hair.coverage }}곳이 빠졌습니다.</p>
-
-      <p class="fo-step fo-step2">② 인구 대비 불균형 — 주민 10만 명당 AI 업종 질문 수</p>
-      <dl class="fo-measure" id="fo-measure">
-        <div><dt>주민등록 인구</dt><dd>{{ seongbuk.population|comma }}명</dd><span class="fm-sub">행정안전부 {{ pop.source.as_of_label }}</span></div>
-        <div><dt>이 동네 질문 업종</dt><dd>{{ seongbuk.count }}개 / {{ s.industries }}개</dd><span class="fm-sub">GenRank.com 지역 지수 {{ w.label }}</span></div>
-        <div><dt>주민 10만 명당</dt><dd>{{ seongbuk.density }}개</dd><span class="fm-sub">전국 기준선 {{ pop.national_density }}개 · 75곳 중 {{ seongbuk.density_rank_high }}위</span></div>
-        <div><dt>전국 기준선보다</dt><dd class="is-low">{{ seongbuk.deficit }}개 부족</dd><span class="fm-sub">기준선이면 {{ seongbuk.expected }}개 · 실제 {{ seongbuk.count }}개</span></div>
-      </dl>
-
-      <div class="draft" id="fo-draft">
-        <p class="draft-label">③ GenRank.com 질문 제안에 붙일 문장 — 복사해서 바로 접수</p>
-        <p class="draft-text" id="draft-text">성북 미용실 추천해 줘</p>
-        <div class="draft-actions">
-          <button type="button" class="btn btn-ink" data-copy="#draft-text">문장 복사</button>
-          <a class="btn btn-proposals" href="https://www.genrank.com/ko-kr/proposals" target="_blank" rel="noopener">GenRank.com 질문 제안으로 →</a>
-          <button type="button" class="btn btn-ghost" data-png>진단서 이미지 저장(PNG)</button>
-        </div>
-      </div>
-      <p class="fo-src"><span class="fo-src-h">GenRank.com 원문</span><a href="https://www.genrank.com/ko-kr/c/services-beauty-hair" target="_blank" rel="noopener">미용실 업종 지수 ↗</a><a href="https://www.genrank.com/ko-kr/c/services-beauty-hair/r/seoul-gangnam" target="_blank" rel="noopener">미용실 지역 결과 ↗</a><a href="https://www.genrank.com/ko-kr/r/seoul-seongbuk" target="_blank" rel="noopener">성북 지역 지수 ↗</a><a href="https://www.genrank.com/ko-kr/proposals" target="_blank" rel="noopener">질문 제안 ↗</a></p>
-      <p class="fo-links" id="fo-links"><a href="{{ root }}r/seoul-seongbuk/">성북 동네 페이지</a> · <a href="{{ root }}u/services-beauty-hair/">미용실 업종 페이지</a></p>
-      <p class="fo-diag" id="fo-diag">전국 {{ s.regions }}곳 중 {{ seongbuk.rank }}위 · 서울 25개 구 중 {{ seongbuk.seoul_rank }}위 · 서울 평균 {{ s.seoul_avg }}개보다 {{ (s.seoul_avg - seongbuk.count)|round(1) }}개 적음 · {{ fields|length }}개 분야 중 {{ seongbuk.empty_fields }}개 분야가 통째로 빔</p>
+    <div class="board" id="board-out" data-verdict="{{ v.j.winner }}" data-state="ok" data-key="{{ v.key }}" data-a="{{ v.a }}" data-b="{{ v.b }}" data-serial="{{ v.serial }}" aria-live="polite">
+      {{ board(v, pop) }}
     </div>
 
-    <div class="quick-tools" role="group" aria-label="진단 보조 도구">
-      <button type="button" class="btn btn-ghost" id="pin-toggle" aria-pressed="false">★ 핀 저장</button>
+    <div class="board-tools" role="group" aria-label="판정서 도구">
+      <button type="button" class="btn btn-ink" data-png>영수증 이미지 저장 (PNG)</button>
+      <button type="button" class="btn btn-ghost" data-print>영수증 인쇄</button>
       <button type="button" class="btn btn-ghost" id="share-btn">결과 주소 복사</button>
-      <button type="button" class="btn btn-ghost" id="ics-btn" data-ics>다음 갱신({{ next_update.short }}) 캘린더</button>
-      <button type="button" class="btn btn-ghost" id="print-btn" data-print>인쇄</button>
+      <button type="button" class="btn btn-ghost" id="watch-btn" aria-pressed="false">워치리스트에 담기</button>
     </div>
-    <p class="quick-status" id="pin-status" aria-live="polite">핀은 이 브라우저에만 저장됩니다. 서버로 보내지 않습니다.</p>
-    <p class="quick-status" id="visit-status" aria-live="polite"></p>
-    <noscript><p class="note">스크립트를 켜지 않으면 위 두 칸은 움직이지 않습니다. 대신 <a href="#regions">동네 75곳</a>에서 동네를 열면 묻는 업종·빠진 업종·제안 문장과 인구를 정적으로 모두 볼 수 있습니다.</p></noscript>
+    <p class="quick-status" id="watch-status" aria-live="polite">워치리스트와 영수증 보관함은 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않습니다.</p>
+    <p class="board-panel">심사위원단 — GenRank.com 지역 패널 {{ m.models|length }}곳: {% for mm in m.models %}{{ mm.name }} {{ (mm.weight * 100)|round(0)|int }}%{% if not loop.last %} · {% endif %}{% endfor %}. 이 {{ m.models|length }}곳 응답을 가중 합산한 지역 지수(방법론 v{{ m.methodology.version }})를 쓴다.</p>
+    <noscript><p class="note">스크립트를 끄면 보드는 기본 대진(성북 vs 목동, 미용실)만 보입니다. 아래 동네 75·업종 91 카드에서 다른 대진을 볼 수 있습니다.</p></noscript>
 
     <details class="search-wrap" id="search-details">
-      <summary>이름으로 찾기 — 동네·업종 이름의 일부 (예: 성북, 미용실)</summary>
+      <summary>동네·업종 이름으로 찾기 (예: 성북, 미용실)</summary>
       <form class="search-form" id="search-form" role="search" onsubmit="return false">
         <div class="search-row">
-          <input id="q-search" name="q" type="search" inputmode="search" autocomplete="off" placeholder="성북 · 미용실 · 강남 …" aria-label="동네·업종 이름 검색">
+          <input id="q-search" name="q" type="search" inputmode="search" autocomplete="off" placeholder="성북 · 미용실 · 목동" aria-label="동네·업종 이름 검색">
           <button type="button" class="btn btn-ghost" id="search-clear">지우기</button>
         </div>
         <div class="search-out" id="search-out" aria-live="polite"></div>
@@ -79,261 +67,138 @@
   </section>
 </section>
 
-<section class="section" id="weekly">
-  <div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">이번 주 바뀐 것 — {{ week_diff.prev_label if week_diff.has_prev else '지난주' }} → {{ w.label }}</h2></div>
+<section class="section" id="feed">
+  <div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title">이번 주 개장·폐장 — {{ week_diff.prev_label if week_diff.has_prev else '지난주' }} → {{ w.label }}</h2></div>
   {% if week_diff.has_prev %}
-  <p class="sec-lede">{{ week_diff.prev_label }}({{ week_diff.prev_start }}) 스냅샷과 {{ w.label }}({{ w.start }}) 스냅샷을 실제 응답 그대로 비교했다. 매주 월요일 06:00 KST 자동 갱신이 이 그래프를 한 주씩 더 그린다.</p>
-  <div class="chart-pair">
-    <figure class="chart-fig">
-      <figcaption>발행 기준 통과 쌍 — 주간 추적 <small>단위: 쌍 · {{ week_diff.prev_label }} → {{ w.label }}</small></figcaption>
-      <div class="chart-wide">{{ charts.week_line_wide|safe }}</div>
-      <div class="chart-narrow">{{ charts.week_line_narrow|safe }}</div>
-    </figure>
-    <figure class="chart-fig chart-fig-narrow">
-      <figcaption>발행 기준 미통과 쌍 <small>줄어드는 구멍</small></figcaption>
-      <div class="chart-wide">{{ charts.week_bar_wide|safe }}</div>
-      <div class="chart-narrow">{{ charts.week_bar_narrow|safe }}</div>
-    </figure>
-  </div>
-  <div class="diff-grid">
-    <div class="diff-cell"><span class="diff-k">발행 기준 통과</span><span class="diff-v">{{ week_diff.prev_published|comma }} → {{ s.published|comma }}</span><span class="diff-d">{% if week_diff.published_delta >= 0 %}+{% endif %}{{ week_diff.published_delta }}쌍</span></div>
-    <div class="diff-cell"><span class="diff-k">새로 통과한 쌍</span><span class="diff-v">{{ week_diff.newly_published_n }}</span><span class="diff-d">미통과 → 통과</span></div>
-    <div class="diff-cell"><span class="diff-k">미통과로 돌아간 쌍</span><span class="diff-v">{{ week_diff.newly_unpublished_n }}</span><span class="diff-d">통과 → 미통과</span></div>
-    <div class="diff-cell"><span class="diff-k">/runs 지역 문항</span><span class="diff-v">{{ week_diff.prev_total|comma }} → {{ w.questions_total|comma }}</span><span class="diff-d">{% if week_diff.questions_delta >= 0 %}+{% endif %}{{ week_diff.questions_delta }}</span></div>
-  </div>
-  <ul class="diff-list">
-    <li><b>새로 발행 기준을 통과한 {{ week_diff.newly_published_n }}쌍</b> — 업종별: {% for x in week_diff.newly_by_industry %}{{ x.name }} {{ x.n }}{% if x.n == 1 and x.where %} ({{ x.where }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}.</li>
-    {% if week_diff.newly_unpublished_n %}<li><b>미통과로 돌아간 {{ week_diff.newly_unpublished_n }}쌍</b> — {% for x in week_diff.newly_unpublished %}{{ x.region }}의 {{ x.name }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>{% endif %}
-    <li><b>측정 주차</b> — {% if week_diff.wm_changed_n %}{{ week_diff.wm_changed_n }}쌍이 {{ week_diff.wm_from }}주 → {{ week_diff.wm_changed_to[0].after }}주로 늘었다.{% else %}바뀐 쌍 없음.{% endif %}</li>
-    <li><b>바뀐 동네</b> — {{ week_diff.regions_affected }}곳 모두 {{ week_diff.min_per_region }}–{{ week_diff.max_per_region }}쌍. 가장 많이 바뀐 곳: {% for x in week_diff.top_regions %}{{ x.short }} {{ x.n }}{% if not loop.last %} · {% endif %}{% endfor %}.</li>
+  <p class="sec-lede">지난주 스냅샷과 이번 주 스냅샷을 실제 응답 그대로 비교했다. 이번 주 새로 문 연 질문, 닫힌 질문, 그리고 그 때문에 승패가 뒤집힌 대진이다. 매주 월요일 06:00 KST 자동 갱신이 이 표를 한 주씩 이어 간다.</p>
+  <p class="feed-lead"><b>새로 문 연 질문 {{ week_diff.newly_published_n }}쌍</b> · 닫힌 질문 {{ week_diff.newly_unpublished_n }}쌍 · 발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍 ({% if week_diff.published_delta >= 0 %}+{% endif %}{{ week_diff.published_delta }}) · /runs 지역 문항 {{ week_diff.prev_total|comma }} → {{ w.questions_total|comma }}</p>
+  <ul class="feed-list">
+    <li><b>이번 주 새로 문 연 질문</b> — 업종별: {% for x in week_diff.newly_by_industry %}{{ x.name }} {{ x.n }}곳{% if x.n == 1 and x.where %} ({{ x.where }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}.</li>
+    {% if week_diff.newly_unpublished_n %}<li><b>이번 주 닫힌 질문</b> — {% for x in week_diff.newly_unpublished %}{{ x.region }}의 {{ x.name }}{% if not loop.last %}, {% endif %}{% endfor %} (지난주 통과 → 이번 주 발행 기준 미통과).</li>{% endif %}
+    {% if flip_cards %}<li><b>판정이 뒤집힌 대진 {{ actx.weekly_flips_total }}개</b> — 모두 {{ flip_cards[0].a_short }}({{ flip_cards[0].industry_name }})이 이번 주 새로 열리며 바뀐 것이다.{% for f in flip_cards %} 대표: <a href="{{ f.board_href }}">{{ f.industry_name }} · {{ f.a_short }} vs {{ f.b_short }}</a> — 지난주 {{ f.before_short }} 승({{ f.before }}) → 이번 주 {{ f.now_short }} 승({{ f.now }}).{% endfor %}</li>{% endif %}
+    <li><b>측정 주차</b> — {% if week_diff.wm_changed_n %}{{ week_diff.wm_changed_n }}쌍이 {{ week_diff.wm_from }}주에서 {{ week_diff.wm_changed_to[0].after }}주로 늘었다.{% else %}바뀐 쌍 없음.{% endif %} 바뀐 동네 {{ week_diff.regions_affected }}곳 모두 {{ week_diff.min_per_region }}–{{ week_diff.max_per_region }}쌍.</li>
   </ul>
-  <p class="note">비교 원본: <code>data/snapshot/{{ week_diff.prev_start }}/snapshot.json</code> → <code>data/snapshot/{{ w.start }}/snapshot.json</code> · 계산 결과: <a href="{{ root }}data/week-diff.json">data/week-diff.json</a>. 내 동네만의 변화는 위 ‘10초 진단’ 칸을 고르면 바로 보여 준다.</p>
+  <p class="feed-next"><b>다음 오디션 갱신: {{ next_update.label }}</b> — 매주 월요일 06:00 KST, GitHub Actions(<code>.github/workflows/weekly.yml</code>)가 새 측정 주를 받아 이 화면과 모든 판정을 다시 계산한다.</p>
+  <p class="draft-actions"><button type="button" class="btn btn-ink" data-ics>다음 갱신을 캘린더(.ics)에 넣기</button><a class="btn btn-ghost" href="{{ root }}data/week-diff.json">이번 주 비교 원문 (JSON)</a></p>
+  <p class="note">비교 원본: <code>data/snapshot/{{ week_diff.prev_start }}/snapshot.json</code> → <code>data/snapshot/{{ w.start }}/snapshot.json</code>.</p>
   {% else %}
   <p class="empty">직전 주 스냅샷이 없어 이번 주는 비교를 표시하지 않는다. 다음 주 갱신부터 자동으로 비교한다.</p>
   {% endif %}
 </section>
 
-<section class="section" id="findings">
-  <div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">두드러진 발견 — GenRank.com × 행정안전부 인구, 이 서비스에서만 보이는 것</h2></div>
-  <ol class="find-list">
-    <li>
-      <p class="find-k">같은 서울, 주민 10만 명당 질문 밀도 11.3배</p>
-      <p class="find-v">성북구 0.95개 vs 강남구 10.71개 (주민 10만 명당)</p>
-      <p class="find-b">성북구 주민 {{ seongbuk.population|comma }}명에게는 AI 업종 질문이 {{ seongbuk.count }}개(10만 명당 {{ seongbuk.density }}개), 강남구 주민 {{ gangnam.population|comma }}명에게는 {{ gangnam.count }}개(10만 명당 {{ gangnam.density }}개)다. 계산: <b>(GenRank 지역 지수 업종 수 ÷ 행정안전부 주민등록 인구) × 100,000</b> — 성북 {{ seongbuk.count }} ÷ {{ seongbuk.population|comma }} × 100,000 = {{ seongbuk.density }} / 강남 {{ gangnam.count }} ÷ {{ gangnam.population|comma }} × 100,000 = {{ gangnam.density }}. 전국 기준선은 3,591쌍 ÷ {{ pop.national_pop|comma }}명 × 100,000 = <b>{{ pop.national_density }}개</b>다.</p>
-      <p class="find-x">서울 25개 구 중 {{ pop.seoul_below_national }}개 구가 전국 기준선 {{ pop.national_density }}개보다 낮다. 서울 기준선(서울 25개 구 {{ pop.seoul_pairs }}쌍 ÷ {{ pop.seoul_pop|comma }}명 × 100,000)은 {{ pop.seoul_density }}개. <a href="#blindspots">가장 억울한 사각지대 TOP 10 ↓</a></p>
+<section class="section" id="reversal">
+  <div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title">역전 대진 — 인구가 같은데 AI는 한쪽만 부른다</h2></div>
+  <p class="sec-lede">주민등록 인구가 <b>±5% 안</b>에 드는 두 동네 가운데, <b>주민 10만 명당 질문 밀도</b>(GenRank.com 지역 지수 업종 수 ÷ 행정안전부 주민등록 인구 × 100,000)가 <b>4배 이상</b> 차이나는 쌍을 75개 동네 모든 쌍에서 뽑았다. 인구가 같으니 밀도 차이는 동네 크기가 아니라 AI가 그 동네에 질문을 두었는지에서 나온다.</p>
+  <ol class="rev-list">
+    {% for x in reversal_cards %}
+    <li class="rev-row">
+      <p class="rev-head"><span class="rev-no">{{ '%02d' % x.rank }}</span> <b>{{ x.lo_short }}</b> vs <b>{{ x.hi_short }}</b> — 질문 밀도 <em>{{ x.ratio }}배</em></p>
+      <p class="rev-num">{{ x.hi_short }} 주민 {{ x.hi_pop|comma }}명 · 질문 {{ x.hi_count }}개 · 10만 명당 {{ x.hi_density }}개 / {{ x.lo_short }} 주민 {{ x.lo_pop|comma }}명 · 질문 {{ x.lo_count }}개 · 10만 명당 {{ x.lo_density }}개 · 인구 차 {{ x.pop_diff|comma }}명({{ ((x.pop_ratio - 1) * 100)|round(1) }}%)</p>
+      <p class="rev-line">이 쌍에서 한쪽에만 있는 대표 업종 — <b>{{ x.industry_name }}</b>(75곳 중 {{ x.industry_coverage }}곳). <a href="{{ x.board_href }}">이 대진을 보드에서 열기</a> · <a href="{{ x.lo_gr }}" target="_blank" rel="noopener">{{ x.lo_short }} 지역 지수</a> · <a href="{{ x.hi_gr }}" target="_blank" rel="noopener">{{ x.hi_short }} 지역 지수</a> · <a href="{{ x.ind_gr }}" target="_blank" rel="noopener">{{ x.industry_name }} 업종 지수</a></p>
     </li>
-    <li>
-      <p class="find-k">서울 25개 구에 질문이 하나도 없는 업종 {{ s.seoul_absent_n }}개</p>
-      <p class="find-v">{% for x in m.summaries['seoul_absent_top'][:3] %}{{ x.name }}(전국 {{ x.coverage }}곳){% if not loop.last %} · {% endif %}{% endfor %} — 서울은 모두 0곳</p>
-      <p class="find-b">전국에서 {% for x in m.summaries['seoul_absent_top'][:6] %}{{ x.name }} {{ x.coverage }}곳{% if not loop.last %} · {% endif %}{% endfor %} 등이 묻히는데, 서울 25개 구에는 이 {{ s.seoul_absent_n }}개 업종의 지역 질문이 단 한 곳도 없다. 근거: 각 업종의 75개 동네 <code>leaves</code> 가운데 서울 25개 구에 하나도 없음 — 예: <a href="{{ root }}u/places-golf-courses/">골프장 업종 페이지</a>.</p>
-    </li>
-    <li>
-      <p class="find-k">서울에서 통째로 비어 있는 분야</p>
-      <p class="find-v">{% for f in m.summaries['seoul_fields_zero_most'][:2] %}{{ f.label }} {{ f.seoul_zero }}개 구{% if not loop.last %} · {% endif %}{% endfor %}가 질문 0개</p>
-      <p class="find-b">{% for f in m.summaries['seoul_fields_zero_most'] %}{{ f.label }}{% if f.seoul_zero == s.seoul_n %} (서울 25개 구 전부){% else %} {{ f.seoul_zero }}개 구{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}에 질문이 하나도 없다. 반대로 서울에서 의료 서비스 질문이 0개인 구는 {% for sl in health.zero_slugs %}{{ m.reg_by_slug[sl].short }}{% if not loop.last %}·{% endif %}{% endfor %} 하나뿐이다.</p>
-    </li>
-    <li>
-      <p class="find-k">성북은 {{ fields|length }}개 분야 가운데 {{ seongbuk.empty_fields }}개가 통째로 비어 있다</p>
-      <p class="find-v">질문 {{ seongbuk.count }}개가 {% for f in seongbuk.measured_by_field %}{{ f.label }} {{ f['items']|length }}{% if not loop.last %}, {% endif %}{% endfor %}에 흩어져 있다</p>
-      <p class="find-b">성북이 묻는 업종은 {% for i in seongbuk.measured_sorted %}{{ i.name }}{% if not loop.last %}·{% endif %}{% endfor %} {{ seongbuk.count }}개다. 미용실({{ hair.coverage }}/{{ s.regions }})처럼 50곳 넘는 동네가 묻는데 성북에 없는 업종이 {{ seongbuk.popular_missing|length }}개다.</p>
-    </li>
-    <li>
-      <p class="find-k">발행 기준 통과율 {{ s.published_pct2 }}%</p>
-      <p class="find-v">{{ s.published|comma }} / {{ s.pairs|comma }}쌍</p>
-      <p class="find-b">{{ unpub_sentence }}{% if week_diff.has_prev %} 지난주 {{ week_diff.prev_label }}에는 {{ week_diff.prev_unpublished }}쌍이 미통과였고, 이번 주 {{ week_diff.newly_published_n }}쌍이 통과했다.{% endif %}</p>
-    </li>
+    {% endfor %}
   </ol>
+  <p class="note">계산식: 밀도 = (동네의 GenRank.com 지역 지수 <code>leaves</code> 개수 ÷ 행정안전부 주민등록 인구) × 100,000 · 인구 차이 비율 = (큰 인구 ÷ 작은 인구 − 1) × 100. 상위 8쌍 전체와 계산 원문은 <a href="{{ root }}data/audition.json">data/audition.json</a>과 <a href="{{ root }}data/population.json">data/population.json</a>에 있다.</p>
 </section>
 
-<section class="section" id="blindspots">
-  <div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">가장 억울한 사각지대 TOP 10 — 주민 10만 명당 AI 업종 질문 수</h2></div>
-  <p class="sec-lede">“인구가 적어서 질문이 적은 것 아니냐”를 반박하기 위해 <b>GenRank.com 지역 지수에 오른 업종 수</b>(분자)를 <b>행정안전부 주민등록 인구</b>(분모)로 나눴다. 주민 10만 명당 질문 수가 낮을수록 1인 매장 사장님이 AI에게 이름을 들을 기회가 적은 ‘사각지대’다.</p>
-  <div class="formula" role="note" aria-label="계산 공식">
-    <p class="formula-main"><b>AI 질문 불균형 지수</b> = (그 동네 GenRank.com 지역 지수 업종 수 ÷ 그 동네 주민등록 인구) × 100,000</p>
-    <p class="formula-sub">분자: GenRank.com API v2 <code>/regions</code>의 <code>leaves</code> 개수({{ w.label }} · {{ w.start }} 측정) · 분모: 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }} (<a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr ↗</a>) · 전국 기준선 {{ pop.national_density }}개 = {{ s.pairs|comma }}쌍 ÷ {{ pop.national_pop|comma }}명 × 100,000 · 기대 질문 수 = 인구 × {{ pop.national_density }} ÷ 100,000</p>
-  </div>
-
-  <figure class="chart-fig chart-fig-lg">
-    <figcaption>가장 얇은 10곳 — 주민 10만 명당 AI 업종 질문 수 <small>점선 = 전국 기준선 {{ pop.national_density }}개</small></figcaption>
-    <div class="chart-wide">{{ charts.top10_wide|safe }}</div>
-    <div class="chart-narrow">{{ charts.top10_narrow|safe }}</div>
-  </figure>
-
-  <div class="tbl-wrap">
-    <table class="tbl tbl-blind">
-      <thead><tr><th scope="col">순위</th><th scope="col">동네</th><th scope="col" class="num">주민등록 인구</th><th scope="col" class="num">질문 업종</th><th scope="col" class="num">10만 명당</th><th scope="col" class="num">기준선 대비</th><th scope="col" class="num">기대 대비 부족</th><th scope="col" class="lnk">근거</th></tr></thead>
-      <tbody>
-        {% for x in pop.top10_low %}
-        <tr>
-          <td class="num">{{ x.density_rank }}</td>
-          <th scope="row"><a href="{{ root }}r/{{ x.slug }}/">{{ x.list_name }}</a><span class="sub">{{ x.mois_name }}{% if x.pop_method == 'sum' %} (광주 5개 구 합){% endif %}</span></th>
-          <td class="num">{{ x.population|comma }}명</td>
-          <td class="num">{{ x.count }}개</td>
-          <td class="num"><b>{{ x.density }}</b>개</td>
-          <td class="num">{{ x.density_ratio }}배</td>
-          <td class="num"><b>{{ x.deficit }}</b>개</td>
-          <td class="lnk"><a href="{{ x.gr_url }}" target="_blank" rel="noopener">GenRank↗</a></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <p class="note">‘기대 대비 부족’ = (주민등록 인구 × 전국 기준선 {{ pop.national_density }} ÷ 100,000) − 실제 질문 업종 수. 예: 성북구는 {{ (seongbuk.population * pop.national_density_raw / 100000)|round(1) }}개가 기준선 기대값인데 실제 {{ seongbuk.count }}개 — {{ seongbuk.deficit }}개 부족하다. 인구·질문 수 원문은 <a href="{{ root }}data/population.json">data/population.json</a>과 <code>data/raw/regions.json</code>에 그대로 있다. 동탄(화성시)·일산(고양시)은 GenRank.com이 밝힌 행정구역(화성시·고양시) 전체 인구를 분모로 쓰고, 광주광역시는 2026년 행정통합 뒤 광주 지역 5개 구 합을 썼다.</p>
-
-  <div class="blind-side">
-    <div>
-      <h3 class="h-sub">서울 25개 구만 보면 — 가장 얇은 5곳</h3>
-      <ol class="blind-mini">
-        {% for x in pop.seoul_top5_low %}
-        <li><a href="{{ root }}r/{{ x.slug }}/"><b>{{ x.short }}</b></a> <span>{{ x.count }}개 ÷ {{ x.population|comma }}명 = <b>{{ x.density }}개</b> / 10만 명당</span></li>
-        {% endfor %}
-      </ol>
-    </div>
-    <div>
-      <h3 class="h-sub">반대쪽 — 가장 촘촘한 5곳</h3>
-      <ol class="blind-mini">
-        {% for x in pop.top5_high %}
-        <li><a href="{{ root }}r/{{ x.slug }}/"><b>{{ x.short }}</b></a> <span>{{ x.count }}개 ÷ {{ x.population|comma }}명 = <b>{{ x.density }}개</b> / 10만 명당</span></li>
-        {% endfor %}
-      </ol>
-    </div>
-  </div>
-
-  <figure class="chart-fig chart-fig-lg">
-    <figcaption>인구 × 질문 업종 수 — 75개 동네 산점도 <small>가로 로그 눈금 · 붉은 점 = 서울 25개 구 · 점선 = 전국 기준선</small></figcaption>
-    <div class="chart-wide">{{ charts.scatter_wide|safe }}</div>
-    <div class="chart-narrow">{{ charts.scatter_narrow|safe }}</div>
-    <p class="note">점 하나가 동네 하나다. 오른쪽으로 갈수록 인구가 많고, 위로 갈수록 AI 업종 질문이 많다. 점선 아래에 있으면 전국 기준선보다 얇다. 성북구({{ seongbuk.population|comma }}명 · {{ seongbuk.count }}개)와 강남구({{ gangnam.population|comma }}명 · {{ gangnam.count }}개)는 인구가 1.3배 차이인데 질문은 14.8배 차이다.</p>
-  </figure>
+<section class="section" id="holes">
+  <div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title">이상 빈칸 — 75곳 중 대부분이 묻는데 한 동네만 없다</h2></div>
+  <p class="sec-lede">전국 75개 동네 가운데 <b>60곳 이상</b>이 묻는 업종인데 특정 동네 지역 지수에만 없는 경우다. 그 동네와 주민 수가 가장 가까우면서 그 업종을 <b>묻는</b> 동네를 1:1 상대로 세웠다.</p>
+  <ol class="hole-list">
+    {% for h in holes_cards %}
+    <li class="hole-row">
+      <p class="hole-head"><span class="rev-no">{{ '%02d' % h.rank }}</span> <b>{{ h.industry_name }}</b> <span class="hole-cov">75곳 중 {{ h.coverage }}곳이 묻는다</span></p>
+      <p class="hole-num">{{ h.missing_short }} 주민 {{ h.missing_pop|comma }}명에는 없고, {{ h.partner_short }} 주민 {{ h.partner_pop|comma }}명에는 있다 — 차이 {{ h.pop_diff|comma }}명({{ ((h.pop_ratio - 1) * 100)|round(1) }}%){% if h.same_pop %} · 같은 인구{% endif %}</p>
+      <p class="hole-line"><a href="{{ h.board_href }}">이 대진을 보드에서 열기</a> · <a href="{{ h.missing_gr }}" target="_blank" rel="noopener">{{ h.missing_short }} 지역 지수</a> · <a href="{{ h.partner_gr }}" target="_blank" rel="noopener">{{ h.partner_short }} 지역 지수</a> · <a href="{{ h.ind_gr }}" target="_blank" rel="noopener">{{ h.industry_name }} 업종 지수</a></p>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="note">미용실은 73/75, 치과 73/75, 한의원 73/75, 정형외과·피부과 72/75처럼 널리 묻는 업종일수록 “여기만 없다”가 두드러진다. 상위 10건은 <a href="{{ root }}data/audition.json">data/audition.json</a>에 있다.</p>
 </section>
 
-<section class="section" id="atlas">
-  <div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">지도 — 어느 동네가 무엇을 묻고, 무엇을 안 묻나</h2></div>
-  <p class="sec-lede">칸의 숫자는 그 동네가 묻는 업종 수다. 색이 옅을수록 비어 있고, 붉은 테두리 동네는 {{ s.industries }}개 가운데 9개 이하만 묻는 ‘구멍’이다. 동네에 마우스를 대거나 키보드로 짚으면 오른쪽 안내판이 바뀐다. 동네를 누르면 그 동네 페이지로, 안내판의 ‘GenRank.com 지역 지수 원문’을 누르면 GenRank.com의 그 동네 페이지로 간다.</p>
-
-  <div class="atlas">
-    <div class="atlas-seoul">
-      <h3 class="panel-title">서울 25개 구 <small>구 경계를 따른 배치</small></h3>
-      <div class="scroll-x" tabindex="0" role="group" aria-label="서울 25개 구 타일 지도">
-        <div class="tiles tiles-seoul" id="tiles-seoul" style="--cols:6;--rows:6">
-          {% for r in seoul_regions %}
-          <a class="tile t{{ r.tier }}" href="{{ root }}r/{{ r.slug }}/" style="grid-column:{{ r.col }};grid-row:{{ r.row }}" data-slug="{{ r.slug }}" aria-label="{{ r.name }} {{ r.count }}개 업종"><span class="tile-name">{{ r.short }}</span><span class="tile-n">{{ r.count }}</span></a>
-          {% endfor %}
-          <div class="river" style="grid-column:1 / span 6; grid-row:4" aria-hidden="true"><span>한강</span></div>
-        </div>
-      </div>
-    </div>
-    <aside class="inspect" id="inspect" aria-live="polite">
-      <p class="kicker">지금 짚은 동네</p>
-      <p class="inspect-name"><span id="ins-short">{{ seongbuk.short }}</span></p>
-      <p class="inspect-full" id="ins-full">{{ seongbuk.full_title }}</p>
-      <p class="inspect-line"><b id="ins-count">{{ seongbuk.count }}</b>개 업종을 묻습니다.<br><span class="mut">{{ s.industries }}개 가운데 <b id="ins-missing">{{ seongbuk.missing_count }}</b>개가 비어 있습니다.<span id="ins-pop"> · 주민 {{ seongbuk.population|comma }}명 · 10만 명당 {{ seongbuk.density }}개</span></span></p>
-      <div class="dots" id="ins-dots" aria-hidden="true">{% for ind in industries %}<i data-k="{{ ind.key }}" class="dot{% if ind.key in seongbuk_keys %} on{% endif %}"></i>{% endfor %}</div>
-      <p class="inspect-pub" id="ins-pub">발행 기준 통과 {{ seongbuk.published }}쌍 · 공개 전 {{ seongbuk.unpublished }}쌍</p>
-      <p class="inspect-miss" id="ins-miss">가장 널리 묻는데 여기 없는 업종 — {% for i in seongbuk.missing_sorted[:4] %}{{ i.name }}({{ i.coverage }}개 동네){% if not loop.last %}, {% endif %}{% endfor %} 외 {{ seongbuk.missing_count - 4 }}개</p>
-      <p class="inspect-gr"><a id="ins-gr" href="https://www.genrank.com/ko-kr/r/{{ seongbuk.slug }}" target="_blank" rel="noopener">GenRank.com 지역 지수 원문 — {{ seongbuk.slug }} ↗</a></p>
-      <a class="btn btn-ink" id="ins-link" href="{{ root }}r/{{ seongbuk.slug }}/">성북 동네 페이지 보기 →</a>
-    </aside>
+<section class="section" id="watch">
+  <div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">내 오디션 워치리스트 — 승패가 뒤집히면 여기서 먼저</h2></div>
+  <p class="sec-lede">보드에서 <b>[워치리스트에 담기]</b>를 누르면 그 대진(업종 · A · B)과 그때의 판정이 이 브라우저에 저장된다. 매주 월요일 06:00 KST 새 측정 주가 들어오면 다시 열 때 <b>저장 때의 승패와 지금의 승패를 비교</b>해 뒤집힌 대진을 맨 위에 보여 준다. 영수증 보관함 역할도 겸한다.</p>
+  <div class="watch-list" id="watch-list" aria-live="polite">
+    <p class="watch-empty" id="watch-empty">아직 담긴 대진이 없습니다. 보드에서 마음에 드는 대진을 고르고 [워치리스트에 담기]를 누르면 여기에 쌓입니다(서버 전송 없음 · localStorage).</p>
   </div>
-
-  <div class="atlas-korea">
-    <h3 class="panel-title">전국 50개 동네 <small>서울 25개 구는 위 지도에</small></h3>
-    <div class="scroll-x" tabindex="0" role="group" aria-label="전국 50개 동네 타일 지도">
-      <div class="tiles tiles-korea" id="tiles-korea" style="--cols:14;--rows:15">
-        {% for r in korea_regions %}
-        <a class="tile t{{ r.tier }}" href="{{ root }}r/{{ r.slug }}/" style="grid-column:{{ r.col }};grid-row:{{ r.row }}" data-slug="{{ r.slug }}" aria-label="{{ r.name }} {{ r.count }}개 업종"><span class="tile-name">{{ r.short }}</span><span class="tile-n">{{ r.count }}</span></a>
-        {% endfor %}
-        <a class="tile tile-seoul" href="#tiles-seoul" style="grid-column:4;grid-row:4" aria-label="서울 25개 구 지도로"><span class="tile-name">서울</span><span class="tile-n">25개 구 ↑</span></a>
-        <span class="sea sea-east" style="grid-column:12 / span 3;grid-row:5" aria-hidden="true">동해</span>
-        <span class="sea sea-south" style="grid-column:9 / span 3;grid-row:15" aria-hidden="true">남해</span>
-      </div>
-    </div>
-  </div>
-
-  <ul class="legend" aria-label="색 범례">
-    <li><i class="sw t5"></i>55개 이상 <b>{{ s.hist['5'] }}곳</b></li>
-    <li><i class="sw t4"></i>40–54개 <b>{{ s.hist['4'] }}곳</b></li>
-    <li><i class="sw t3"></i>25–39개 <b>{{ s.hist['3'] }}곳</b></li>
-    <li><i class="sw t2"></i>10–24개 <b>{{ s.hist['2'] }}곳</b></li>
-    <li><i class="sw t1"></i>9개 이하 — 구멍 <b>{{ s.hist['1'] }}곳</b></li>
+  <h3 class="h-sub">이번 주 지난주 대비 뒤집힌 쌍</h3>
+  <ul class="flip-list">
+    {% for f in flip_cards %}
+    <li><b>{{ f.industry_name }} · {{ f.a_short }} vs {{ f.b_short }}</b> — 지난주 {{ f.before_short }} 승({{ f.before }}) → 이번 주 {{ f.now_short }} 승({{ f.now }}). <a href="{{ f.board_href }}">보드에서 열기</a></li>
+    {% endfor %}
   </ul>
+  <h3 class="h-sub">이번 주 추천 대진 셋</h3>
+  <ul class="mini-matchups">
+    {% for f in feat_cards[:3] %}
+    <li><a href="{{ root }}m/{{ f.key }}/{{ f.a }}-vs-{{ f.b }}/">{{ f.ind_name }} · {{ f.a_short }} vs {{ f.b_short }}</a> — {{ f.j.headline }} · {{ f.tag }}</li>
+    {% endfor %}
+  </ul>
+  <p class="draft-actions"><button type="button" class="btn btn-ink" data-ics>다음 갱신({{ next_update.short }})을 캘린더(.ics)에 넣기</button></p>
+  <p class="note">.ics 파일은 브라우저에서 만들어 내려받는다. 캘린더에는 다음 갱신 시각과 이 보드 주소가 들어간다.</p>
 </section>
 
-<section class="section" id="regions">
-  <div class="sec-head"><span class="sec-no">06</span><h2 class="sec-title">동네 {{ s.regions }}곳 — 묻는 업종이 많은 차례</h2></div>
-  <p class="sec-lede">막대 길이는 가장 많은 곳({{ top_region.short }} {{ top_region.count }}개)을 기준으로 한 상대 길이다. 붉은 막대는 9개 이하만 묻는 ‘구멍’ 동네다. 이름을 누르면 이 사이트의 동네 페이지로, 옆의 <b>GenRank↗</b>는 GenRank.com의 그 동네 지역 지수 원문(<code>/ko-kr/r/{동네}</code>)으로 간다.</p>
-  <ol class="rank-list">
-    {% for r in regions %}
-    <li class="rk-row{% if r.tier == 1 %} rk-low{% endif %}">
-      <a class="rk-main" href="{{ root }}r/{{ r.slug }}/">
-        <span class="rk-no">{{ '%02d' % r.rank }}</span>
-        <span class="rk-name">{{ r.list_name }}{% if r.province != r.name %}<small>{{ r.province }}</small>{% endif %}</span>
-        <span class="rk-bar" aria-hidden="true"><i style="width:{{ (r.count / s.max * 100)|round(1) }}%"></i></span>
-        <span class="rk-n">{{ r.count }}</span>
-      </a>
-      <a class="rk-gr" href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener" aria-label="{{ r.short }} GenRank.com 지역 지수 원문">GenRank↗</a>
+<section class="section" id="featured">
+  <div class="sec-head"><span class="sec-no">06</span><h2 class="sec-title">대표 판정서 {{ feat_cards|length }}장 — 주소가 따로 열리는 대진</h2></div>
+  <p class="sec-lede">역전 대진 · 이상 빈칸 · 이번 주 반전에서 고른 대진마다 정적 판정서 페이지가 따로 열린다. 보드와 같은 규칙으로 계산했고, 링크를 그대로 공유할 수 있다.</p>
+  <ol class="feat-list">
+    {% for f in feat_cards %}
+    <li class="feat-row">
+      <p class="feat-head"><a href="{{ root }}m/{{ f.key }}/{{ f.a }}-vs-{{ f.b }}/"><b>{{ f.ind_name }} · {{ f.a_short }} vs {{ f.b_short }}</b></a> <span class="feat-tag">{{ f.tag }}</span> <span class="feat-score">{{ f.j.headline }}</span></p>
+      <p class="feat-why">{{ f.j.why }}</p>
+      <p class="feat-links"><a href="{{ root }}m/{{ f.key }}/{{ f.a }}-vs-{{ f.b }}/">판정서 보기</a> · <a href="{{ f.board_href }}">보드에서 이 대진 열기</a> · <a href="https://www.genrank.com/ko-kr/r/{{ f.a }}" target="_blank" rel="noopener">{{ f.a_short }} 지역 지수</a> · <a href="https://www.genrank.com/ko-kr/r/{{ f.b }}" target="_blank" rel="noopener">{{ f.b_short }} 지역 지수</a> · <a href="https://www.genrank.com/ko-kr/c/{{ f.key }}" target="_blank" rel="noopener">{{ f.ind_name }} 업종 지수</a></p>
     </li>
     {% endfor %}
   </ol>
 </section>
 
-<section class="section" id="industries">
-  <div class="sec-head"><span class="sec-no">07</span><h2 class="sec-title">업종 {{ s.industries }}개 — 몇 개 동네에서 묻나</h2></div>
-  <p class="sec-lede">막대 하나가 {{ s.regions }}개 동네 가운데 그 업종을 묻는 동네 수다. 카페·베이커리와 식당은 {{ s.regions }}곳 모두에 질문이 있고, 입시학원과 조경·정원관리 업체는 1곳뿐이다. 이름을 누르면 이 사이트의 업종 페이지로, 옆의 <b>GenRank↗</b>는 GenRank.com의 그 업종 지수 원문(<code>/ko-kr/c/{업종}</code>)으로 간다.</p>
-  <div class="field-grid">
+<section class="section" id="directory">
+  <div class="sec-head"><span class="sec-no">07</span><h2 class="sec-title">동네 {{ s.regions }}곳 · 업종 {{ s.industries }}개 도감</h2></div>
+  <p class="sec-lede">동네를 누르면 그 동네의 오디션 카드(공개 질문·빠진 업종·인구·제안 문장), 업종을 누르면 그 업종의 동네별 카드로 간다. 각 줄의 ‘GenRank’는 GenRank.com 원문(<code>/ko-kr/r/{동네}</code>, <code>/ko-kr/c/{업종}</code>)이다.</p>
+  <h3 class="h-sub">동네 {{ s.regions }}곳</h3>
+  <div class="dir">
+    {% for p in provinces %}
+    <p class="dir-p"><b class="dir-pname">{{ p.name }}</b> {% for r in p.regions %}<span class="dir-item"><a href="{{ root }}r/{{ r.slug }}/">{{ r.short }}</a><span class="dir-n">{{ r.count }}</span><a class="dir-gr" href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank</a></span>{% endfor %}</p>
+    {% endfor %}
+  </div>
+  <h3 class="h-sub">업종 {{ s.industries }}개</h3>
+  <div class="dir">
     {% for f in fields %}
-    <section class="field-block">
-      <h3 class="field-h"><span>{{ f.label }}</span><small>{{ f.n }}개 업종 · 동네당 평균 {{ f.avg_per_region }}개</small></h3>
-      <ul class="cov">
-        {% for i in f['items'] %}
-        <li class="cov-row"><a class="cov-main" href="{{ root }}u/{{ i.key }}/"><span class="cov-name">{{ i.name }}</span><span class="cov-bar" aria-hidden="true"><i style="width:{{ (i.coverage / s.regions * 100)|round(1) }}%"></i></span><span class="cov-n">{{ i.coverage }}</span></a><a class="cov-gr" href="https://www.genrank.com/ko-kr/c/{{ i.key }}" target="_blank" rel="noopener" aria-label="{{ i.name }} GenRank.com 업종 지수 원문">GenRank↗</a></li>
-        {% endfor %}
-      </ul>
-    </section>
+    <p class="dir-p"><b class="dir-pname">{{ f.label }}</b> {% for i in f['items'] %}<span class="dir-item"><a href="{{ root }}u/{{ i.key }}/">{{ i.name }}</a><span class="dir-n">{{ i.coverage }}</span><a class="dir-gr" href="https://www.genrank.com/ko-kr/c/{{ i.key }}" target="_blank" rel="noopener">GenRank</a></span>{% endfor %}</p>
     {% endfor %}
   </div>
 </section>
 
-<section class="section" id="week">
-  <div class="sec-head"><span class="sec-no">08</span><h2 class="sec-title">측정 주 · 데이터 상태 · 자동 갱신</h2></div>
+<section class="section" id="about">
+  <div class="sec-head"><span class="sec-no">08</span><h2 class="sec-title">데이터 · 상태 · 자동 갱신</h2></div>
   <div class="colophon">
     <div class="col-block">
       <h3>이번 주 측정</h3>
-      <p><b>{{ w.label }}</b> · week_start {{ w.start }} (일요일 00:00 KST에 시작하는 주) · 방법론 v{{ m.methodology.version }}</p>
-      <p><code>/runs?scope=regional</code>은 {{ w.label }} 지역 측정을 {{ w.questions_total|comma }}문항 가운데 {{ w.questions_completed|comma }}문항 완료(completed)로 알렸다. 지난주 {{ w.prev_label }} {{ w.prev_total|comma }}문항보다 {{ w.delta }}문항 많다.</p>
-      <p class="note">{{ s.regions }}개 동네와 {{ s.industries }}개 업종, {{ s.pairs|comma }}쌍은 <code>/regions</code>가 그 주에 나열한 (동네·업종) 쌍을 센 것이다. 이 가운데 {{ s.unpublished }}쌍은 질문은 있지만 발행 기준을 아직 통과하지 않았다 — {{ unpub_sentence }}</p>
-      <p class="note">GenRank.com 원문 주소 규칙: 동네 <code>/ko-kr/r/{동네}</code> · 업종 <code>/ko-kr/c/{업종}</code> · 동네×업종 결과 <code>/ko-kr/c/{업종}/r/{동네}</code> · 질문 원문 <code>/ko-kr/q/{업종}--{동네}</code> · 질문 제안 <code>/ko-kr/proposals</code>.</p>
-      <p class="note">인구: <a href="{{ pop.source.url }}" target="_blank" rel="noopener">행정안전부 주민등록 인구통계</a> {{ pop.source.as_of_label }} · 전국 {{ pop.national_pop|comma }}명 · <a href="{{ root }}data/population.json">계산표 JSON</a></p>
+      <p><b>{{ w.label }}</b> · week_start {{ w.start }} · 방법론 v{{ m.methodology.version }} · <code>/runs?scope=regional</code> {{ w.questions_total|comma }}문항 완료(completed). 지난주 {{ w.prev_label }} {{ w.prev_total|comma }}문항보다 {{ w.delta }}문항 많다.</p>
+      <p class="note">{{ s.regions }}개 동네와 {{ s.industries }}개 업종, {{ s.pairs|comma }}쌍은 <code>/regions</code>가 그 주에 나열한 (동네·업종) 쌍을 센 것이다. 이 가운데 {{ s.unpublished }}쌍은 발행 기준 미통과 — {{ unpub_sentence }}</p>
+      <p class="note">인구: <a href="{{ pop.source.url }}" target="_blank" rel="noopener">행정안전부 주민등록 인구통계</a> {{ pop.source.as_of_label }} · 전국 {{ pop.national_pop|comma }}명 · 전국 기준선 {{ pop.national_density }}개/10만 명 · <a href="{{ root }}data/population.json">계산표 JSON</a></p>
+      <p class="note">질문 원문: GenRank.com <code>/categories/{key}/questions?region_id={slug}</code>로 받은 실제 질문 문장 {{ qtext_n }}쌍을 영수증에 그대로 인용했다. 나머지 쌍은 질문 페이지 링크만 건다.</p>
     </div>
     <div class="col-block">
-      <h3>이 화면이 센 것</h3>
-      <table class="mini-tbl">
-        <tr><th>동네</th><td>{{ s.regions }}곳</td></tr>
-        <tr><th>업종</th><td>{{ s.industries }}개</td></tr>
-        <tr><th>(동네·업종) 쌍</th><td>{{ s.pairs|comma }}쌍</td></tr>
-        <tr><th>발행 기준 통과</th><td>{{ s.published|comma }}쌍 ({{ s.published_pct2 }}%)</td></tr>
-        <tr><th>동네당 업종</th><td>평균 {{ s.mean }}개 · 중앙값 {{ s.median }}개</td></tr>
-        <tr><th>가장 많은 곳</th><td>{{ top_region.name }} {{ s.max }}개</td></tr>
-        <tr><th>가장 적은 곳</th><td>{{ low_region.name }} {{ s.min }}개</td></tr>
-        <tr><th>서울 25개 구</th><td>평균 {{ s.seoul_avg }}개</td></tr>
-        <tr><th>전국 기준선</th><td>{{ pop.national_density }}개 / 주민 10만 명</td></tr>
-      </table>
+      <h3>오디션 판정 규칙 — 4라운드 9점</h3>
+      <ol class="rules">
+        <li><b>1 공개 질문 (5점)</b> — 발행 기준 통과 &gt; 공개 전(미통과) &gt; 없음</li>
+        <li><b>2 주민 10만 명당 질문 밀도 (2점)</b> — (지역 지수 업종 수 ÷ 주민등록 인구) × 100,000 높은 쪽</li>
+        <li><b>3 전체 질문 업종 수 (1점)</b> — 지역 지수 <code>leaves</code> 개수 많은 쪽</li>
+        <li><b>4 이번 주 새로 열림 (1점)</b> — 지난주 스냅샷 대비 공개 상태가 오른 쪽</li>
+      </ol>
+      <p class="note">동점 라운드는 양쪽 0점. 9점 합계가 높은 쪽이 승, 같으면 무승부. 함수: <code>scripts/audition.py</code>의 <code>judge_core</code> · <code>src/app.js</code>의 <code>Audition.judge</code>. 계산표 <a href="{{ root }}data/audition.json">data/audition.json</a>.</p>
       <h3 class="h-gap">데이터 상태 점검 {{ status.checks_ok }}/{{ status.checks_total }}</h3>
       <ul class="checks">
         {% for c in status.checks %}<li class="{{ 'ok' if c.ok else 'bad' }}"><span class="chk">{{ '통과' if c.ok else '실패' }}</span><b>{{ c.label }}</b><small>{{ c.detail }}</small></li>{% endfor %}
       </ul>
-      <p class="note">점검 시각 {{ status.checked_short }}. 실패가 하나라도 있으면 모든 페이지 맨 위 띠가 붉게 바뀌고 실패 내용을 적는다. 브라우저는 접속 때마다 <code>status.json</code>을 한 번 더 읽어 네트워크 오류·느린 응답도 띠에 표시한다.</p>
     </div>
     <div class="col-block">
-      <h3>지역 패널 {{ m.models|length }}곳</h3>
-      <ol class="models">
-        {% for mm in m.models %}<li><span>{{ mm.name }}</span><span>{{ (mm.weight * 100)|round(0)|int }}%</span></li>{% endfor %}
-      </ol>
-      <p class="note">GenRank.com 방법론 v{{ m.methodology.version }} ({{ m.methodology.effective_from }}부터)의 지역 패널 가중치다. 방법론·한계·API 경로는 <a href="{{ root }}methodology/">방법론 페이지</a>에 모두 적었다.</p>
-      <h3 class="h-gap">다음 자동 갱신</h3>
+      <h3>다음 자동 갱신</h3>
       <p><b>{{ next_update.label }}</b> — 매주 월요일 06:00 KST. GitHub Actions(<code>.github/workflows/weekly.yml</code>)가 <code>/runs</code>로 새 측정 주를 확인하고, 있으면 <code>scripts/fetch.py</code> → <code>scripts/build.py</code>를 돌려 <code>data/snapshot/</code>과 사이트를 다시 커밋한다.</p>
       <p class="note">다음 측정 주는 {{ next_update.week_start }}. 지금은 {{ w.label }}({{ w.start }}) 스냅샷 · {{ SNAPSHOT_DATE }} 받음.</p>
-      <p><button type="button" class="btn btn-ghost" data-ics>다음 갱신을 캘린더(.ics)에 넣기</button></p>
+      <h3 class="h-gap">파일</h3>
+      <p class="note"><a href="{{ root }}data/audition.json">오디션 계산표 JSON</a> · <a href="{{ root }}data/population.json">인구 계산표 JSON</a> · <a href="{{ root }}data/week-diff.json">주간 비교 JSON</a> · <a href="{{ root }}status.json">status.json</a> · <a href="{{ root }}methodology/">방법론</a> · <a href="{{ root }}matrix/">커버리지 매트릭스</a></p>
     </div>
   </div>
 </section>
@@ -341,6 +206,5 @@
 </article>
 {% endblock %}
 {% block scripts %}
-<script type="application/json" id="atlas-data">{{ atlas_json|safe }}</script>
-<script type="application/json" id="gap-data">{{ gap_json|safe }}</script>
+<script type="application/json" id="audition-data">{{ board_json|safe }}</script>
 {% endblock %}

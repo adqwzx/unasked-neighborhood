@@ -1,0 +1,1462 @@
+{
+ "name": "상권 오디션",
+ "week": {
+  "week_start": "2026-12-27",
+  "week_label": "2026-53주",
+  "prev_week_start": "2026-12-20"
+ },
+ "source": {
+  "genrank": "https://www.genrank.com",
+  "population": "행정안전부 주민등록 인구통계 — 행정동별 주민등록 인구 및 세대현황(월간현황, 시군구 이상) 2026-11-30"
+ },
+ "rules": {
+  "points": {
+   "q": 5,
+   "density": 2,
+   "count": 1,
+   "week": 1
+  },
+  "total_points": 9,
+  "density_formula": "region question pairs (leaves count) / resident population * 100000",
+  "rounds": [
+   "1 공개 질문(발행 기준 포함) 5점",
+   "2 주민 10만 명당 질문 밀도 2점",
+   "3 전체 질문 업종 수 1점",
+   "4 이번 주 새로 열림 1점"
+  ]
+ },
+ "default": {
+  "key": "services-beauty-hair",
+  "a": "seoul-seongbuk",
+  "b": "seoul-yangcheon",
+  "headline": "B 승 0 : 8",
+  "why": "성북에는 미용실 공개 질문이 없고 목동에는 있습니다, 주민 10만 명당 질문 밀도 9.54개 대 0.95개, 전체 질문 업종 40개 대 4개, 주민 수 차이 1,159명(0.3%)에 불과.",
+  "rounds": [
+   {
+    "id": "q",
+    "no": 1,
+    "label": "공개 질문",
+    "sub": "발행 기준 포함",
+    "points": 5,
+    "winner": "b",
+    "a": "없음",
+    "b": "발행 기준 통과",
+    "a_raw": 0,
+    "b_raw": 2
+   },
+   {
+    "id": "density",
+    "no": 2,
+    "label": "주민 10만 명당 질문 밀도",
+    "sub": "행정안전부 주민등록 인구로 나눔",
+    "points": 2,
+    "winner": "b",
+    "a": "0.95개",
+    "b": "9.54개",
+    "a_raw": 0.95,
+    "b_raw": 9.54,
+    "ratio": 10.0
+   },
+   {
+    "id": "count",
+    "no": 3,
+    "label": "전체 질문 업종 수",
+    "sub": "91개 업종 가운데",
+    "points": 1,
+    "winner": "b",
+    "a": "4개",
+    "b": "40개",
+    "a_raw": 4,
+    "b_raw": 40
+   },
+   {
+    "id": "week",
+    "no": 4,
+    "label": "이번 주 새로 열림",
+    "sub": "지난주 스냅샷 대비",
+    "points": 1,
+    "winner": "draw",
+    "a": "변동 없음",
+    "b": "변동 없음",
+    "a_raw": 0,
+    "b_raw": 0
+   }
+  ]
+ },
+ "reversal_pairs_top": [
+  {
+   "hi": "gumi",
+   "lo": "seoul-seongbuk",
+   "hi_short": "구미",
+   "lo_short": "성북",
+   "hi_name": "경상북도 구미시",
+   "lo_name": "서울특별시 성북구",
+   "hi_pop": 402750,
+   "lo_pop": 420278,
+   "pop_diff": 17528,
+   "pop_ratio": 1.044,
+   "hi_count": 61,
+   "lo_count": 4,
+   "hi_density": 15.15,
+   "lo_density": 0.95,
+   "ratio": 15.9,
+   "industry_key": "services-beauty-hair",
+   "industry_name": "미용실",
+   "industry_coverage": 73
+  },
+  {
+   "hi": "incheon-songdo",
+   "lo": "seoul-seongbuk",
+   "hi_short": "송도",
+   "lo_short": "성북",
+   "hi_name": "인천광역시 연수구",
+   "lo_name": "서울특별시 성북구",
+   "hi_pop": 410657,
+   "lo_pop": 420278,
+   "pop_diff": 9621,
+   "pop_ratio": 1.023,
+   "hi_count": 56,
+   "lo_count": 4,
+   "hi_density": 13.64,
+   "lo_density": 0.95,
+   "ratio": 14.4,
+   "industry_key": "services-beauty-hair",
+   "industry_name": "미용실",
+   "industry_coverage": 73
+  },
+  {
+   "hi": "chuncheon",
+   "lo": "seoul-dobong",
+   "hi_short": "춘천",
+   "lo_short": "도봉",
+   "hi_name": "강원특별자치도 춘천시",
+   "lo_name": "서울특별시 도봉구",
+   "hi_pop": 284719,
+   "lo_pop": 297061,
+   "pop_diff": 12342,
+   "pop_ratio": 1.043,
+   "hi_count": 61,
+   "lo_count": 5,
+   "hi_density": 21.42,
+   "lo_density": 1.68,
+   "ratio": 12.8,
+   "industry_key": "services-health-dental",
+   "industry_name": "치과",
+   "industry_coverage": 73
+  },
+  {
+   "hi": "seoul-yangcheon",
+   "lo": "seoul-seongbuk",
+   "hi_short": "목동",
+   "lo_short": "성북",
+   "hi_name": "서울특별시 양천구",
+   "lo_name": "서울특별시 성북구",
+   "hi_pop": 419119,
+   "lo_pop": 420278,
+   "pop_diff": 1159,
+   "pop_ratio": 1.003,
+   "hi_count": 40,
+   "lo_count": 4,
+   "hi_density": 9.54,
+   "lo_density": 0.95,
+   "ratio": 10.0,
+   "industry_key": "services-beauty-hair",
+   "industry_name": "미용실",
+   "industry_coverage": 73
+  },
+  {
+   "hi": "wonju",
+   "lo": "seoul-jungnang",
+   "hi_short": "원주",
+   "lo_short": "중랑",
+   "hi_name": "강원특별자치도 원주시",
+   "lo_name": "서울특별시 중랑구",
+   "hi_pop": 366183,
+   "lo_pop": 377237,
+   "pop_diff": 11054,
+   "pop_ratio": 1.03,
+   "hi_count": 66,
+   "lo_count": 7,
+   "hi_density": 18.02,
+   "lo_density": 1.86,
+   "ratio": 9.7,
+   "industry_key": "services-health-orthopedics",
+   "industry_name": "정형외과",
+   "industry_coverage": 72
+  },
+  {
+   "hi": "daegu-suseong",
+   "lo": "seoul-seongbuk",
+   "hi_short": "수성구",
+   "lo_short": "성북",
+   "hi_name": "대구광역시 수성구",
+   "lo_name": "서울특별시 성북구",
+   "hi_pop": 407264,
+   "lo_pop": 420278,
+   "pop_diff": 13014,
+   "pop_ratio": 1.032,
+   "hi_count": 35,
+   "lo_count": 4,
+   "hi_density": 8.59,
+   "lo_density": 0.95,
+   "ratio": 9.0,
+   "industry_key": "services-beauty-hair",
+   "industry_name": "미용실",
+   "industry_coverage": 73
+  },
+  {
+   "hi": "gg-gwangmyeong",
+   "lo": "seoul-dobong",
+   "hi_short": "광명",
+   "lo_short": "도봉",
+   "hi_name": "경기도 광명시",
+   "lo_name": "서울특별시 도봉구",
+   "hi_pop": 303494,
+   "lo_pop": 297061,
+   "pop_diff": 6433,
+   "pop_ratio": 1.022,
+   "hi_count": 45,
+   "lo_count": 5,
+   "hi_density": 14.83,
+   "lo_density": 1.68,
+   "ratio": 8.8,
+   "industry_key": "services-health-dental",
+   "industry_name": "치과",
+   "industry_coverage": 73
+  },
+  {
+   "hi": "yangsan",
+   "lo": "seoul-jungnang",
+   "hi_short": "양산",
+   "lo_short": "중랑",
+   "hi_name": "경상남도 양산시",
+   "lo_name": "서울특별시 중랑구",
+   "hi_pop": 360893,
+   "lo_pop": 377237,
+   "pop_diff": 16344,
+   "pop_ratio": 1.045,
+   "hi_count": 58,
+   "lo_count": 7,
+   "hi_density": 16.07,
+   "lo_density": 1.86,
+   "ratio": 8.6,
+   "industry_key": "services-health-orthopedics",
+   "industry_name": "정형외과",
+   "industry_coverage": 72
+  }
+ ],
+ "odd_holes_top": [
+  {
+   "industry_key": "services-health-dental",
+   "industry_name": "치과",
+   "proposal_name": "치과",
+   "coverage": 73,
+   "missing_n": 2,
+   "missing_slug": "seoul-dobong",
+   "missing_short": "도봉",
+   "missing_name": "서울특별시 도봉구",
+   "missing_pop": 297061,
+   "partner_slug": "seoul-seodaemun",
+   "partner_short": "신촌",
+   "partner_name": "서울특별시 서대문구",
+   "partner_pop": 298149,
+   "pop_diff": 1088,
+   "pop_ratio": 1.004,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-health-oriental",
+   "industry_name": "한의원",
+   "proposal_name": "한의원",
+   "coverage": 73,
+   "missing_n": 2,
+   "missing_slug": "seoul-dobong",
+   "missing_short": "도봉",
+   "missing_name": "서울특별시 도봉구",
+   "missing_pop": 297061,
+   "partner_slug": "seoul-seodaemun",
+   "partner_short": "신촌",
+   "partner_name": "서울특별시 서대문구",
+   "partner_pop": 298149,
+   "pop_diff": 1088,
+   "pop_ratio": 1.004,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-beauty-hair",
+   "industry_name": "미용실",
+   "proposal_name": "미용실",
+   "coverage": 73,
+   "missing_n": 2,
+   "missing_slug": "seoul-seongbuk",
+   "missing_short": "성북",
+   "missing_name": "서울특별시 성북구",
+   "missing_pop": 420278,
+   "partner_slug": "seoul-yangcheon",
+   "partner_short": "목동",
+   "partner_name": "서울특별시 양천구",
+   "partner_pop": 419119,
+   "pop_diff": 1159,
+   "pop_ratio": 1.003,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-health-dental",
+   "industry_name": "치과",
+   "proposal_name": "치과",
+   "coverage": 73,
+   "missing_n": 2,
+   "missing_slug": "seoul-seongbuk",
+   "missing_short": "성북",
+   "missing_name": "서울특별시 성북구",
+   "missing_pop": 420278,
+   "partner_slug": "seoul-yangcheon",
+   "partner_short": "목동",
+   "partner_name": "서울특별시 양천구",
+   "partner_pop": 419119,
+   "pop_diff": 1159,
+   "pop_ratio": 1.003,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-health-oriental",
+   "industry_name": "한의원",
+   "proposal_name": "한의원",
+   "coverage": 73,
+   "missing_n": 2,
+   "missing_slug": "daejeon-dunsan",
+   "missing_short": "둔산",
+   "missing_name": "대전광역시 서구",
+   "missing_pop": 464249,
+   "partner_slug": "gg-uijeongbu",
+   "partner_short": "의정부",
+   "partner_name": "경기도 의정부시",
+   "partner_pop": 462302,
+   "pop_diff": 1947,
+   "pop_ratio": 1.004,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-beauty-hair",
+   "industry_name": "미용실",
+   "proposal_name": "미용실",
+   "coverage": 73,
+   "missing_n": 2,
+   "missing_slug": "seoul-eunpyeong",
+   "missing_short": "은평",
+   "missing_name": "서울특별시 은평구",
+   "missing_pop": 453455,
+   "partner_slug": "gg-uijeongbu",
+   "partner_short": "의정부",
+   "partner_name": "경기도 의정부시",
+   "partner_pop": 462302,
+   "pop_diff": 8847,
+   "pop_ratio": 1.02,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-health-orthopedics",
+   "industry_name": "정형외과",
+   "proposal_name": "정형외과",
+   "coverage": 72,
+   "missing_n": 3,
+   "missing_slug": "seoul-dobong",
+   "missing_short": "도봉",
+   "missing_name": "서울특별시 도봉구",
+   "missing_pop": 297061,
+   "partner_slug": "seoul-seodaemun",
+   "partner_short": "신촌",
+   "partner_name": "서울특별시 서대문구",
+   "partner_pop": 298149,
+   "pop_diff": 1088,
+   "pop_ratio": 1.004,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-health-dermatology",
+   "industry_name": "피부과",
+   "proposal_name": "피부과",
+   "coverage": 72,
+   "missing_n": 3,
+   "missing_slug": "seoul-dobong",
+   "missing_short": "도봉",
+   "missing_name": "서울특별시 도봉구",
+   "missing_pop": 297061,
+   "partner_slug": "seoul-seodaemun",
+   "partner_short": "신촌",
+   "partner_name": "서울특별시 서대문구",
+   "partner_pop": 298149,
+   "pop_diff": 1088,
+   "pop_ratio": 1.004,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-health-orthopedics",
+   "industry_name": "정형외과",
+   "proposal_name": "정형외과",
+   "coverage": 72,
+   "missing_n": 3,
+   "missing_slug": "seoul-seongbuk",
+   "missing_short": "성북",
+   "missing_name": "서울특별시 성북구",
+   "missing_pop": 420278,
+   "partner_slug": "seoul-yangcheon",
+   "partner_short": "목동",
+   "partner_name": "서울특별시 양천구",
+   "partner_pop": 419119,
+   "pop_diff": 1159,
+   "pop_ratio": 1.003,
+   "same_pop": true
+  },
+  {
+   "industry_key": "services-health-dermatology",
+   "industry_name": "피부과",
+   "proposal_name": "피부과",
+   "coverage": 72,
+   "missing_n": 3,
+   "missing_slug": "seoul-seongbuk",
+   "missing_short": "성북",
+   "missing_name": "서울특별시 성북구",
+   "missing_pop": 420278,
+   "partner_slug": "seoul-yangcheon",
+   "partner_short": "목동",
+   "partner_name": "서울특별시 양천구",
+   "partner_pop": 419119,
+   "pop_diff": 1159,
+   "pop_ratio": 1.003,
+   "same_pop": true
+  }
+ ],
+ "weekly_flips": {
+  "total": 51,
+  "by_industry": {
+   "비뇨의학과": 51
+  },
+  "top": [
+   {
+    "key": "services-health-urology",
+    "industry_name": "비뇨의학과",
+    "coverage": 66,
+    "a": "gg-gunpo",
+    "a_short": "산본",
+    "b": "gwangju-sangmu",
+    "b_short": "상무지구",
+    "before": "B 승 3 : 5",
+    "before_winner": "b",
+    "before_short": "B 승",
+    "now": "A 승 4 : 0",
+    "now_winner": "a",
+    "now_short": "A 승",
+    "pop_diff": 25148,
+    "same_pop": false,
+    "a_delta": 1,
+    "a_state_before": 1,
+    "a_state_now": 2,
+    "why": "두 동네 모두 비뇨의학과 질문이 있지만 산본이 밀도·규모에서 앞섭니다, 주민 10만 명당 질문 밀도 14.48개 대 10.96개, 전체 질문 업종 36개 대 30개.",
+    "nflip": 51
+   }
+  ]
+ },
+ "featured": [
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "gumi",
+   "tag": "같은 인구 역전",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "성북에는 미용실 공개 질문이 없고 구미에는 있습니다, 주민 10만 명당 질문 밀도 15.15개 대 0.95개, 전체 질문 업종 61개 대 4개, 주민 수 차이 17,528명(4.4%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "0.95개",
+     "b": "15.15개",
+     "a_raw": 0.95,
+     "b_raw": 15.15,
+     "ratio": 15.9
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "4개",
+     "b": "61개",
+     "a_raw": 4,
+     "b_raw": 61
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-beauty-hair/seoul-seongbuk-vs-gumi/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-beauty-hair&a=seoul-seongbuk&b=gumi#board"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "incheon-songdo",
+   "tag": "같은 인구 역전",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "성북에는 미용실 공개 질문이 없고 송도에는 있습니다, 주민 10만 명당 질문 밀도 13.64개 대 0.95개, 전체 질문 업종 56개 대 4개, 주민 수 차이 9,621명(2.3%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "0.95개",
+     "b": "13.64개",
+     "a_raw": 0.95,
+     "b_raw": 13.64,
+     "ratio": 14.4
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "4개",
+     "b": "56개",
+     "a_raw": 4,
+     "b_raw": 56
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-beauty-hair/seoul-seongbuk-vs-incheon-songdo/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-beauty-hair&a=seoul-seongbuk&b=incheon-songdo#board"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-dobong",
+   "b": "chuncheon",
+   "tag": "같은 인구 역전",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "도봉에는 치과 공개 질문이 없고 춘천에는 있습니다, 주민 10만 명당 질문 밀도 21.42개 대 1.68개, 전체 질문 업종 61개 대 5개, 주민 수 차이 12,342명(4.3%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "1.68개",
+     "b": "21.42개",
+     "a_raw": 1.68,
+     "b_raw": 21.42,
+     "ratio": 12.8
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "5개",
+     "b": "61개",
+     "a_raw": 5,
+     "b_raw": 61
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-dental/seoul-dobong-vs-chuncheon/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-dental&a=seoul-dobong&b=chuncheon#board"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "seoul-yangcheon",
+   "tag": "같은 인구 역전",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "성북에는 미용실 공개 질문이 없고 목동에는 있습니다, 주민 10만 명당 질문 밀도 9.54개 대 0.95개, 전체 질문 업종 40개 대 4개, 주민 수 차이 1,159명(0.3%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "0.95개",
+     "b": "9.54개",
+     "a_raw": 0.95,
+     "b_raw": 9.54,
+     "ratio": 10.0
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "4개",
+     "b": "40개",
+     "a_raw": 4,
+     "b_raw": 40
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-yangcheon#board"
+  },
+  {
+   "key": "services-health-orthopedics",
+   "a": "seoul-jungnang",
+   "b": "wonju",
+   "tag": "같은 인구 역전",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "중랑에는 정형외과 공개 질문이 없고 원주에는 있습니다, 주민 10만 명당 질문 밀도 18.02개 대 1.86개, 전체 질문 업종 66개 대 7개, 주민 수 차이 11,054명(3.0%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "1.86개",
+     "b": "18.02개",
+     "a_raw": 1.86,
+     "b_raw": 18.02,
+     "ratio": 9.7
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "7개",
+     "b": "66개",
+     "a_raw": 7,
+     "b_raw": 66
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-orthopedics/seoul-jungnang-vs-wonju/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-orthopedics&a=seoul-jungnang&b=wonju#board"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-dobong",
+   "b": "seoul-seodaemun",
+   "tag": "이상 빈칸",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "도봉에는 치과 공개 질문이 없고 신촌에는 있습니다, 주민 10만 명당 질문 밀도 10.06개 대 1.68개, 전체 질문 업종 30개 대 5개, 주민 수 차이 1,088명(0.4%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "1.68개",
+     "b": "10.06개",
+     "a_raw": 1.68,
+     "b_raw": 10.06,
+     "ratio": 6.0
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "5개",
+     "b": "30개",
+     "a_raw": 5,
+     "b_raw": 30
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-dental/seoul-dobong-vs-seoul-seodaemun/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-dental&a=seoul-dobong&b=seoul-seodaemun#board"
+  },
+  {
+   "key": "services-health-oriental",
+   "a": "seoul-dobong",
+   "b": "seoul-seodaemun",
+   "tag": "이상 빈칸",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "도봉에는 한의원 공개 질문이 없고 신촌에는 있습니다, 주민 10만 명당 질문 밀도 10.06개 대 1.68개, 전체 질문 업종 30개 대 5개, 주민 수 차이 1,088명(0.4%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "1.68개",
+     "b": "10.06개",
+     "a_raw": 1.68,
+     "b_raw": 10.06,
+     "ratio": 6.0
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "5개",
+     "b": "30개",
+     "a_raw": 5,
+     "b_raw": 30
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-oriental/seoul-dobong-vs-seoul-seodaemun/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-oriental&a=seoul-dobong&b=seoul-seodaemun#board"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-seongbuk",
+   "b": "seoul-yangcheon",
+   "tag": "이상 빈칸",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "성북에는 치과 공개 질문이 없고 목동에는 있습니다, 주민 10만 명당 질문 밀도 9.54개 대 0.95개, 전체 질문 업종 40개 대 4개, 주민 수 차이 1,159명(0.3%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "0.95개",
+     "b": "9.54개",
+     "a_raw": 0.95,
+     "b_raw": 9.54,
+     "ratio": 10.0
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "4개",
+     "b": "40개",
+     "a_raw": 4,
+     "b_raw": 40
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-dental/seoul-seongbuk-vs-seoul-yangcheon/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-dental&a=seoul-seongbuk&b=seoul-yangcheon#board"
+  },
+  {
+   "key": "services-health-oriental",
+   "a": "daejeon-dunsan",
+   "b": "gg-uijeongbu",
+   "tag": "이상 빈칸",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "둔산에는 한의원 공개 질문이 없고 의정부에는 있습니다, 주민 10만 명당 질문 밀도 13.63개 대 1.72개, 전체 질문 업종 63개 대 8개, 주민 수 차이 1,947명(0.4%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "1.72개",
+     "b": "13.63개",
+     "a_raw": 1.72,
+     "b_raw": 13.63,
+     "ratio": 7.9
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "8개",
+     "b": "63개",
+     "a_raw": 8,
+     "b_raw": 63
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-oriental/daejeon-dunsan-vs-gg-uijeongbu/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-oriental&a=daejeon-dunsan&b=gg-uijeongbu#board"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-eunpyeong",
+   "b": "gg-uijeongbu",
+   "tag": "이상 빈칸",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "은평에는 미용실 공개 질문이 없고 의정부에는 있습니다, 주민 10만 명당 질문 밀도 13.63개 대 1.98개, 전체 질문 업종 63개 대 9개, 주민 수 차이 8,847명(2.0%)에 불과.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "1.98개",
+     "b": "13.63개",
+     "a_raw": 1.98,
+     "b_raw": 13.63,
+     "ratio": 6.9
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "9개",
+     "b": "63개",
+     "a_raw": 9,
+     "b_raw": 63
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-beauty-hair/seoul-eunpyeong-vs-gg-uijeongbu/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-beauty-hair&a=seoul-eunpyeong&b=gg-uijeongbu#board"
+  },
+  {
+   "key": "services-health-urology",
+   "a": "gg-gunpo",
+   "b": "gwangju-sangmu",
+   "tag": "이번 주 반전",
+   "headline": "A 승 4 : 0",
+   "scores": [
+    4,
+    0
+   ],
+   "why": "두 동네 모두 비뇨의학과 질문이 있지만 산본이 밀도·규모에서 앞섭니다, 주민 10만 명당 질문 밀도 14.48개 대 10.96개, 전체 질문 업종 36개 대 30개.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "draw",
+     "a": "발행 기준 통과",
+     "b": "발행 기준 통과",
+     "a_raw": 2,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "a",
+     "a": "14.48개",
+     "b": "10.96개",
+     "a_raw": 14.48,
+     "b_raw": 10.96,
+     "ratio": 1.3
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "a",
+     "a": "36개",
+     "b": "30개",
+     "a_raw": 36,
+     "b_raw": 30
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "a",
+     "a": "새로 열림",
+     "b": "변동 없음",
+     "a_raw": 1,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-urology/gg-gunpo-vs-gwangju-sangmu/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-urology&a=gg-gunpo&b=gwangju-sangmu#board"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seocho",
+   "b": "seoul-gangnam",
+   "tag": "둘 다 있음",
+   "headline": "B 승 0 : 3",
+   "scores": [
+    0,
+    3
+   ],
+   "why": "두 동네 모두 미용실 질문이 있지만 강남이 밀도·규모에서 앞섭니다, 주민 10만 명당 질문 밀도 10.71개 대 6.82개, 전체 질문 업종 59개 대 29개.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "draw",
+     "a": "발행 기준 통과",
+     "b": "발행 기준 통과",
+     "a_raw": 2,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "6.82개",
+     "b": "10.71개",
+     "a_raw": 6.82,
+     "b_raw": 10.71,
+     "ratio": 1.6
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "29개",
+     "b": "59개",
+     "a_raw": 29,
+     "b_raw": 59
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-beauty-hair/seoul-seocho-vs-seoul-gangnam/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-beauty-hair&a=seoul-seocho&b=seoul-gangnam#board"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-dobong",
+   "b": "seoul-gangnam",
+   "tag": "둘 다 있음",
+   "headline": "B 승 0 : 8",
+   "scores": [
+    0,
+    8
+   ],
+   "why": "도봉에는 치과 공개 질문이 없고 강남에는 있습니다, 주민 10만 명당 질문 밀도 10.71개 대 1.68개, 전체 질문 업종 59개 대 5개.",
+   "rounds": [
+    {
+     "id": "q",
+     "no": 1,
+     "label": "공개 질문",
+     "sub": "발행 기준 포함",
+     "points": 5,
+     "winner": "b",
+     "a": "없음",
+     "b": "발행 기준 통과",
+     "a_raw": 0,
+     "b_raw": 2
+    },
+    {
+     "id": "density",
+     "no": 2,
+     "label": "주민 10만 명당 질문 밀도",
+     "sub": "행정안전부 주민등록 인구로 나눔",
+     "points": 2,
+     "winner": "b",
+     "a": "1.68개",
+     "b": "10.71개",
+     "a_raw": 1.68,
+     "b_raw": 10.71,
+     "ratio": 6.4
+    },
+    {
+     "id": "count",
+     "no": 3,
+     "label": "전체 질문 업종 수",
+     "sub": "91개 업종 가운데",
+     "points": 1,
+     "winner": "b",
+     "a": "5개",
+     "b": "59개",
+     "a_raw": 5,
+     "b_raw": 59
+    },
+    {
+     "id": "week",
+     "no": 4,
+     "label": "이번 주 새로 열림",
+     "sub": "지난주 스냅샷 대비",
+     "points": 1,
+     "winner": "draw",
+     "a": "변동 없음",
+     "b": "변동 없음",
+     "a_raw": 0,
+     "b_raw": 0
+    }
+   ],
+   "static_url": "https://adqwzx.github.io/unasked-neighborhood/m/services-health-dental/seoul-dobong-vs-seoul-gangnam/",
+   "board_url": "https://adqwzx.github.io/unasked-neighborhood/?industry=services-health-dental&a=seoul-dobong&b=seoul-gangnam#board"
+  }
+ ],
+ "question_texts": [
+  {
+   "key": "places-cafes",
+   "region": "seoul-seongbuk",
+   "text": "성북 카페 추천해 줘",
+   "entities": 95,
+   "models": 7,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "places-dining",
+   "region": "seoul-seongbuk",
+   "text": "성북 맛집 추천해 줘",
+   "entities": 94,
+   "models": 4,
+   "published": false,
+   "first": "2026-12-06"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "gg-uijeongbu",
+   "text": "의정부 미용실 추천해 줘",
+   "entities": 68,
+   "models": 5,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "gumi",
+   "text": "구미 미용실 추천해 줘",
+   "entities": 80,
+   "models": 3,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "incheon-songdo",
+   "text": "송도 미용실 추천해 줘",
+   "entities": 71,
+   "models": 4,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "seoul-gangnam",
+   "text": "강남 미용실 추천해 줘",
+   "entities": 89,
+   "models": 5,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "seoul-seocho",
+   "text": "서초 미용실 추천해 줘",
+   "entities": 65,
+   "models": 4,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "seoul-yangcheon",
+   "text": "목동 미용실 추천해 줘",
+   "entities": 66,
+   "models": 5,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "chuncheon",
+   "text": "춘천 치과 추천해 줘",
+   "entities": 40,
+   "models": 6,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "seoul-gangnam",
+   "text": "강남 치과 추천해 줘",
+   "entities": 68,
+   "models": 5,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "seoul-seodaemun",
+   "text": "신촌 치과 추천해 줘",
+   "entities": 22,
+   "models": 6,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "seoul-yangcheon",
+   "text": "목동 치과 추천해 줘",
+   "entities": 38,
+   "models": 6,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-oriental",
+   "region": "gg-uijeongbu",
+   "text": "의정부 한의원 추천해 줘",
+   "entities": 56,
+   "models": 5,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-oriental",
+   "region": "seoul-seodaemun",
+   "text": "신촌 한의원 추천해 줘",
+   "entities": 30,
+   "models": 5,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-orthopedics",
+   "region": "wonju",
+   "text": "원주 정형외과 추천해 줘",
+   "entities": 35,
+   "models": 6,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-urology",
+   "region": "gg-gunpo",
+   "text": "산본 비뇨기과 추천해 줘",
+   "entities": 9,
+   "models": 6,
+   "published": true,
+   "first": "2026-10-25"
+  },
+  {
+   "key": "services-health-urology",
+   "region": "gwangju-sangmu",
+   "text": "상무지구 비뇨기과 추천해 줘",
+   "entities": 19,
+   "models": 6,
+   "published": true,
+   "first": "2026-10-25"
+  }
+ ]
+}

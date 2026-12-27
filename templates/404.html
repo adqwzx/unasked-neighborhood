@@ -2,20 +2,21 @@
 {% block content %}
 <article class="page page-404">
   <p class="kicker">404 · 페이지를 찾을 수 없습니다</p>
-  <h1 class="page-title">그런 동네는 없습니다</h1>
-  <p class="page-line">찾으신 주소는 이 지도에 없습니다. 주소가 바뀌었거나, 동네 이름을 잘못 적었을 수 있습니다.</p>
-  <p class="sec-lede">이 사이트의 주소는 <code>/</code>, <code>/r/{동네}</code>({{ s.regions }}장), <code>/u/{업종}</code>({{ s.industries }}장), <code>/matrix/</code>, <code>/methodology/</code> 꼴입니다. 아래에서 다시 찾아보세요.</p>
+  <h1 class="page-title">그런 페이지는 없습니다</h1>
+  <p class="page-line">찾으신 주소가 없습니다. 주소가 바뀌었거나, 동네·업종 이름을 잘못 적었을 수 있습니다.</p>
+  <p class="sec-lede">이 사이트의 주소는 <code>/</code>, <code>/m/{업종}/{A}-vs-{B}/</code>(대표 판정서), <code>/r/{동네}</code>({{ s.regions }}장), <code>/u/{업종}</code>({{ s.industries }}장), <code>/matrix/</code>, <code>/methodology/</code> 꼴입니다.</p>
   <p class="draft-actions">
-    <a class="btn btn-ink" href="{{ root }}">첫 화면으로 →</a>
-    <a class="btn btn-ghost" href="{{ root }}#mycheck">10초 사각지대 진단</a>
-    <a class="btn btn-ghost" href="{{ root }}#regions">동네 {{ s.regions }}곳 목록</a>
-    <a class="btn btn-ghost" href="{{ root }}#industries">업종 {{ s.industries }}개 목록</a>
+    <a class="btn btn-ink" href="{{ root }}">첫 화면으로</a>
+    <a class="btn btn-ghost" href="{{ root }}#board">오디션 보드</a>
+    <a class="btn btn-ghost" href="{{ root }}#featured">대표 판정서</a>
+    <a class="btn btn-ghost" href="{{ root }}#directory">동네·업종 도감</a>
   </p>
   <section class="reg-sec" id="popular">
-    <h2 class="h-sec">동네 바로가기 — 서울 상위 5곳 · 하위 3곳</h2>
+    <h2 class="h-sec">대표 판정서 바로가기</h2>
     <ul class="miss-list">
-      {% for x in m.summaries['seoul_top'][:5] %}<li><a class="miss-main" href="{{ root }}r/{{ x.slug }}/"><span class="nm">{{ x.short }}</span><span class="cov">{{ x.count }}개 업종</span></a><a class="miss-gr" href="https://www.genrank.com/ko-kr/r/{{ x.slug }}" target="_blank" rel="noopener">GenRank↗</a></li>{% endfor %}
-      {% for x in m.summaries['seoul_bottom'][-3:] %}<li><a class="miss-main" href="{{ root }}r/{{ x.slug }}/"><span class="nm">{{ x.short }}</span><span class="cov">{{ x.count }}개 업종</span></a><a class="miss-gr" href="https://www.genrank.com/ko-kr/r/{{ x.slug }}" target="_blank" rel="noopener">GenRank↗</a></li>{% endfor %}
+      {% for f in feat_cards[:6] %}
+      <li><a class="miss-main" href="{{ root }}m/{{ f.key }}/{{ f.a }}-vs-{{ f.b }}/"><span class="nm">{{ f.ind_name }} · {{ f.a_short }} vs {{ f.b_short }}</span><span class="cov">{{ f.j.headline }}</span></a></li>
+      {% endfor %}
     </ul>
     <p class="note">GenRank.com 원문 주소 규칙: 동네 <code>/ko-kr/r/{동네}</code> · 업종 <code>/ko-kr/c/{업종}</code> · 업종×동네 결과 <code>/ko-kr/c/{업종}/r/{동네}</code> · 질문 원문 <code>/ko-kr/q/{업종}--{동네}</code>.</p>
   </section>

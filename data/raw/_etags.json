@@ -57,5 +57,155 @@
   "etag": null,
   "fetched_at": "2026-12-27T08:47:59+0900",
   "status": 200
+ },
+ "q_services-beauty-hair__gumi": {
+  "url_path": "/categories/services-beauty-hair/questions",
+  "params": {
+   "region_id": "gumi",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:14+0900",
+  "status": 200
+ },
+ "q_services-beauty-hair__incheon-songdo": {
+  "url_path": "/categories/services-beauty-hair/questions",
+  "params": {
+   "region_id": "incheon-songdo",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:16+0900",
+  "status": 200
+ },
+ "q_services-health-dental__chuncheon": {
+  "url_path": "/categories/services-health-dental/questions",
+  "params": {
+   "region_id": "chuncheon",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:19+0900",
+  "status": 200
+ },
+ "q_services-beauty-hair__seoul-yangcheon": {
+  "url_path": "/categories/services-beauty-hair/questions",
+  "params": {
+   "region_id": "seoul-yangcheon",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:22+0900",
+  "status": 200
+ },
+ "q_services-health-orthopedics__wonju": {
+  "url_path": "/categories/services-health-orthopedics/questions",
+  "params": {
+   "region_id": "wonju",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:24+0900",
+  "status": 200
+ },
+ "q_services-health-dental__seoul-seodaemun": {
+  "url_path": "/categories/services-health-dental/questions",
+  "params": {
+   "region_id": "seoul-seodaemun",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:27+0900",
+  "status": 200
+ },
+ "q_services-health-oriental__seoul-seodaemun": {
+  "url_path": "/categories/services-health-oriental/questions",
+  "params": {
+   "region_id": "seoul-seodaemun",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:30+0900",
+  "status": 200
+ },
+ "q_services-health-dental__seoul-yangcheon": {
+  "url_path": "/categories/services-health-dental/questions",
+  "params": {
+   "region_id": "seoul-yangcheon",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:32+0900",
+  "status": 200
+ },
+ "q_services-health-oriental__gg-uijeongbu": {
+  "url_path": "/categories/services-health-oriental/questions",
+  "params": {
+   "region_id": "gg-uijeongbu",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:35+0900",
+  "status": 200
+ },
+ "q_services-beauty-hair__gg-uijeongbu": {
+  "url_path": "/categories/services-beauty-hair/questions",
+  "params": {
+   "region_id": "gg-uijeongbu",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:38+0900",
+  "status": 200
+ },
+ "q_services-health-urology__gg-gunpo": {
+  "url_path": "/categories/services-health-urology/questions",
+  "params": {
+   "region_id": "gg-gunpo",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:40+0900",
+  "status": 200
+ },
+ "q_services-health-urology__gwangju-sangmu": {
+  "url_path": "/categories/services-health-urology/questions",
+  "params": {
+   "region_id": "gwangju-sangmu",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:43+0900",
+  "status": 200
+ },
+ "q_services-beauty-hair__seoul-seocho": {
+  "url_path": "/categories/services-beauty-hair/questions",
+  "params": {
+   "region_id": "seoul-seocho",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:45+0900",
+  "status": 200
+ },
+ "q_services-beauty-hair__seoul-gangnam": {
+  "url_path": "/categories/services-beauty-hair/questions",
+  "params": {
+   "region_id": "seoul-gangnam",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:48+0900",
+  "status": 200
+ },
+ "q_services-health-dental__seoul-gangnam": {
+  "url_path": "/categories/services-health-dental/questions",
+  "params": {
+   "region_id": "seoul-gangnam",
+   "language": "ko"
+  },
+  "etag": null,
+  "fetched_at": "2026-12-28T07:39:50+0900",
+  "status": 200
  }
 }

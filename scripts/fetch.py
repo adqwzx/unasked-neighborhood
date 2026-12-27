@@ -117,6 +117,30 @@ def main() -> None:
         raise
     clear_fetch_error()
 
+    # 대표 대진(data/featured.json)의 (업종·동네) 쌍 질문 원문 — 실제 질문 문장과 발행 기준을 확인한다.
+    featured_path = ROOT / "data" / "featured.json"
+    if featured_path.exists():
+        regions = json.loads((RAW / "regions.json").read_text(encoding="utf-8"))["regions"]
+        leaves_by_slug = {r["slug"]: {lf["key"] for lf in r["leaves"]} for r in regions}
+        seen_pairs = set()
+        for mu in json.loads(featured_path.read_text(encoding="utf-8")).get("matchups", []):
+            for slug in (mu["a"], mu["b"]):
+                key = mu["key"]
+                if (key, slug) in seen_pairs or key not in leaves_by_slug.get(slug, set()):
+                    continue
+                seen_pairs.add((key, slug))
+                name = f"q_{key}__{slug}"
+                try:
+                    data = get(name, f"/categories/{key}/questions", {"region_id": slug}, state)
+                    save_state(state)
+                    qs = data.get("questions") or []
+                    print(f"[ok] {name}: {len(qs)} questions" + (f" — {qs[0].get('text', '')}" if qs else ""))
+                except SystemExit as e:
+                    write_fetch_error(name, str(e))
+                    print(f"[warn] {name}: {e}")
+                time.sleep(2.2)
+        clear_fetch_error()
+
     if len(sys.argv) > 1 and sys.argv[1] == "sample":
         # a handful of (leaf, region) pairs to learn the gate / question shape
         regions = json.loads((RAW / "regions.json").read_text(encoding="utf-8"))["regions"]

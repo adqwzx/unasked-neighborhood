@@ -18,6 +18,7 @@ import jinja2  # noqa: E402
 import fonts  # noqa: E402
 import og  # noqa: E402
 import charts  # noqa: E402
+import audition  # noqa: E402
 from model import FIELD_ORDER, build_model, week_label_of  # noqa: E402
 
 SITE_URL = "https://adqwzx.github.io/unasked-neighborhood"
@@ -120,6 +121,51 @@ def comma(n) -> str:
         return str(n)
 
 
+def load_question_texts() -> dict:
+    """data/raw/q_{key}__{slug}.json — 실제 GenRank.com 지역 질문 원문과 발행 기준."""
+    out = {}
+    for p in sorted((ROOT / "data" / "raw").glob("q_*.json")):
+        stem = p.stem[2:]
+        if "__" not in stem:
+            continue
+        key, slug = stem.split("__", 1)
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        qs = data.get("questions") or []
+        if not qs:
+            continue
+        q = qs[0]
+        gate = q.get("gate") or {}
+        out[(key, slug)] = {
+            "text": q.get("text", ""),
+            "entities": gate.get("entities"),
+            "models": gate.get("models_agreeing"),
+            "published": bool(gate.get("published")),
+            "first": q.get("first_measured_week"),
+        }
+    return out
+
+
+def board_view(key: str, a_slug: str, b_slug: str, j: dict, *, reg_by_slug: dict, ind_by_key: dict, qtext: dict,
+               serial: str, week: dict, root: str, genrank: str) -> dict:
+    """템플릿(#board-out)과 JS가 같은 모양으로 그리도록 판정 결과를 한 dict에 담는다."""
+    ra, rb_ = reg_by_slug[a_slug], reg_by_slug[b_slug]
+    ind = ind_by_key[key]
+    return {"key": key, "a": a_slug, "b": b_slug, "ind": ind, "ra": ra, "rb": rb_, "j": j,
+            "qa": qtext.get((key, a_slug)), "qb": qtext.get((key, b_slug)), "root": root, "gr": genrank,
+            "week_label": week["label"], "week_start": week["start"],
+            "proposal_a": f"{ra['short']} {ind['proposal_name']} 추천해 줘",
+            "proposal_b": f"{rb_['short']} {ind['proposal_name']} 추천해 줘",
+            "gr_a": f"{genrank}/r/{a_slug}", "gr_b": f"{genrank}/r/{b_slug}",
+            "gr_ind": f"{genrank}/c/{key}",
+            "gr_qa": f"{genrank}/q/{key}--{a_slug}", "gr_qb": f"{genrank}/q/{key}--{b_slug}",
+            "gr_cra": f"{genrank}/c/{key}/r/{a_slug}", "gr_crb": f"{genrank}/c/{key}/r/{b_slug}",
+            "gr_prop": f"{genrank}/proposals",
+            "serial": serial}
+
+
 def build():
     m = build_model()
     s = m["stats"]
@@ -153,6 +199,24 @@ def build():
         "iso": f"{next_update_date.isoformat()}T06:00:00+09:00",
     }
 
+    # ---------- v4 오디션 계산: 대진 판정 · 역전 페어 · 이상 빈칸 · 주간 반전 · 질문 원문 ----------
+    actx = audition.build_audition_context(m, week_diff, prev_snap)
+    judge_pair = actx["_judge_pair"]
+    qtext = load_question_texts()
+    featured_meta = audition.featured_matchups(m, actx)
+    featured = []
+    for mu in featured_meta:
+        j = judge_pair(mu["key"], mu["a"], mu["b"])
+        featured.append({
+            "key": mu["key"], "a": mu["a"], "b": mu["b"], "tag": mu["tag"], "j": j,
+            "ind_name": ind_by_key[mu["key"]]["name"], "prop": ind_by_key[mu["key"]]["proposal_name"],
+            "a_short": reg_by_slug[mu["a"]]["short"], "b_short": reg_by_slug[mu["b"]]["short"],
+            "a_full": reg_by_slug[mu["a"]]["full_title"], "b_full": reg_by_slug[mu["b"]]["full_title"],
+            "path": f"/m/{mu['key']}/{mu['a']}-vs-{mu['b']}/",
+        })
+    DEFAULT = {"key": "services-beauty-hair", "a": "seoul-seongbuk", "b": "seoul-yangcheon"}
+    default_j = judge_pair(DEFAULT["key"], DEFAULT["a"], DEFAULT["b"])
+
     fetch_error_path = snap_root / "fetch_error.json"
     fetch_error = None
     if fetch_error_path.exists():
@@ -175,6 +239,9 @@ def build():
     add_check("runs", bool(w.get("completed_at")) and w.get("questions_total", 0) > 0, "이번 주 측정 완료", f"{w['label']} · /runs 문항 {comma(w['questions_total'])}개 · completed")
     add_check("prev_snapshot", week_diff["has_prev"], "직전 주 스냅샷과 비교", f"{week_diff.get('prev_label')} → {w['label']}" if week_diff["has_prev"] else "직전 스냅샷이 없어 비교할 수 없음")
     add_check("fetch_error", fetch_error is None, "마지막 API 수집 오류 없음", "오류 기록 없음" if fetch_error is None else f"{fetch_error.get('at', '')} · {fetch_error.get('error', '')}")
+    add_check("audition", len(featured) >= 10 and len(qtext) >= 10 and default_j["winner"] in ("a", "b", "draw"),
+              "오디션 대표 대진 판정 · 질문 원문 확보",
+              f"대표 대진 {len(featured)}건 4라운드 9점 계산 · 질문 원문 {len(qtext)}쌍(GenRank.com /categories/{{key}}/questions) · 기본 대진 성북 vs 목동 = {default_j['headline']}")
     checks_ok = sum(1 for c in checks if c["ok"])
     messages = []
     if fetch_error:
@@ -194,6 +261,10 @@ def build():
         "checks_total": len(checks),
         "messages": messages,
         "population": {"source": pop["source"]["name"], "as_of": pop["source"]["as_of"], "url": pop["source"]["url"], "applied": pop["applied"], "national_pop": pop["national_pop"]},
+        "audition": {"featured_n": len(featured), "question_texts_n": len(qtext), "reversals_n": len(actx["reversal_top"]),
+                      "holes_n": len(actx["holes_top"]), "weekly_flips_n": actx["weekly_flips_total"],
+                      "points": audition.POINTS, "total_points": audition.TOTAL_POINTS,
+                      "default": {**DEFAULT, "headline": default_j["headline"]}},
         "next_update": next_update,
     }
 
@@ -364,65 +435,118 @@ def build():
 
     copy_assets()
 
-    # ---------- home ----------
-    atlas = {}
+    # ---------- home: v4 오디션 페이로드 + 기본 판정 뷰 ----------
+    region_order = {r["slug"]: i + 1 for i, r in enumerate(regions)}  # regions는 질문 많은 순
+
+    def serial_of(key: str, a_slug: str, b_slug: str) -> str:
+        return f"{w['start'].replace('-', '')}-{ind_index[key] + 1:02d}-{region_order[a_slug]:02d}x{region_order[b_slug]:02d}"
+
+    board_regions = {}
     for r in regions:
-        ms = [[x["name"], x["coverage"]] for x in r["missing_sorted"][:4]]
-        atlas[r["slug"]] = {
-            "short": r["short"], "full": r["full_title"], "count": r["count"], "missing": r["missing_count"],
-            "published": r["published"], "unpublished": r["unpublished"], "miss": ms,
-            "missMore": max(0, r["missing_count"] - len(ms)),
-        }
-    gap_regions = {}
-    for r in regions_in_province_order:
-        gap_regions[r["slug"]] = {
+        lmap = []
+        qmap = {}
+        chg = {c[0]: c[2] for c in week_diff.get("changes_by_region", {}).get(r["slug"], [])}
+        for lf in r["leaves"]:
+            idx = ind_index[lf["key"]]
+            lmap.append([idx, 2 if lf["published"] else 1, chg.get(lf["key"], 0)])
+        for (qk, qs), qv in qtext.items():
+            if qs == r["slug"] and qk in ind_index:
+                qmap[str(ind_index[qk])] = {"t": qv["text"], "e": qv["entities"], "m": qv["models"]}
+        board_regions[r["slug"]] = {
             "short": r["short"], "name": r["name"], "full": r["full_title"], "province": r["province"],
-            "count": r["count"], "missing": r["missing_count"], "pub": r["published"],
-            "rank": r["rank"], "topPct": r["top_pct"], "seoulRank": r.get("seoul_rank"),
-            "emptyFields": r["empty_fields"], "fieldFilled": r["field_filled"],
-            "l": [[ind_index[lf["key"]], 1 if lf["published"] else 0, lf["weeks_measured"]] for lf in r["leaves"]],
-            "miss": [[ind_index[i["key"]], i["name"], i["proposal_name"], i["coverage"]] for i in r["missing_sorted"][:5]],
-            "pop": r["population"], "mois": r["pop_name"], "popMethod": r["pop_method"],
-            "popParts": [[p["name"], p["population"]] for p in r["pop_parts"]] if r.get("pop_parts") else None,
+            "o": region_order[r["slug"]],
+            "pop": r["population"], "mois": r["pop_name"], "popMethod": r["pop_method"], "popParts": r.get("pop_parts"),
             "dens": r["density"], "densRank": r["density_rank"], "densRankHigh": r["density_rank_high"],
-            "densRatio": r["density_ratio"], "exp": r["expected"], "deficit": r["deficit"], "deficitRank": r["deficit_rank"],
+            "count": r["count"], "pub": r["published"],
             "c": [r["center"]["lat"], r["center"]["lon"]] if r.get("center") else None,
+            "l": lmap, "q": qmap,
         }
-    gap_payload = {
-        "root": "",
-        "gr": GENRANK,
+    board_payload = {
+        "root": "", "gr": GENRANK,
         "week": {"label": w["label"], "start": w["start"], "prevLabel": week_diff.get("prev_label"), "prevStart": week_diff.get("prev_start")},
-        "stats": {"regions": s["regions"], "industries": s["industries"], "pairs": s["pairs"], "mean": s["mean"], "median": s["median"],
-                  "seoulAvg": s["seoul_avg"], "seoulN": s["seoul_n"], "nonseoulAvg": s["nonseoul_avg"], "fieldsLen": len(fields)},
+        "stats": {"regions": s["regions"], "industries": s["industries"], "pairs": s["pairs"], "mean": s["mean"],
+                  "seoulAvg": s["seoul_avg"], "fieldsLen": len(fields)},
         "pop": {"asOf": pop["source"]["as_of"], "asOfLabel": pop["source"]["as_of_label"], "nationalPop": pop["national_pop"],
                 "nationalDensity": pop["national_density"], "seoulPop": pop["seoul_pop"], "seoulDensity": pop["seoul_density"],
                 "meanDensity": pop["mean_density"], "belowNational": pop["below_national"], "seoulBelowNational": pop["seoul_below_national"],
-                "top10Low": [x["slug"] for x in pop["top10_low"]], "sourceName": pop["source"]["name"], "sourceUrl": pop["source"]["url"],
-                "centerSource": pop["center_source"]["name"]},
-        "nextUpdate": next_update["iso"], "nextUpdateLabel": next_update["short"],
-        "regions": gap_regions,
+                "sourceName": pop["source"]["name"], "sourceUrl": pop["source"]["url"], "centerSource": pop["center_source"]["name"]},
+        "models": [{"name": mm["name"], "weight": mm["weight"], "provider": mm.get("provider", "")} for mm in m["models"]],
+        "points": audition.POINTS, "totalPoints": audition.TOTAL_POINTS,
+        "defaults": {"key": DEFAULT["key"], "a": DEFAULT["a"], "b": DEFAULT["b"]},
+        "regions": board_regions,
         "industries": [[i["key"], i["name"], i["proposal_name"], i["coverage"], i["field_label"], i["seoul_coverage"]] for i in industries],
-        "changes": week_diff.get("changes_by_region", {}),
+        "featured": [{"key": mu["key"], "a": mu["a"], "b": mu["b"], "path": "/m/" + mu["key"] + "/" + mu["a"] + "-vs-" + mu["b"] + "/", "tag": mu["tag"]} for mu in featured_meta],
+        "nextUpdate": next_update["iso"], "nextUpdateLabel": next_update["short"],
     }
+
+    def view_of(key: str, a_slug: str, b_slug: str, root: str) -> dict:
+        j = judge_pair(key, a_slug, b_slug)
+        return board_view(key, a_slug, b_slug, j, reg_by_slug=reg_by_slug, ind_by_key=ind_by_key, qtext=qtext,
+                          serial=serial_of(key, a_slug, b_slug), week=w, root=root, genrank=GENRANK)
+
+    default_view = view_of(DEFAULT["key"], DEFAULT["a"], DEFAULT["b"], "")
+    feat_cards = []
+    for f in featured:
+        feat_cards.append({
+            **f, "view": view_of(f["key"], f["a"], f["b"], ""),
+            "board_href": f"/?industry={f['key']}&a={f['a']}&b={f['b']}#board",
+        })
+    reversal_cards = []
+    for i, x in enumerate(actx["reversal_top"][:5], 1):
+        reversal_cards.append({
+            **x, "rank": i,
+            "board_href": f"/?industry={x['industry_key']}&a={x['lo']}&b={x['hi']}#board",
+            "hi_gr": f"{GENRANK}/r/{x['hi']}", "lo_gr": f"{GENRANK}/r/{x['lo']}",
+            "ind_gr": f"{GENRANK}/c/{x['industry_key']}",
+        })
+    holes_cards = []
+    for i, h in enumerate(actx["holes_top"][:6], 1):
+        holes_cards.append({
+            **h, "rank": i,
+            "board_href": f"/?industry={h['industry_key']}&a={h['missing_slug']}&b={h['partner_slug']}#board",
+            "missing_gr": f"{GENRANK}/r/{h['missing_slug']}", "partner_gr": f"{GENRANK}/r/{h['partner_slug']}",
+            "ind_gr": f"{GENRANK}/c/{h['industry_key']}",
+        })
+    flip_cards = []
+    for f in actx["weekly_flips_top"][:3]:
+        flip_cards.append({**f, "board_href": f"/?industry={f['key']}&a={f['a']}&b={f['b']}#board"})
+
     page = {
-        "title": "묻지 않은 동네 — 간판 걸기 전날 10초 진단 · 우리 동네 내 업종 AI 질문",
-        "description": f"상가 계약·간판 전날 1인 매장 사장님이 10초 만에 우리 동네·내 업종이 GenRank.com AI 질문에 있는지(측정 중/사각지대) 진단하고, 빠진 질문 제안을 바로 접수한다. GenRank.com 지역 지수 {w["label"]}({s['regions']}개 동네 × {s['industries']}개 업종, {comma(s['pairs'])}쌍) + 행정안전부 주민등록 인구로 주민 10만 명당 질문 수(전국 기준선 {pop['national_density']}개)까지. 출처: GenRank.com · 행정안전부",
+        "title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부",
+        "description": f"간판 걸 동네를 정하기 전날, 후보 동네 A와 옆 동네 B를 같은 업종으로 1:1 맞붙인다. GenRank.com 지역 지수 {w['label']} + 행정안전부 주민등록 인구로 4라운드 9점 판정 → 감열지 영수증. 인구가 같은데 10배 차이나는 역전 대진, 75곳 중 73곳이 묻는데 한 동네만 빠진 이상 빈칸까지. 출처: GenRank.com · 행정안전부",
         "canonical": SITE_URL + "/",
         "og_image": SITE_URL + "/og/home.png",
-        "og_title": "묻지 않은 동네 — 간판 걸기 전날 10초 진단",
+        "og_title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부",
     }
-    home_html = render("index.html", dict(base_ctx, root="", page=page, seoul_regions=seoul_regions, korea_regions=korea_regions,
-                                           top_region=top_region, low_region=low_region, seongbuk=seongbuk, seongbuk_keys=seongbuk_keys,
-                                           gangnam=gangnam, atlas_json=json.dumps(atlas, ensure_ascii=False, separators=(",", ":")),
-                                           gap_json=json.dumps(gap_payload, ensure_ascii=False, separators=(",", ":")),
-                                           unpub_sentence=unpub_sentence))
+    home_html = render("index.html", dict(base_ctx, root="", page=page, v=default_view,
+                                           board_json=json.dumps(board_payload, ensure_ascii=False, separators=(",", ":")),
+                                           reversal_cards=reversal_cards, holes_cards=holes_cards, flip_cards=flip_cards,
+                                           feat_cards=feat_cards, actx={k: v for k, v in actx.items() if not k.startswith("_")},
+                                           qtext_n=len(qtext), unpub_sentence=unpub_sentence))
     write("index.html", home_html)
+
+    # ---------- matchup pages /m/{key}/{a}-vs-{b}/ ----------
+    for f in feat_cards:
+        root = "../../../"
+        vv = view_of(f["key"], f["a"], f["b"], root)
+        mslug = f"{f['key']}-{f['a']}-vs-{f['b']}"
+        page = {
+            "title": f"{f['ind_name']} · {f['a_short']} vs {f['b_short']} 오디션 판정 — {f['j']['headline']} | 상권 오디션",
+            "description": f"{f['tag']} · {f['a_full']} vs {f['b_full']} ({f['ind_name']}). {f['j']['why']} GenRank.com 지역 지수 {w['label']} + 행정안전부 주민등록 인구 {pop['source']['as_of']}. 출처: GenRank.com",
+            "canonical": f"{SITE_URL}/m/{f['key']}/{f['a']}-vs-{f['b']}/",
+            "og_image": f"{SITE_URL}/og/m-{mslug}.png",
+            "og_type": "article",
+            "og_title": f"{f['ind_name']} · {f['a_short']} vs {f['b_short']} — {f['j']['headline']}",
+        }
+        html = render("matchup.html", dict(base_ctx, root=root, page=page, v=vv, card=f, feat_cards=feat_cards,
+                                            board_href=f"{root}?industry={f['key']}&a={f['a']}&b={f['b']}#board"))
+        write(f"m/{f['key']}/{f['a']}-vs-{f['b']}/index.html", html)
 
     # ---------- regions ----------
     for r in regions:
         root = "../../"
         page = {
-            "title": f"{r['list_name']} — {s['industries']}개 업종 가운데 {r['count']}개를 묻는다 | 묻지 않은 동네",
+            "title": f"{r['list_name']} — {s['industries']}개 업종 가운데 {r['count']}개를 묻는다 | 상권 오디션",
             "description": f"{r['full_title']}{josa(r['full_title'], '은', '는')} GenRank.com 지역 지수 {s['industries']}개 업종 가운데 {r['count']}개 업종 질문을 갖고 있다. 빠진 {r['missing_count']}개 업종 목록과 GenRank.com 질문 제안용 문장 초안. {w["label"]} · 출처: GenRank.com",
             "canonical": f"{SITE_URL}/r/{r['slug']}/",
             "og_image": f"{SITE_URL}/og/r-{r['slug']}.png",
@@ -440,7 +564,7 @@ def build():
     for i in industries:
         root = "../../"
         page = {
-            "title": f"{i['name']} — {s['regions']}개 동네 가운데 {i['coverage']}곳이 묻는다 | 묻지 않은 동네",
+            "title": f"{i['name']} — {s['regions']}개 동네 가운데 {i['coverage']}곳이 묻는다 | 상권 오디션",
             "description": f"{i['name']}{josa(i['name'], '은', '는')} GenRank.com 지역 지수에 {s['regions']}개 동네 가운데 {i['coverage']}곳이 질문을 갖고 있다. 안 묻는 동네 {i['missing_regions']}곳과 질문 제안 안내. {w["label"]} · 출처: GenRank.com",
             "canonical": f"{SITE_URL}/u/{i['key']}/",
             "og_image": f"{SITE_URL}/og/u-{i['key']}.png",
@@ -486,7 +610,7 @@ def build():
             rows.append({"slug": r["slug"], "list_name": r["list_name"], "count": r["count"], "cells": cells})
         matrix_groups.append({"province": p["name"], "avg": p["avg"], "regions": rows})
     page = {
-        "title": f"커버리지 매트릭스 — {s['regions']}개 동네 × {len(fields)}개 분야 | 묻지 않은 동네",
+        "title": f"커버리지 매트릭스 — {s['regions']}개 동네 × {len(fields)}개 분야 | 상권 오디션",
         "description": f"동네 {s['regions']}곳과 분야 {len(fields)}개(의료·뷰티·교육·홈·법률·자동차·돌봄·웨딩·피트니스·반려동물·전문·카페·식당·여행·장소·부동산·이사)의 커버리지 표. 칸의 숫자는 그 동네가 그 분야에서 묻는 업종 수. GenRank.com 지역 지수 {w["label"]} · 출처: GenRank.com",
         "canonical": f"{SITE_URL}/matrix/",
         "og_image": f"{SITE_URL}/og/matrix.png",
@@ -495,7 +619,7 @@ def build():
 
     # ---------- methodology ----------
     page = {
-        "title": "방법론과 데이터 — GenRank.com API v2로 세는 법 | 묻지 않은 동네",
+        "title": "방법론과 데이터 — 오디션 규칙 · GenRank.com API v2 · 4라운드 9점 | 상권 오디션",
         "description": f"{s['regions']}개 동네·{s['industries']}개 업종·{comma(s['pairs'])}쌍은 어떻게 셌나. 쓴 GenRank.com API v2 경로, 측정 주 {w["label"]}, 방법론 v{m['methodology']['version']}, 한계, 주간 갱신, AI 사용 범위.",
         "canonical": f"{SITE_URL}/methodology/",
         "og_image": f"{SITE_URL}/og/methodology.png",
@@ -506,20 +630,22 @@ def build():
         completed_kst = str(w.get("completed_at", ""))
     write("methodology/index.html", render("methodology.html", dict(base_ctx, root="../", page=page, runs_recent=runs_recent,
                                                                     top_region=top_region, low_region=low_region, unpub_sentence=unpub_sentence,
-                                                                    completed_kst=completed_kst)))
+                                                                    completed_kst=completed_kst, actx={k: v for k, v in actx.items() if not k.startswith("_")},
+                                                                    qtext_n=len(qtext), feat_cards=feat_cards)))
 
     # ---------- 404 ----------
     page = {
-        "title": "404 — 그런 동네는 없습니다 | 묻지 않은 동네",
+        "title": "404 — 그런 페이지는 없습니다 | 상권 오디션",
         "description": "찾으신 주소는 이 지도에 없습니다.",
         "canonical": SITE_URL + "/404.html",
         "og_image": SITE_URL + "/og/home.png",
         "robots": "noindex,follow",
     }
-    write("404.html", render("404.html", dict(base_ctx, root="/unasked-neighborhood/", page=page, seoul_regions=seoul_regions)))
+    write("404.html", render("404.html", dict(base_ctx, root="/unasked-neighborhood/", page=page, seoul_regions=seoul_regions, feat_cards=feat_cards)))
 
     # ---------- sitemap / robots ----------
     urls = [SITE_URL + "/", f"{SITE_URL}/matrix/", f"{SITE_URL}/methodology/"]
+    urls += [f"{SITE_URL}/m/{f['key']}/{f['a']}-vs-{f['b']}/" for f in feat_cards]
     urls += [f"{SITE_URL}/r/{r['slug']}/" for r in regions]
     urls += [f"{SITE_URL}/u/{i['key']}/" for i in industries]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -547,6 +673,9 @@ def build():
             og.save(og.region(r["short"], r["full_title"], r["count"], s["industries"], r["missing_count"], w["label"], w["start"], kicker), og_dir / f"r-{r['slug']}.png")
         for i in industries:
             og.save(og.industry(i["name"], i["field_label"], i["coverage"], s["regions"], w["label"], w["start"]), og_dir / f"u-{i['key']}.png")
+        for f in feat_cards:
+            og.save(og.matchup(f["ind_name"], f["a_short"], f["b_short"], f["j"]["headline"], f["tag"], w["label"], w["start"]),
+                    og_dir / f"m-{f['key']}-{f['a']}-vs-{f['b']}.png")
         print(f"[og] {len(list(og_dir.glob('*.png')))} cards")
     else:
         print("[fonts+og] fonts-src variable fonts missing — kept existing docs/assets/fonts and docs/og (see README)")
@@ -597,6 +726,23 @@ def build():
                   "genrank_url": f"https://www.genrank.com/ko-kr/r/{r['slug']}"} for r in sorted(regions, key=lambda x: x["density_rank"])],
     }
     (OUT / "data" / "population.json").write_text(json.dumps(out_pop, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    out_aud = {
+        "name": "상권 오디션", "week": {"week_start": w["start"], "week_label": w["label"], "prev_week_start": week_diff.get("prev_start")},
+        "source": {"genrank": "https://www.genrank.com", "population": pop["source"]["name"] + " " + pop["source"]["as_of"]},
+        "rules": {"points": audition.POINTS, "total_points": audition.TOTAL_POINTS,
+                  "density_formula": "region question pairs (leaves count) / resident population * 100000",
+                  "rounds": ["1 공개 질문(발행 기준 포함) 5점", "2 주민 10만 명당 질문 밀도 2점", "3 전체 질문 업종 수 1점", "4 이번 주 새로 열림 1점"]},
+        "default": {**DEFAULT, "headline": default_j["headline"], "why": default_j["why"], "rounds": default_j["rounds"]},
+        "reversal_pairs_top": actx["reversal_top"],
+        "odd_holes_top": actx["holes_top"],
+        "weekly_flips": {"total": actx["weekly_flips_total"], "by_industry": actx["weekly_flips_by_industry"], "top": actx["weekly_flips_top"]},
+        "featured": [{"key": f["key"], "a": f["a"], "b": f["b"], "tag": f["tag"], "headline": f["j"]["headline"], "scores": [f["j"]["a_score"], f["j"]["b_score"]],
+                      "why": f["j"]["why"], "rounds": f["j"]["rounds"], "static_url": f"{SITE_URL}{f['path']}",
+                      "board_url": f"{SITE_URL}/?industry={f['key']}&a={f['a']}&b={f['b']}#board"} for f in feat_cards],
+        "question_texts": [{"key": k, "region": r, **v} for (k, r), v in sorted(qtext.items())],
+    }
+    (OUT / "data" / "audition.json").write_text(json.dumps(out_aud, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # ---------- report ----------
     total_bytes = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())

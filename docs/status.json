@@ -1,10 +1,10 @@
 {
  "status": "ok",
- "checked_at": "2026-12-27T09:50:52+09:00",
- "checked_short": "12-27 09:50 KST",
+ "checked_at": "2026-12-28T07:45:45+09:00",
+ "checked_short": "12-28 07:45 KST",
  "week_start": "2026-12-27",
  "week_label": "2026-53주",
- "snapshot_date": "2026-12-27",
+ "snapshot_date": "2026-12-28",
  "checks": [
   {
    "id": "regions",
@@ -47,10 +47,16 @@
    "ok": true,
    "label": "마지막 API 수집 오류 없음",
    "detail": "오류 기록 없음"
+  },
+  {
+   "id": "audition",
+   "ok": true,
+   "label": "오디션 대표 대진 판정 · 질문 원문 확보",
+   "detail": "대표 대진 13건 4라운드 9점 계산 · 질문 원문 17쌍(GenRank.com /categories/{key}/questions) · 기본 대진 성북 vs 목동 = B 승 0 : 8"
   }
  ],
- "checks_ok": 7,
- "checks_total": 7,
+ "checks_ok": 8,
+ "checks_total": 8,
  "messages": [],
  "population": {
   "source": "행정안전부 주민등록 인구통계 — 행정동별 주민등록 인구 및 세대현황(월간현황, 시군구 이상)",
@@ -58,6 +64,26 @@
   "url": "https://jumin.mois.go.kr/statMonth.do",
   "applied": 75,
   "national_pop": 51064455
+ },
+ "audition": {
+  "featured_n": 13,
+  "question_texts_n": 17,
+  "reversals_n": 8,
+  "holes_n": 10,
+  "weekly_flips_n": 51,
+  "points": {
+   "q": 5,
+   "density": 2,
+   "count": 1,
+   "week": 1
+  },
+  "total_points": 9,
+  "default": {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "seoul-yangcheon",
+   "headline": "B 승 0 : 8"
+  }
  },
  "next_update": {
   "week_start": "2027-01-03",

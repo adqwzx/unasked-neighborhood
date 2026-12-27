@@ -4,46 +4,45 @@
   <nav class="crumbs" aria-label="위치"><a href="{{ root }}">홈</a><span aria-hidden="true">/</span><span aria-current="page">방법론</span></nav>
 
   <header class="page-head">
-    <p class="kicker">방법론과 데이터 · {{ w.label }} ({{ w.start }} 측정)</p>
-    <h1 class="page-title">이 숫자들은 어디서 왔나</h1>
-    <p class="page-lead">「묻지 않은 동네」는 GenRank.com 지역 지수에 <b>어느 동네·어느 업종의 질문이 등록돼 있는지</b>만 센다. 순위·점수·브랜드를 다시 그리지 않고, 질문의 유무와 발행 여부, 측정 주 수를 GenRank.com API v2 응답에서 그대로 가져온다.</p>
+    <p class="kicker">방법론과 데이터 · {{ w.label }} ({{ w.start }} 측정) · 상권 오디션</p>
+    <h1 class="page-title">판정은 어떻게 계산하나</h1>
+    <p class="page-lead">「상권 오디션」은 간판 걸 동네를 정하기 전날, 후보 동네 A와 옆 동네 B를 <b>같은 업종</b>으로 1:1 맞붙여 <b>4라운드 9점</b>으로 판정하는 도구다. 숫자는 GenRank.com 지역 지수(어느 동네·어느 업종의 질문이 공개돼 있는지)와 행정안전부 주민등록 인구에서만 나온다. 순위·점수·브랜드 이름은 다시 그리지 않는다.</p>
   </header>
 
-  <section class="reg-sec" id="what">
-    <h2 class="h-sec">1. 무엇을 셌나</h2>
-    <dl class="defs">
-      <div><dt>동네 <span class="dn">{{ s.regions }}</span></dt><dd><code>/regions</code> 응답의 84개 지역 가운데 <code>leaves</code>(질문 쌍)가 하나 이상 있는 곳. 광역 8곳(대구·부산·대전·광주·인천·울산·세종·제주)과 시군구 67곳(서울 25개 구 포함)이다. 서울특별시처럼 하위 구가 따로 있는 광역 단체는 자기 칸이 없다.</dd></div>
-      <div><dt>업종 <span class="dn">{{ s.industries }}</span></dt><dd><code>/regions</code>의 모든 <code>leaves[].key</code>를 합친 것. <code>/categories</code>의 분류 이름을 붙였다. 하위 분류를 거느린 중간 분류라도 지역 질문을 갖고 있으면(법률 서비스, 식당) 한 업종으로 셌다.</dd></div>
-      <div><dt>(동네·업종) 쌍 <span class="dn">{{ s.pairs|comma }}</span></dt><dd><code>leaves</code> 개수의 합. 쌍마다 질문이 하나씩 있고, 그 지역 질문의 주소는 <code>{업종 key}--{동네 slug}</code> 꼴이다(예: <code>services-beauty-hair--seoul-gangnam</code>).</dd></div>
-      <div><dt>발행 기준 통과 <span class="dn">{{ s.published|comma }}</span></dt><dd>쌍마다 붙은 <code>published</code>가 <code>true</code>인 것. GenRank.com의 발행 기준(publish gate)을 통과한 질문이다. 나머지 {{ s.unpublished }}쌍({{ s.unpublished_pct }}%)은 아직 통과하지 못했다.</dd></div>
-      <div><dt>측정 주차 <span class="dn">{% for k, v in s.weeks_dist.items() %}{{ k }}{% if not loop.last %} / {% endif %}{% endfor %}</span></dt><dd>쌍마다 붙은 <code>weeks_measured</code>. {% for k, v in s.weeks_dist.items() %}{{ k }}주가 {{ v|comma }}쌍{% if not loop.last %}, {% endif %}{% endfor %}이다. 동네 페이지의 ‘측정’ 칸에 이 값을 적었다.</dd></div>
-      <div><dt>빠진 업종 · 구멍 <span class="dn">{{ s.industries }} − 묻는 업종</span></dt><dd>어떤 동네의 <code>leaves</code>에 없는 업종. 그 동네에는 그 업종의 <b>질문이 없다</b>는 뜻이다(예: 성북구의 미용실). 수요나 품질에 대한 판단은 아니다.</dd></div>
-    </dl>
-    <p class="note">화면의 모든 집계는 <code>/regions</code>의 쌍을 기준으로 한다. 평균 {{ s.mean }}개, 중앙값 {{ s.median }}개, 가장 많은 곳 {{ top_region.name }} {{ s.max }}개, 가장 적은 곳 {{ low_region.name }} {{ s.min }}개, 서울 25개 구 평균 {{ s.seoul_avg }}개 · 비서울 50곳 평균 {{ s.nonseoul_avg }}개.</p>
-  </section>
-
-  <section class="reg-sec" id="population">
-    <h2 class="h-sec">2. 인구 데이터와 AI 질문 불균형 지수 — GenRank.com × 행정안전부</h2>
-    <p class="sec-lede">“강남 59개 vs 성북 4개”는 동네 크기가 다르니 그대로 비교하기 어렵다는 말이 나온다. 그래서 GenRank.com 지역 지수의 <b>업종 질문 수</b>를 <b>행정안전부 주민등록 인구</b>로 나눈 <b>AI 질문 불균형 지수</b>를 만들었다. 두 데이터의 출처·기준일·정의와 계산식을 그대로 적는다.</p>
+  <section class="reg-sec" id="rules">
+    <h2 class="h-sec">1. 오디션 판정 규칙 — 4라운드 9점</h2>
+    <p class="sec-lede">두 동네에 같은 업종을 세우고(업종 K · A 동네 · B 동네), 아래 네 라운드에서 이긴 쪽이 그 라운드 점수를 가져간다. 동점 라운드는 양쪽 0점. 합계가 높은 쪽이 승, 같으면 무승부다. 계산 함수는 <code>scripts/audition.py</code>의 <code>judge_core()</code>와 <code>src/app.js</code>의 <code>Audition.judge()</code>로, 같은 규칙을 두 곳에 둔다(서버 정적 렌더 · 브라우저 실시간 재계산).</p>
     <div class="tbl-wrap">
-    <table class="tbl tbl-src2">
-      <thead><tr><th scope="col">항목</th><th scope="col">값</th><th scope="col">출처·기준일</th></tr></thead>
+    <table class="tbl">
+      <thead><tr><th scope="col">라운드</th><th scope="col" class="num">점수</th><th scope="col">이기는 쪽</th><th scope="col">근거</th></tr></thead>
       <tbody>
-        <tr><th scope="row">인구 (분모)</th><td>동네별 주민등록 인구 · 전국 {{ pop.national_pop|comma }}명</td><td>행정안전부 <a href="{{ pop.source.url }}" target="_blank" rel="noopener">주민등록 인구통계 월간현황(시군구 이상)</a> · {{ pop.source.as_of_label }} ({{ pop.source.as_of }}) · {{ SNAPSHOT_DATE }} 내려받음 · 원문 파일 <code>{{ pop.source.raw_file }}</code></td></tr>
-        <tr><th scope="row">질문 업종 수 (분자)</th><td>동네별 <code>/regions</code>의 <code>leaves</code> 개수 ({{ s.pairs|comma }}쌍)</td><td>GenRank.com API v2 · {{ w.label }} (week_start {{ w.start }}) · <code>data/raw/regions.json</code></td></tr>
-        <tr><th scope="row">함께 본 응답 원문</th><td>75개 동네 × {{ s.industries }}개 업종</td><td><a href="{{ root }}data/population.json">data/population.json</a> · <a href="{{ root }}data/week-diff.json">data/week-diff.json</a> · <a href="{{ root }}status.json">status.json</a></td></tr>
-        <tr><th scope="row">위치 찾기 좌표</th><td>75개 동네 중심 좌표 (위도·경도)</td><td>OpenStreetMap Nominatim · © OpenStreetMap contributors, ODbL 1.0 · 2026-12-27 1초에 1건씩 검색 · <code>data/raw/centers_nominatim.json</code></td></tr>
+        <tr><th scope="row">1 공개 질문</th><td class="num">5점</td><td>공개 상태가 높은 쪽 — <b>발행 기준 통과(2) &gt; 공개 전·발행 미통과(1) &gt; 없음(0)</b></td><td>GenRank.com API v2 <code>/regions</code>의 <code>leaves[]</code>에 그 업종이 있고 <code>published</code>가 <code>true</code>인지</td></tr>
+        <tr><th scope="row">2 주민 10만 명당 질문 밀도</th><td class="num">2점</td><td>밀도가 높은 쪽</td><td>(그 동네 지역 지수 업종 수 ÷ 주민등록 인구) × 100,000 — 분자 GenRank.com <code>/regions</code> leaves 개수, 분모 행정안전부 주민등록 인구</td></tr>
+        <tr><th scope="row">3 전체 질문 업종 수</th><td class="num">1점</td><td>업종 수가 많은 쪽</td><td>GenRank.com <code>/regions</code>의 그 동네 <code>leaves</code> 개수 (91개 업종 가운데)</td></tr>
+        <tr><th scope="row">4 이번 주 새로 열림</th><td class="num">1점</td><td>지난주 스냅샷보다 공개 상태가 오른 쪽 (+1 새로 열림 / 0 변동 없음 / −1 공개 중단)</td><td><code>data/snapshot/{{ week_diff.prev_start if week_diff.has_prev else '—' }}/snapshot.json</code> → <code>data/snapshot/{{ w.start }}/snapshot.json</code></td></tr>
       </tbody>
     </table>
     </div>
+    <p class="note">예 — 기본 대진 <b>미용실 · A 성북 vs B 목동</b>({{ status.audition.default.headline }}): 1라운드 성북 없음(0) vs 목동 발행 기준 통과(2) → B +5 · 2라운드 0.95개 vs 9.54개 → B +2 · 3라운드 4개 vs 40개 → B +1 · 4라운드 양쪽 변동 없음 → 동점 0점. 합계 0 : 8. 두 동네 주민 수 차이는 {{ 1159|comma }}명(0.3%)에 불과하다. 계산 원문은 <a href="{{ root }}data/audition.json">data/audition.json</a>에 라운드별 값까지 그대로 있다.</p>
+    <h3 class="h-sub">같은 인구 역전 쌍 · 이상 빈칸 · 주간 반전을 고르는 공식</h3>
+    <ul class="rules rules-lg">
+      <li><b>같은 인구 역전 쌍</b> — 75개 동네의 모든 쌍 가운데 ① 주민등록 인구 비가 1.05 이하(±5% 안), ② 주민 10만 명당 질문 밀도 비가 4배 이상인 쌍. 밀도 비가 큰 순으로 정리해 상위 8쌍을 <code>data/audition.json</code>에 남긴다. 예: 구미 402,750명·61개(15.15개) vs 성북 420,278명·4개(0.95개) = 15.9배, 차이 17,528명(4.4%).</li>
+      <li><b>이상 빈칸</b> — 75개 동네 가운데 <b>60곳 이상</b>이 묻는 업종인데 특정 동네 <code>leaves</code>에 없는 경우. 그 동네와 주민 수가 가장 가까우면서 그 업종이 <b>공개된</b> 동네를 1:1 상대로 붙인다. 보급률이 높은 순, 인구 차가 작은 순으로 상위 10건. 예: 치과 73/75 — 도봉 297,061명에는 없고, 1,088명(0.4%) 많은 신촌 298,149명에는 있다.</li>
+      <li><b>주간 반전</b> — 이번 주 <code>published</code>가 거짓에서 참으로 바뀐 (동네·업종)마다, 75곳의 모든 상대와 지난주 판정과 이번 주 판정을 각각 계산해 승자가 바뀐 상대를 센다. {{ w.label }}에는 <b>{{ actx.weekly_flips_total }}건</b> — 모두 산본(군포시) × 비뇨의학과가 공개되며 바뀐 것이다. 가장 인구가 가까운 상대는 상무지구: 지난주 상무지구 승 3 : 5 → 이번 주 산본 승 4 : 0.</li>
+    </ul>
+  </section>
+
+  <section class="reg-sec" id="what">
+    <h2 class="h-sec">2. 무엇을 셌나</h2>
     <dl class="defs">
-      <div><dt>AI 질문 불균형 지수 <span class="dn">{{ pop.national_density }}</span></dt><dd><b>(그 동네의 GenRank.com 지역 지수 업종 수 ÷ 그 동네 주민등록 인구) × 100,000</b> — 주민 10만 명당 질문 업종 수. 예: 성북구 {{ seongbuk.count }} ÷ {{ seongbuk.population|comma }} × 100,000 = <b>{{ seongbuk.density }}개</b>, 강남구 {{ gangnam.count }} ÷ {{ gangnam.population|comma }} × 100,000 = <b>{{ gangnam.density }}개</b> ({{ (gangnam.density / seongbuk.density)|round(1) }}배).</dd></div>
-      <div><dt>전국 기준선 <span class="dn">{{ pop.national_density }}</span></dt><dd>전체 질문 쌍 {{ s.pairs|comma }} ÷ 전국 주민등록 인구 {{ pop.national_pop|comma }}명 × 100,000 = {{ pop.national_density }}개. 75개 동네 가운데 {{ pop.below_national }}곳(서울 25개 구 가운데 {{ pop.seoul_below_national }}곳)이 기준선보다 낮다. 서울 기준선은 {{ pop.seoul_pairs }}쌍 ÷ 서울 25개 구 {{ pop.seoul_pop|comma }}명 × 100,000 = {{ pop.seoul_density }}개, 75개 동네 지수의 산술평균은 {{ pop.mean_density }}개다.</dd></div>
-      <div><dt>기대 대비 부족 <span class="dn">−</span></dt><dd>(그 동네 인구 × {{ pop.national_density }} ÷ 100,000) − 실제 질문 업종 수. 성북구는 기준선이면 {{ seongbuk.expected }}개여야 하는데 실제 {{ seongbuk.count }}개 — <b>{{ seongbuk.deficit }}개 부족</b>. <a href="{{ root }}#blindspots">가장 얇은 10곳</a>은 이 지수가 낮은 순이다.</dd></div>
-      <div><dt>동네 ↔ 행정구역 대응</dt><dd>분모는 GenRank 동네의 공식 행정구역 이름(<code>name_ko</code>)과 같은 시군구의 인구다. ① 서울 25개 구·광역시·도는 그 자치구·시도 인구. ② 동탄(화성시)·일산(고양시)·분당(성남시 분당구)·송도(연수구)·서면(부산진구)·둔산(대전 서구)·상무(광주 서구)는 GenRank이 밝힌 행정구역 인구를 쓴다. ③ 2026년 행정통합으로 전남광주통합특별시가 출범해 CSV에 광주광역시 시도 줄이 없다 — ‘광주광역시’ 동네는 광주 지역 5개 구(동·서·남·북·광산구) 합 {{ gwangju.population|comma }}명, 전남 목포·여수·순천은 통합시 산하 줄을 썼다.</dd></div>
-      <div><dt>동네 75곳 인구 합의 한계</dt><dd>광역시와 그 안의 구(부산↔해운대·부산진, 대구↔수성, 대전↔서구, 인천↔연수·부평, 광주↔서구)가 함께 들어 있어 인구를 단순 합하면 {{ 44022655|comma }}명으로 중복이 생긴다. 그래서 전국 기준선의 분모는 중복 없는 전국 주민등록 인구 {{ pop.national_pop|comma }}명을 썼다. 업종 페이지의 ‘안 묻는 동네 인구 합’만 단순 합이며 그렇게 밝혔다.</dd></div>
+      <div><dt>동네 <span class="dn">{{ s.regions }}</span></dt><dd><code>/regions</code> 응답의 84개 지역 가운데 <code>leaves</code>(질문 쌍)가 하나 이상 있는 곳. 광역 8곳(대구·부산·대전·광주·인천·울산·세종·제주)과 시군구 67곳(서울 25개 구 포함)이다.</dd></div>
+      <div><dt>업종 <span class="dn">{{ s.industries }}</span></dt><dd><code>/regions</code>의 모든 <code>leaves[].key</code>를 합친 것. <code>/categories</code>의 분류 이름을 붙였다. 하위 분류를 거느린 중간 분류라도 지역 질문을 갖고 있으면(법률 서비스, 식당) 한 업종으로 셌다.</dd></div>
+      <div><dt>(동네·업종) 쌍 <span class="dn">{{ s.pairs|comma }}</span></dt><dd><code>leaves</code> 개수의 합. 쌍마다 지역 질문이 하나씩 있고, 주소는 <code>{업종 key}--{동네 slug}</code> 꼴이다(예: <code>services-beauty-hair--seoul-gangnam</code>).</dd></div>
+      <div><dt>발행 기준 통과 <span class="dn">{{ s.published|comma }}</span></dt><dd>쌍마다 붙은 <code>published</code>가 <code>true</code>인 것. {{ w.label }} 기준 {{ s.unpublished }}쌍이 아직 미통과다 — {{ unpub_sentence }}</dd></div>
+      <div><dt>질문 원문 <span class="dn">{{ qtext_n }}쌍</span></dt><dd>대표 대진에 나오는 쌍의 실제 질문 문장을 GenRank.com <code>/categories/{key}/questions?region_id={slug}</code>로 받아 <code>data/raw/q_{key}__{slug}.json</code>에 저장했다. 영수증에는 이 원문만 그대로 인용하고, 원문을 받지 않은 쌍은 질문 페이지 링크만 건다(지어낸 문장 없음).</dd></div>
+      <div><dt>주민등록 인구</dt><dd>행정안전부 주민등록 인구통계 월간현황(시군구 이상, 2026년 11월 말일 {{ pop.source.as_of }}) — <a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr</a> · <code>data/population.json</code> · 원문 <code>data/raw/mois_population_2026-11.csv</code>. 전국 {{ pop.national_pop|comma }}명. ‘광주광역시’는 2026년 행정통합 뒤 광주 지역 5개 구 합을 썼고, 동탄·일산·분당·송도·서면·둔산·상무지구는 GenRank.com이 밝힌 행정구역 인구다.</dd></div>
+      <div><dt>전국 기준선 <span class="dn">{{ pop.national_density }}</span></dt><dd>전체 질문 쌍 {{ s.pairs|comma }} ÷ 전국 주민등록 인구 {{ pop.national_pop|comma }}명 × 100,000 = {{ pop.national_density }}개. 75개 동네 중 {{ pop.below_national }}곳(서울 25개 구 중 {{ pop.seoul_below_national }}곳)이 기준선 미만이다. 서울 기준선 {{ pop.seoul_density }}개, 75곳 산술평균 {{ pop.mean_density }}개.</dd></div>
     </dl>
-    <p class="note">인구는 주민등록 인구(거주자 + 거주불명자 + 재외국민, 외국인 제외)이고 기준일은 {{ pop.source.as_of }}으로 GenRank 측정일({{ w.start }})과 약 한 달 차이가 난다. 질문 업종 수는 업종 크기로 가중하지 않은 단순 개수다. 위치 찾기는 75개 동네 중심 좌표까지의 직선거리로 가장 가까운 곳을 고르는 것이지 행정경계 판정이 아니다.</p>
   </section>
 
   <section class="reg-sec" id="api">
@@ -53,33 +52,33 @@
       <thead><tr><th scope="col">경로</th><th scope="col">파라미터</th><th scope="col">무엇을 가져왔나</th></tr></thead>
       <tbody>
         <tr><td><code>GET /api/v2/runs</code></td><td><code>language=ko&amp;scope=regional&amp;weeks=12</code></td><td>완료된 최신 측정 주 <code>week_start</code>와 문항 수 — 이 화면의 ‘측정 주’</td></tr>
-        <tr><td><code>GET /api/v2/regions</code></td><td><code>language=ko</code></td><td>{{ s.regions }}개 동네와 (동네·업종) 쌍 {{ s.pairs|comma }}개, <code>published</code>·<code>weeks_measured</code></td></tr>
-        <tr><td><code>GET /api/v2/categories</code></td><td><code>language=ko&amp;limit=1000</code></td><td>분류 622개의 이름·레벨·상위 분류 — 업종 91개의 이름과 분야(16개 묶음) 매핑</td></tr>
-        <tr><td><code>GET /api/v2/models</code></td><td><code>language=ko&amp;scope=regional</code></td><td>지역 패널 {{ m.models|length }}곳의 이름과 가중치</td></tr>
+        <tr><td><code>GET /api/v2/regions</code></td><td><code>language=ko</code></td><td>{{ s.regions }}개 동네와 (동네·업종) 쌍 {{ s.pairs|comma }}개, <code>published</code>·<code>weeks_measured</code> — 라운드 1·3·4의 근거</td></tr>
+        <tr><td><code>GET /api/v2/categories</code></td><td><code>language=ko&amp;limit=1000</code></td><td>분류 622개의 이름·레벨·상위 분류 — 업종 91개의 이름과 분야(16개 묶음)</td></tr>
+        <tr><td><code>GET /api/v2/models</code></td><td><code>language=ko&amp;scope=regional</code> (+ <code>scope=national</code>)</td><td>지역 패널 {{ m.models|length }}곳의 이름과 가중치 — 보드 아래 ‘심사위원단’</td></tr>
         <tr><td><code>GET /api/v2/methodology</code></td><td><code>language=ko</code></td><td>방법론 현재 버전 v{{ m.methodology.version }}</td></tr>
-        <tr><td><code>GET /api/v2/categories/{key}/questions</code></td><td><code>language=ko&amp;region_id={slug}</code></td><td>질문 문장 꼴 확인용 샘플 5회 — ‘강남 미용실 추천해 줘’처럼 지역 질문이 <code>{{ '{동네}' }} {{ '{업종}' }} 추천해 줘</code> 꼴인 것을 확인해 제안 초안에 반영</td></tr>
+        <tr><td><code>GET /api/v2/categories/{key}/questions</code></td><td><code>language=ko&amp;region_id={slug}</code></td><td>대표 대진의 실제 질문 문장·발행 기준(<code>gate.models_agreeing</code>, <code>gate.entities</code>) — {{ qtext_n }}쌍</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="note">{{ SNAPSHOT_DATE }}에 마지막으로 받았다(개발 트랙 한도: 분당 10건, 하루 100건, 일요일). 응답 원문은 저장소 <code>data/raw/</code>에, 주차 스냅샷은 <code>data/snapshot/{{ w.start }}/</code>에 있다. 사이트는 저장본으로만 빌드되고 런타임에 GenRank.com API를 부르지 않는다 — 브라우저에도 키가 가지 않는다. API 문서: <a href="https://www.genrank.com/api/v2/docs.md" rel="noopener">genrank.com/api/v2/docs.md</a>.</p>
+    <p class="note">응답 원문은 <code>data/raw/</code>, 주차 스냅샷은 <code>data/snapshot/{{ w.start }}/</code>. 사이트는 저장본으로만 빌드되고 런타임에 GenRank.com API를 부르지 않는다 — 브라우저에도 키가 가지 않는다. API 문서: <a href="https://www.genrank.com/api/v2/docs.md" rel="noopener">genrank.com/api/v2/docs.md</a>.</p>
   </section>
 
   <section class="reg-sec" id="links">
     <h2 class="h-sec">4. GenRank.com 원문 주소 규칙 — 화면의 모든 수치에 원문 링크</h2>
-    <p class="sec-lede">데이터를 보여 주는 곳마다 그 데이터가 나온 GenRank.com 페이지로 가는 링크를 단다. 아래 주소 꼴은 {{ SNAPSHOT_DATE }}에 실제로 열어 확인했다. 측정 중인 (동네·업종) 쌍만 질문·지역 결과 페이지가 열리고, 없는 쌍은 404이므로 업종 지수·지역 지수·질문 제안으로 연결한다.</p>
+    <p class="sec-lede">동네·업종·데이터 항목 옆에는 그 데이터가 나온 GenRank.com 페이지로 가는 링크를 단다. 측정 중인 (동네·업종) 쌍만 질문·지역 결과 페이지가 열리고, 공개 질문이 없는 쌍은 <code>/q/</code>·<code>/c/{업종}/r/{동네}</code>를 링크하지 않는다(404가 되기 때문). 대신 지역 지수·업종 지수·질문 제안으로 연결한다.</p>
     <div class="tbl-wrap">
     <table class="tbl">
       <thead><tr><th scope="col">데이터</th><th scope="col">GenRank.com 원문 주소</th><th scope="col">예</th></tr></thead>
       <tbody>
-        <tr><th scope="row">동네 지역 지수</th><td><code>/ko-kr/r/{동네 slug}</code></td><td><a href="https://www.genrank.com/ko-kr/r/seoul-seongbuk" target="_blank" rel="noopener">/ko-kr/r/seoul-seongbuk ↗</a></td></tr>
-        <tr><th scope="row">업종 지수</th><td><code>/ko-kr/c/{업종 key}</code></td><td><a href="https://www.genrank.com/ko-kr/c/services-beauty-hair" target="_blank" rel="noopener">/ko-kr/c/services-beauty-hair ↗</a></td></tr>
-        <tr><th scope="row">동네×업종 지역 결과</th><td><code>/ko-kr/c/{업종 key}/r/{동네 slug}</code></td><td><a href="https://www.genrank.com/ko-kr/c/services-beauty-hair/r/seoul-gangnam" target="_blank" rel="noopener">/ko-kr/c/services-beauty-hair/r/seoul-gangnam ↗</a></td></tr>
-        <tr><th scope="row">질문 원문</th><td><code>/ko-kr/q/{업종 key}--{동네 slug}</code></td><td><a href="https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-gangnam" target="_blank" rel="noopener">/ko-kr/q/services-beauty-hair--seoul-gangnam ↗</a></td></tr>
-        <tr><th scope="row">질문 제안</th><td><code>/ko-kr/proposals</code></td><td><a href="https://www.genrank.com/ko-kr/proposals" target="_blank" rel="noopener">/ko-kr/proposals ↗</a></td></tr>
+        <tr><th scope="row">동네 지역 지수</th><td><code>/ko-kr/r/{동네 slug}</code></td><td><a href="https://www.genrank.com/ko-kr/r/seoul-seongbuk" target="_blank" rel="noopener">/ko-kr/r/seoul-seongbuk</a></td></tr>
+        <tr><th scope="row">업종 지수</th><td><code>/ko-kr/c/{업종 key}</code></td><td><a href="https://www.genrank.com/ko-kr/c/services-beauty-hair" target="_blank" rel="noopener">/ko-kr/c/services-beauty-hair</a></td></tr>
+        <tr><th scope="row">동네×업종 지역 결과</th><td><code>/ko-kr/c/{업종 key}/r/{동네 slug}</code></td><td><a href="https://www.genrank.com/ko-kr/c/services-beauty-hair/r/seoul-gangnam" target="_blank" rel="noopener">/ko-kr/c/services-beauty-hair/r/seoul-gangnam</a></td></tr>
+        <tr><th scope="row">질문 원문</th><td><code>/ko-kr/q/{업종 key}--{동네 slug}</code></td><td><a href="https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-gangnam" target="_blank" rel="noopener">/ko-kr/q/services-beauty-hair--seoul-gangnam</a></td></tr>
+        <tr><th scope="row">질문 제안</th><td><code>/ko-kr/proposals</code></td><td><a href="https://www.genrank.com/ko-kr/proposals" target="_blank" rel="noopener">/ko-kr/proposals</a></td></tr>
       </tbody>
     </table>
     </div>
-    <p class="note">첫 화면의 동네 75곳 목록·업종 91개 목록에도 줄마다 <b>GenRank↗</b> 링크가 붙어 있고, 동네 75장·업종 91장·매트릭스에도 각각 원문 링크가 있다.</p>
+    <p class="note">대표 판정서 {{ feat_cards|length }}장의 모든 딥링크와 동네 {{ s.regions }}곳·업종 {{ s.industries }}개 원문 링크는 배포 뒤 실제 주소로 HTTP 응답을 확인해 <code>docs/validation.json</code>에 결과를 남긴다. 첫 화면 ‘동네·업종 도감’의 각 줄에도 GenRank 원문 링크가 붙어 있다.</p>
   </section>
 
   <section class="reg-sec" id="week">
@@ -96,39 +95,35 @@
     </table>
     </div>
     <p class="note">{{ w.label }} 측정은 {{ completed_kst }}에 완료됐다(completed_at {{ w.completed_at }}). 방법론 v{{ m.methodology.version }}({{ m.methodology.effective_from }}부터) · 지역 패널 {{ m.models|length }}곳: {% for mm in m.models %}{{ mm.name }} {{ (mm.weight * 100)|round(0)|int }}%{% if not loop.last %} · {% endif %}{% endfor %}.</p>
-
     {% if week_diff.has_prev %}
     <h3 class="h-sub">이번 주 변경 — {{ week_diff.prev_label }} → {{ w.label }}</h3>
-    <ul class="diff-list">
-      <li>발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍 ({% if week_diff.published_delta >= 0 %}+{% endif %}{{ week_diff.published_delta }}). 새로 통과 {{ week_diff.newly_published_n }}쌍, 미통과로 돌아간 {{ week_diff.newly_unpublished_n }}쌍.</li>
-      <li>새로 통과한 업종: {% for x in week_diff.newly_by_industry %}{{ x.name }} {{ x.n }}{% if x.n == 1 and x.where %} ({{ x.where }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}.</li>
-      <li>/runs 지역 문항 {{ week_diff.prev_total|comma }} → {{ w.questions_total|comma }}.</li>
-      <li>비교 원본은 <code>data/snapshot/{{ week_diff.prev_start }}/snapshot.json</code>과 <code>data/snapshot/{{ w.start }}/snapshot.json</code> — 둘 다 응답 그대로 남긴 실제 스냅샷이다.</li>
+    <ul class="rules rules-lg">
+      <li>발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍 ({% if week_diff.published_delta >= 0 %}+{% endif %}{{ week_diff.published_delta }}). 새로 문 연 질문 {{ week_diff.newly_published_n }}쌍, 닫힌 질문 {{ week_diff.newly_unpublished_n }}쌍.</li>
+      <li>새로 문 연 질문(업종별): {% for x in week_diff.newly_by_industry %}{{ x.name }} {{ x.n }}곳{% if x.n == 1 and x.where %} ({{ x.where }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}.</li>
+      <li>측정 주차 {{ week_diff.wm_changed_n }}쌍이 {{ week_diff.wm_from }}주 → {{ week_diff.wm_changed_to[0].after }}주 · 이번 주 새로 열려 판정이 뒤집힌 대진 {{ actx.weekly_flips_total }}건(모두 산본 × 비뇨의학과).</li>
+      <li>비교 원본: <code>data/snapshot/{{ week_diff.prev_start }}/snapshot.json</code> → <code>data/snapshot/{{ w.start }}/snapshot.json</code> · <a href="{{ root }}data/audition.json">data/audition.json</a>.</li>
     </ul>
     {% endif %}
   </section>
 
   <section class="reg-sec" id="states">
     <h2 class="h-sec">6. 빈 결과 · 느린 응답 · 오류를 화면에서 알리는 방법</h2>
-    <p class="sec-lede">정적 사이트라 평소에는 GenRank.com API를 부르지 않는다. 대신 빌드할 때 데이터를 점검하고(<code>docs/status.json</code>), 브라우저가 접속할 때마다 그 상태 파일을 한 번 읽어 지연·실패를 감지한다. 아래 표의 모든 상태는 <code>src/app.js</code>의 한 함수 <code>UIState.panel(kind, …)</code>로 같은 모양의 안내 상자를 그리고, 요소에 <code>data-state="empty|notfound|gps-denied|gps-unavailable|gps-timeout|gps-unsupported|gps-outside|slow|error|ok"</code>를 붙인다.</p>
+    <p class="sec-lede">정적 사이트라 평소에는 GenRank.com API를 부르지 않는다. 대신 빌드할 때 데이터를 점검하고(<code>docs/status.json</code>), 브라우저가 접속할 때마다 그 상태 파일을 한 번 읽어 지연·실패를 감지한다. 아래 상태는 모두 <code>src/app.js</code>의 한 함수 <code>UIState</code>로 같은 모양의 안내 상자(<code>data-state</code>)로 그리고, 보드에는 <code>data-verdict="a|b|draw"</code>·<code>data-serial</code>이 붙는다.</p>
     <div class="tbl-wrap">
     <table class="tbl tbl-states">
       <thead><tr><th scope="col">상황</th><th scope="col">화면에 보이는 것</th><th scope="col">어디서 처리하나</th></tr></thead>
       <tbody>
         <tr><th scope="row">모든 점검 통과</th><td>머리말 아래 초록 띠 “데이터 상태 정상 · {{ w.label }} 스냅샷 · 점검 시각 · 항목 {{ status.checks_ok }}/{{ status.checks_total }} 통과”</td><td><code>scripts/build.py</code> 점검 → <code>docs/status.json</code></td></tr>
-        <tr><th scope="row">빌드 점검 실패<br>(동네·업종 수, 쌍 합계, 인구 75곳 결합, 측정 완료, 직전 스냅샷 등)</th><td>모든 페이지 맨 위 띠가 붉게 바뀌고 “데이터 점검 실패 N건 — 실패 항목 · 화면은 마지막 스냅샷으로 표시 중”</td><td><code>scripts/build.py</code> → 모든 템플릿의 <code>#status-strip</code></td></tr>
+        <tr><th scope="row">빌드 점검 실패<br>(동네·업종 수, 쌍 합계, 인구 75곳 결합, 측정 완료, 직전 스냅샷, 오디션 대진 등)</th><td>모든 페이지 맨 위 띠가 붉게 바뀌고 “데이터 점검 실패 N건 — 실패 항목 · 화면은 마지막 스냅샷으로 표시 중”</td><td><code>scripts/build.py</code> → 모든 템플릿의 <code>#status-strip</code></td></tr>
         <tr><th scope="row">주간 수집 API 오류</th><td>수집 실패 시각·경로·오류 문구가 같은 띠에 뜬다. <code>data/snapshot/fetch_error.json</code>이 남고, 다음 빌드가 그 내용을 읽는다</td><td><code>scripts/fetch.py</code>의 429/503 Retry-After 재시도·실패 기록</td></tr>
-        <tr><th scope="row">status.json 요청 실패<br>(네트워크 끊김, HTTP 4xx/5xx)</th><td>“상태 확인 실패(… ) — 화면은 저장본({{ w.label }})으로 동작합니다. [다시 확인]” 버튼</td><td><code>src/app.js</code> 상태 확인(<code>fetch</code> 실패 → <code>.catch</code>)</td></tr>
-        <tr><th scope="row">응답이 4초를 넘김</th><td>1.5초 뒤 “느린 응답 — 저장본으로 계속 표시 중”, 4초 뒤 요청을 끊고 “느린 응답(4초 초과) … [다시 확인]”</td><td><code>src/app.js</code> <code>AbortController</code> + 타이머 · <code>data-state="slow"</code></td></tr>
-        <tr><th scope="row">이름 검색 결과 없음<br>(빈 결과)</th><td>‘ㅇㅇ’와 맞는 동네·업종이 없습니다. 이름의 일부만 넣어 보세요 — 예: ‘성북’, ‘미용’, ‘강남’.</td><td><code>src/app.js</code> <code>UIState.panel("empty", …)</code> · <code>data-state="empty"</code></td></tr>
-        <tr><th scope="row">주소의 동네·업종 이름이 잘못됨<br>(<code>?region=…&amp;industry=…</code>)</th><td>“주소에 있는 동네 ‘abc’를 찾을 수 없습니다 — 75개 동네 가운데 하나를 고르거나 아래에서 이름으로 찾아보세요.”</td><td><code>src/app.js</code> <code>UIState.panel("notfound", …)</code> · <code>data-state="notfound"</code></td></tr>
-        <tr><th scope="row">위치 권한 거부<br>(GPS)</th><td>“위치 권한이 거부됐습니다 — 브라우저 주소창의 위치 권한을 허용하거나, 위 ‘내 동네’에서 직접 고르세요.”</td><td><code>src/app.js</code> · <code>data-state="gps-denied"</code></td></tr>
-        <tr><th scope="row">위치 확인 실패·시간 초과<br>(8초) · 미지원 브라우저</th><td>“위치 확인이 8초 안에 끝나지 않았습니다 …” / “지금 위치를 확인할 수 없습니다 …” / “이 브라우저는 위치 기능을 지원하지 않습니다 …”</td><td><code>src/app.js</code> · <code>data-state="gps-timeout|gps-unavailable|gps-unsupported"</code></td></tr>
-        <tr><th scope="row">위치가 75개 동네 밖</th><td>“내 위치에서 가장 가까운 75개 동네는 ○○ (약 N km) — 75개 동네 밖입니다. 위에서 동네를 직접 골라 주세요.”</td><td><code>src/app.js</code> · <code>data-state="gps-outside"</code></td></tr>
-        <tr><th scope="row">질문이 없는 (동네·업종)</th><td>‘사각지대’ 도장과 “∅에는 ∅ 질문이 없습니다”, 제안 문장·질문 제안 링크(측정 중이면 ‘측정 중’ 도장과 질문 원문 링크)</td><td>첫 화면 10초 진단 · 동네 페이지 · <code>data-state="hole|measured"</code></td></tr>
-        <tr><th scope="row">진단서 PNG 저장을 막는 브라우저</th><td>“진단서 그림을 만들지 못했습니다 — 이 브라우저에서 Canvas 저장을 막았습니다. 화면을 캡처해 주세요.”</td><td><code>src/app.js</code> <code>drawDiagnosis()</code> · <code>data-state="error"</code></td></tr>
-        <tr><th scope="row">핀 저장이 막힌 브라우저<br>(사생활 보호 모드 등)</th><td>“이 브라우저에서는 저장(localStorage)이 막혀 있어 핀을 남길 수 없습니다. 주소를 복사해 두세요.”</td><td><code>src/app.js</code> <code>localStorage</code> try/catch</td></tr>
-        <tr><th scope="row">없는 주소 (404)</th><td>“그런 동네는 없습니다” + 동네·업종 목록·첫 화면으로 가는 버튼</td><td><code>templates/404.html</code></td></tr>
+        <tr><th scope="row">status.json 요청 실패 / 응답 4초 초과</th><td>“상태 확인 실패(HTTP 500/네트워크 오류) — 화면은 저장본({{ w.label }})으로 동작합니다. [다시 확인]” · 1.5초 뒤 “응답이 느립니다”, 4초에 끊고 “4초 넘게 응답 없음”</td><td><code>src/app.js</code> 상태 확인 <code>fetch</code> + <code>AbortController</code> · <code>data-state="slow|error"</code></td></tr>
+        <tr><th scope="row">이름 검색 결과 없음 (빈 결과)</th><td>“‘ㅇㅇ’와 맞는 동네·업종이 없습니다. 이름의 일부만 넣어 보세요 — 예: ‘성북’, ‘미용’, ‘목동’.” + [검색 지우기]</td><td><code>UIState.panelHTML("empty", …)</code> · <code>data-state="empty"</code></td></tr>
+        <tr><th scope="row">주소의 동네·업종 이름이 잘못됨<br>(<code>?industry=…&amp;a=…&amp;b=…</code>)</th><td>“주소에 있는 동네 A ‘abc’를 찾을 수 없습니다 — 91개 업종·75개 동네 가운데 하나를 고르거나 아래에서 이름으로 찾아보세요. 지금은 기본 대진(성북 vs 목동, 미용실)으로 판정을 보여 드립니다.”</td><td><code>UIState.fill(…, "notfound", …)</code> · <code>data-state="notfound"</code></td></tr>
+        <tr><th scope="row">A와 B에 같은 동네를 고름</th><td>“A와 B에 같은 동네가 골라졌습니다 — 서로 다른 두 동네를 골라야 1:1 판정이 됩니다.”</td><td><code>UIState.fill(…, "empty", …)</code></td></tr>
+        <tr><th scope="row">위치 권한 거부 · 실패 · 8초 초과 · 미지원 · 75곳 밖</th><td>“위치 권한이 거부됐습니다 …” / “위치 확인이 8초 안에 끝나지 않았습니다 …” / “지금 위치를 확인할 수 없습니다 …” / “이 브라우저는 위치 기능을 지원하지 않습니다 …” / “내 위치에서 가장 가까운 75개 동네는 ○○ (약 N km) — 75개 동네 밖입니다”</td><td><code>UIState.line(…, "gps-denied|gps-unavailable|gps-timeout|gps-unsupported|gps-outside", …)</code></td></tr>
+        <tr><th scope="row">영수증 PNG 저장 실패</th><td>“영수증 그림을 만들지 못했습니다 — 화면을 캡처해 주세요”</td><td><code>drawReceiptCanvas()</code> · <code>data-state="error"</code></td></tr>
+        <tr><th scope="row">워치리스트 저장이 막힌 브라우저(localStorage 차단)</th><td>“이 브라우저에서는 저장(localStorage)이 막혀 있어 워치리스트를 남길 수 없습니다. [결과 주소 복사]로 주소를 보관하세요.”</td><td><code>src/app.js</code> <code>localStorage</code> try/catch</td></tr>
+        <tr><th scope="row">없는 주소 (404)</th><td>“그런 페이지는 없습니다” + 첫 화면·동네·업종 링크</td><td><code>templates/404.html</code></td></tr>
       </tbody>
     </table>
     </div>
@@ -140,38 +135,37 @@
     <ul class="checks checks-lg">
       {% for c in status.checks %}<li class="{{ 'ok' if c.ok else 'bad' }}"><span class="chk">{{ '통과' if c.ok else '실패' }}</span><b>{{ c.label }}</b><small>{{ c.detail }}</small></li>{% endfor %}
     </ul>
-    <p class="note">점검 결과 원문: <a href="{{ root }}status.json">status.json</a> · 주간 비교 원문: <a href="{{ root }}data/week-diff.json">data/week-diff.json</a> · 스냅샷: <code>data/snapshot/{{ w.start }}/snapshot.json</code>, <code>meta.json</code>.</p>
+    <p class="note">점검 결과 원문: <a href="{{ root }}status.json">status.json</a> · 오디션 계산표: <a href="{{ root }}data/audition.json">data/audition.json</a> · 주간 비교: <a href="{{ root }}data/week-diff.json">data/week-diff.json</a> · 스냅샷: <code>data/snapshot/{{ w.start }}/snapshot.json</code>.</p>
   </section>
 
   <section class="reg-sec" id="limits">
     <h2 class="h-sec">8. 알아 둘 것</h2>
     <ul class="rules rules-lg">
-      <li><b>순위를 다시 그리지 않는다.</b> GenRank.com이 발표한 지역 순위·점수·브랜드 이름은 이 사이트에 없다. 질문이 있는지 없는지만 본다.</li>
-      <li><b>인구 기준일이 한 달 다르다.</b> GenRank.com 지역 지수는 {{ w.start }} 측정({{ w.label }}), 인구는 행정안전부 {{ pop.source.as_of_label }}({{ pop.source.as_of }}) 기준이다. 주민등록 인구는 거주자·거주불명자·재외국민을 포함하고 외국인은 뺀다. 주민 10만 명당 질문 수는 업종 규모로 가중하지 않은 단순 개수다.</li>
+      <li><b>순위를 다시 그리지 않는다.</b> GenRank.com이 발표한 지역 순위·점수·브랜드 이름은 이 사이트에 없다. 질문의 공개 여부와 발행 기준, 인구만 본다.</li>
+      <li><b>인구 기준일이 한 달 다르다.</b> GenRank.com 지역 지수는 {{ w.start }} 측정({{ w.label }}), 인구는 행정안전부 {{ pop.source.as_of_label }}({{ pop.source.as_of }}) 기준이다. 주민등록 인구는 거주자·거주불명자·재외국민을 포함하고 외국인은 뺀다. 질문 밀도는 업종 규모로 가중하지 않은 단순 개수다.</li>
       <li><b>‘광주광역시’ 인구는 5개 구 합이다.</b> 2026년 전남광주통합특별시 출범으로 광주광역시 시도 줄이 없어 동·서·남·북·광산구 인구를 합해 분모로 썼다.</li>
-      <li><b>위치 찾기는 직선거리다.</b> 75개 동네 중심 좌표(OpenStreetMap Nominatim)까지의 직선거리로 가장 가까운 동네를 고를 뿐, 행정경계 판정이나 도로 이동시간이 아니다.</li>
+      <li><b>위치 찾기는 직선거리다.</b> 75개 동네 중심 좌표(OpenStreetMap Nominatim)까지의 직선거리로 가장 가까운 동네를 A로 고를 뿐, 행정경계 판정이나 도로 이동시간이 아니다.</li>
       <li><b>세는 대상이 다른 숫자가 하나 있다.</b> <code>/runs</code>가 알린 {{ w.label }} 지역 문항 수는 {{ w.questions_total|comma }}개, <code>/regions</code>가 나열한 쌍은 {{ s.pairs|comma }}개다. 화면의 모든 집계는 뒤의 {{ s.pairs|comma }}쌍으로 한다.</li>
-      <li><b>발행 기준 미통과 {{ s.unpublished }}쌍.</b> {{ unpub_sentence }}</li>
-      <li><b>구멍은 비판이 아니다.</b> ‘빠진 업종’은 GenRank.com이 아직 그 동네에 그 업종의 질문을 두지 않았다는 뜻일 뿐, 수요가 없다는 뜻도, GenRank.com이 잘못했다는 뜻도 아니다. 그래서 화면마다 질문 제안으로 가는 길을 붙였다.</li>
-      <li><b>지도는 도식이다.</b> 실제 행정구역 경계 데이터를 쓰지 않았다. 75개 동네를 실제 위치에 가깝게 늘어놓은 타일 지도이며, 면적·거리·경계를 정확히 나타내지 않는다.</li>
-      <li><b>AI 추천은 품질·판매 순위가 아니다.</b> GenRank.com은 AI {{ m.models|length }}곳이 답에서 이름을 부른 횟수를 집계한다. 이 사이트는 그 집계를 인용하지도 않는다.</li>
-      <li><b>개인 저장은 브라우저 안에만.</b> 핀·마지막 방문 기록은 <code>localStorage</code>에만 저장하고 서버로 보내지 않는다. 캘린더 파일(.ics)도 브라우저에서 만들어 내려받는다.</li>
+      <li><b>발행 기준 미통과 {{ s.unpublished }}쌍.</b> {{ unpub_sentence }} 이 쌍은 1라운드에서 ‘공개 전(1)’로 센다.</li>
+      <li><b>대진 판정은 의사결정 보조다.</b> 질문이 없다는 것은 GenRank.com이 그 동네에 그 업종의 질문을 두지 않았다는 뜻일 뿐, 수요·매출·품질에 대한 판단이 아니다. 그래서 질문이 없는 쪽 A에는 질문 제안 문장과 GenRank.com 제안 링크를 붙였다.</li>
+      <li><b>AI 추천은 품질·판매 순위가 아니다.</b> GenRank.com은 AI {{ m.models|length }}곳이 답에서 이름을 부른 횟수를 집계한다.</li>
+      <li><b>개인 저장은 브라우저 안에만.</b> 워치리스트·영수증 보관함은 <code>localStorage</code>에만 저장하고 서버로 보내지 않는다. 캘린더 파일(.ics)과 영수증 PNG도 브라우저에서 만들어 내려받는다.</li>
     </ul>
   </section>
 
   <section class="reg-sec" id="update">
     <h2 class="h-sec">9. 주간 자동 갱신</h2>
-    <p>매주 월요일 06:00 KST에 GitHub Actions(<code>.github/workflows/weekly.yml</code>, cron <code>0 21 * * 0</code>)가 <code>/runs?language=ko&amp;scope=regional</code>로 새로 완료된 주가 있는지 확인하고, 있으면 <code>scripts/fetch.py</code> → <code>scripts/build.py</code>를 차례로 돌려 <code>data/snapshot/&lt;week_start&gt;/</code>와 사이트를 다시 만들어 커밋한다. 저장소 시크릿에 <code>GENRANK_API_KEY</code>가 없으면 이 작업은 조용히 건너뛴다. 다음 갱신 예정: <b>{{ next_update.label }}</b> (측정 주 {{ next_update.week_start }}).</p>
-    <p class="note">응답은 <code>ETag</code>·<code>If-None-Match</code>로 다시 받는다(바뀐 것이 없으면 304). 키는 저장소에 없다 — 스크립트는 환경변수 <code>GENRANK_API_KEY</code>에서만 읽고, 사이트는 저장본 JSON으로만 빌드된다. 지난주 스냅샷(<code>data/snapshot/{{ week_diff.prev_start if week_diff.has_prev else '—' }}</code>)을 지우지 않고 남겨 두어 매주 자동으로 비교한다.</p>
+    <p>매주 월요일 06:00 KST에 GitHub Actions(<code>.github/workflows/weekly.yml</code>, cron <code>0 21 * * 0</code>)가 <code>/runs?language=ko&amp;scope=regional</code>로 새로 완료된 주가 있는지 확인하고, 있으면 <code>scripts/fetch.py</code> → <code>scripts/build.py</code>를 차례로 돌려 <code>data/snapshot/&lt;week_start&gt;/</code>와 사이트를 다시 만들어 커밋한다. 새 측정 주가 들어오면 모든 대진의 4라운드(이번 주 새로 열림)와 <code>data/audition.json</code>이 다시 계산된다. 저장소 시크릿에 <code>GENRANK_API_KEY</code>가 없으면 이 작업은 조용히 건너뛴다. 다음 갱신 예정: <b>{{ next_update.label }}</b> (측정 주 {{ next_update.week_start }}).</p>
+    <p class="note">응답은 <code>ETag</code>·<code>If-None-Match</code>로 다시 받는다(바뀐 것이 없으면 304). 키는 저장소에 없다 — 스크립트는 환경변수 <code>GENRANK_API_KEY</code>에서만 읽고, 사이트는 저장본 JSON으로만 빌드된다.</p>
   </section>
 
   <section class="reg-sec" id="made">
     <h2 class="h-sec">10. 만든 사람, AI, 라이선스</h2>
     <ul class="rules rules-lg">
       <li><b>기획·검수·제출</b>: 하재언 (GenRank.com 개발·영상 공모전 2027 개발 트랙, 참가번호 0755)</li>
-      <li><b>코드·문안 초안</b>: AI 어시스턴트 Pickle(Anthropic Claude 기반)이 작성하고 사람이 검토했다. 데이터 수집 스크립트, 정적 사이트 생성기, 문장 초안이 해당한다.</li>
-      <li><b>데이터</b>: GenRank.com API v2 응답, 행정안전부 주민등록 인구통계({{ pop.source.as_of_label }}), OpenStreetMap Nominatim 좌표(© OpenStreetMap contributors, ODbL 1.0). 사이트 화면을 긁어오지 않았고, 공개 API·공개 파일만 썼다.</li>
-      <li><b>글꼴</b>: Noto Serif KR · Noto Sans KR — SIL Open Font License 1.1 (<code>fonts-src/OFL-*.txt</code>). 사이트에는 쓰인 글자만 잘라낸 woff2로 싣는다.</li>
+      <li><b>코드·문안 초안</b>: AI 어시스턴트 Pickle(Anthropic Claude 기반)이 작성하고 사람이 검토했다.</li>
+      <li><b>데이터</b>: GenRank.com API v2 응답, 행정안전부 주민등록 인구통계({{ pop.source.as_of_label }}), OpenStreetMap Nominatim 좌표(© OpenStreetMap contributors, ODbL 1.0).</li>
+      <li><b>글꼴</b>: Noto Serif KR · Noto Sans KR — SIL Open Font License 1.1 (<code>fonts-src/OFL-*.txt</code>).</li>
       <li><b>코드</b>: MIT (<code>LICENSE</code>). 데이터의 권리는 GenRank.com에 있고, <a href="https://www.genrank.com/terms" rel="noopener">이용약관</a> 3조에 따라 출처를 밝혀 인용한다 — <b>출처: GenRank.com</b>.</li>
     </ul>
   </section>
