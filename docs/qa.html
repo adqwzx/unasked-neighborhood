@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA harness — 390px iframes</title>
+<body style="margin:0;background:#777">
+<div id="frames"></div>
+<script>
+var pages = ["", "r/seoul-seongbuk/", "u/services-beauty-hair/", "methodology/", "matrix/", "404.html"];
+var base = "/unasked-neighborhood/";
+var v = Date.now();
+var wrap = document.getElementById("frames");
+pages.forEach(function (p) {
+  var f = document.createElement("iframe");
+  f.width = "390"; f.height = "900";
+  f.style.cssText = "border:0;display:block;margin:0 0 8px;width:390px;background:#fff";
+  f.dataset.page = p || "home";
+  f.src = base + p + "?qa=" + v;
+  wrap.appendChild(f);
+});
+window.__qa = function () {
+  return Array.prototype.map.call(document.querySelectorAll("iframe"), function (f) {
+    var d = f.contentDocument, w = f.contentWindow;
+    if (!d) return { page: f.dataset.page, err: "no doc" };
+    var el = d.documentElement;
+    var over = [];
+    var vw = f.clientWidth;
+    Array.prototype.forEach.call(d.querySelectorAll("body *"), function (n) {
+      var r = n.getBoundingClientRect();
+      if (r.width > 0 && r.right > vw + 1) {
+        var p = n, inScroll = false;
+        while (p && p !== d.body) {
+          var cs = w.getComputedStyle(p);
+          if (cs.overflowX === "auto" || cs.overflowX === "scroll") { inScroll = true; break; }
+          p = p.parentElement;
+        }
+        if (!inScroll) over.push((n.tagName + "." + (n.className || "")).slice(0, 70) + " right=" + Math.round(r.right));
+      }
+    });
+    var pin = d.getElementById("pin-status");
+    var st = d.getElementById("status-text");
+    return {
+      page: f.dataset.page,
+      scrollW: el.scrollWidth, clientW: el.clientWidth, innerW: w.innerWidth,
+      overN: over.length, over: over.slice(0, 8),
+      status: st ? st.textContent.slice(0, 90) : "",
+      pinJs: pin ? pin.textContent.slice(0, 40) : "",
+      title: (d.title || "").slice(0, 40)
+    };
+  });
+};
+</script>
+</body>
+</html>

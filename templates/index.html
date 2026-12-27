@@ -42,8 +42,8 @@
     <div class="quick-tools">
       <button type="button" class="btn btn-ink" id="pin-toggle" aria-pressed="false">★ 핀 저장</button>
       <button type="button" class="btn btn-ghost" id="share-btn">결과 주소 복사</button>
-      <button type="button" class="btn btn-ghost" id="ics-btn">다음 갱신({{ next_update.short }}) 캘린더에 넣기</button>
-      <button type="button" class="btn btn-ghost" id="print-btn">이 진단서 인쇄</button>
+      <button type="button" class="btn btn-ghost" id="ics-btn" data-ics>다음 갱신({{ next_update.short }}) 캘린더에 넣기</button>
+      <button type="button" class="btn btn-ghost" id="print-btn" data-print>이 진단서 인쇄</button>
     </div>
     <p class="quick-status" id="pin-status" aria-live="polite">핀은 이 브라우저에만 저장됩니다. 서버로 보내지 않습니다.</p>
     <p class="quick-status" id="visit-status" aria-live="polite"></p>

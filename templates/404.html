@@ -12,7 +12,7 @@
     <a class="btn btn-ghost" href="{{ root }}#industries">업종 {{ s.industries }}개 목록</a>
   </p>
   <section class="reg-sec" id="popular">
-    <h2 class="h-sec">자주 찾는 동네</h2>
+    <h2 class="h-sec">동네 바로가기 — 서울 상위 5곳 · 하위 3곳</h2>
     <ul class="miss-list">
       {% for x in m.summaries['seoul_top'][:5] %}<li><a class="miss-main" href="{{ root }}r/{{ x.slug }}/"><span class="nm">{{ x.short }}</span><span class="cov">{{ x.count }}개 업종</span></a><a class="miss-gr" href="https://www.genrank.com/ko-kr/r/{{ x.slug }}" target="_blank" rel="noopener">GenRank↗</a></li>{% endfor %}
       {% for x in m.summaries['seoul_bottom'][-3:] %}<li><a class="miss-main" href="{{ root }}r/{{ x.slug }}/"><span class="nm">{{ x.short }}</span><span class="cov">{{ x.count }}개 업종</span></a><a class="miss-gr" href="https://www.genrank.com/ko-kr/r/{{ x.slug }}" target="_blank" rel="noopener">GenRank↗</a></li>{% endfor %}

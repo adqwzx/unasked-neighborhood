@@ -46,7 +46,7 @@
     </nav>
     <div class="status-strip status-ok" id="status-strip" role="status" aria-live="polite" data-week-label="2026-53주" data-week-start="2026-12-27">
       <span class="st-mark" aria-hidden="true"></span>
-      <span class="st-text" id="status-text">데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 점검 12-27 08:58 KST · 항목 6/6 통과</span>
+      <span class="st-text" id="status-text">데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 점검 12-27 09:01 KST · 항목 6/6 통과</span>
       <button type="button" class="st-retry" id="status-retry" hidden>다시 확인</button>
       <a class="st-link" href="methodology/#health">점검 내역</a>
     </div>
@@ -96,8 +96,8 @@
     <div class="quick-tools">
       <button type="button" class="btn btn-ink" id="pin-toggle" aria-pressed="false">★ 핀 저장</button>
       <button type="button" class="btn btn-ghost" id="share-btn">결과 주소 복사</button>
-      <button type="button" class="btn btn-ghost" id="ics-btn">다음 갱신(1월 4일(월) 06:00 KST) 캘린더에 넣기</button>
-      <button type="button" class="btn btn-ghost" id="print-btn">이 진단서 인쇄</button>
+      <button type="button" class="btn btn-ghost" id="ics-btn" data-ics>다음 갱신(1월 4일(월) 06:00 KST) 캘린더에 넣기</button>
+      <button type="button" class="btn btn-ghost" id="print-btn" data-print>이 진단서 인쇄</button>
     </div>
     <p class="quick-status" id="pin-status" aria-live="polite">핀은 이 브라우저에만 저장됩니다. 서버로 보내지 않습니다.</p>
     <p class="quick-status" id="visit-status" aria-live="polite"></p>
@@ -1458,7 +1458,7 @@
       <ul class="checks">
         <li class="ok"><span class="chk">통과</span><b>동네 75곳 · 모두 질문 1개 이상</b><small>75곳 중 75곳에 질문 쌍 있음</small></li><li class="ok"><span class="chk">통과</span><b>업종 91개</b><small>91개 업종</small></li><li class="ok"><span class="chk">통과</span><b>(동네·업종) 쌍 합계가 안 맞지 않음</b><small>3,591쌍 = 발행 3,590 + 미통과 1</small></li><li class="ok"><span class="chk">통과</span><b>이번 주 측정 완료</b><small>2026-53주 · /runs 문항 3,612개 · completed</small></li><li class="ok"><span class="chk">통과</span><b>직전 주 스냅샷과 비교</b><small>2026-52주 → 2026-53주</small></li><li class="ok"><span class="chk">통과</span><b>마지막 API 수집 오류 없음</b><small>오류 기록 없음</small></li>
       </ul>
-      <p class="note">점검 시각 12-27 08:58 KST. 실패가 하나라도 있으면 모든 페이지 맨 위 띠가 붉게 바뀌고 실패 내용을 적는다. 브라우저는 접속 때마다 <code>status.json</code>을 한 번 더 읽어 네트워크 오류·느린 응답도 띠에 표시한다.</p>
+      <p class="note">점검 시각 12-27 09:01 KST. 실패가 하나라도 있으면 모든 페이지 맨 위 띠가 붉게 바뀌고 실패 내용을 적는다. 브라우저는 접속 때마다 <code>status.json</code>을 한 번 더 읽어 네트워크 오류·느린 응답도 띠에 표시한다.</p>
     </div>
     <div class="col-block">
       <h3>지역 패널 6곳</h3>
