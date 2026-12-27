@@ -75,7 +75,7 @@
   <ul class="feed-list">
     <li><b>이번 주 새로 문 연 질문</b> — 업종별: {% for x in week_diff.newly_by_industry %}{{ x.name }} {{ x.n }}곳{% if x.n == 1 and x.where %} ({{ x.where }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}.</li>
     {% if week_diff.newly_unpublished_n %}<li><b>이번 주 닫힌 질문</b> — {% for x in week_diff.newly_unpublished %}{{ x.region }}의 {{ x.name }}{% if not loop.last %}, {% endif %}{% endfor %} (지난주 통과 → 이번 주 발행 기준 미통과).</li>{% endif %}
-    {% if flip_cards %}<li><b>판정이 뒤집힌 대진 {{ actx.weekly_flips_total }}개</b> — 모두 {{ flip_cards[0].a_short }}({{ flip_cards[0].industry_name }})이 이번 주 새로 열리며 바뀐 것이다.{% for f in flip_cards %} 대표: <a href="{{ f.board_href }}">{{ f.industry_name }} · {{ f.a_short }} vs {{ f.b_short }}</a> — 지난주 {{ f.before_short }} 승({{ f.before }}) → 이번 주 {{ f.now_short }} 승({{ f.now }}).{% endfor %}</li>{% endif %}
+    {% if flip_cards %}<li><b>판정이 뒤집힌 대진 {{ actx.weekly_flips_total }}개</b> — 모두 ‘{{ flip_cards[0].a_short }} × {{ flip_cards[0].industry_name }}’ 쌍이 이번 주 새로 열리며 바뀐 것이다.{% for f in flip_cards %} 대표: <a href="{{ f.board_href }}">{{ f.industry_name }} · {{ f.a_short }} vs {{ f.b_short }}</a> — 지난주 {{ f.before_short }}({{ f.before }}) → 이번 주 {{ f.now_short }}({{ f.now }}).{% endfor %}</li>{% endif %}
     <li><b>측정 주차</b> — {% if week_diff.wm_changed_n %}{{ week_diff.wm_changed_n }}쌍이 {{ week_diff.wm_from }}주에서 {{ week_diff.wm_changed_to[0].after }}주로 늘었다.{% else %}바뀐 쌍 없음.{% endif %} 바뀐 동네 {{ week_diff.regions_affected }}곳 모두 {{ week_diff.min_per_region }}–{{ week_diff.max_per_region }}쌍.</li>
   </ul>
   <p class="feed-next"><b>다음 오디션 갱신: {{ next_update.label }}</b> — 매주 월요일 06:00 KST, GitHub Actions(<code>.github/workflows/weekly.yml</code>)가 새 측정 주를 받아 이 화면과 모든 판정을 다시 계산한다.</p>
@@ -125,7 +125,7 @@
   <h3 class="h-sub">이번 주 지난주 대비 뒤집힌 쌍</h3>
   <ul class="flip-list">
     {% for f in flip_cards %}
-    <li><b>{{ f.industry_name }} · {{ f.a_short }} vs {{ f.b_short }}</b> — 지난주 {{ f.before_short }} 승({{ f.before }}) → 이번 주 {{ f.now_short }} 승({{ f.now }}). <a href="{{ f.board_href }}">보드에서 열기</a></li>
+    <li><b>{{ f.industry_name }} · {{ f.a_short }} vs {{ f.b_short }}</b> — 지난주 {{ f.before_short }}({{ f.before }}) → 이번 주 {{ f.now_short }}({{ f.now }}). <a href="{{ f.board_href }}">보드에서 열기</a></li>
     {% endfor %}
   </ul>
   <h3 class="h-sub">이번 주 추천 대진 셋</h3>

@@ -236,7 +236,7 @@
         if (ws === 2 && ls === 0) parts.push(loseShort + "에는 " + nm + " 공개 질문이 없고 " + winShort + "에는 있습니다");
         else if (ws === 2 && ls === 1) parts.push(winShort + "의 " + nm + " 질문은 발행 기준을 통과했고 " + loseShort + josa(loseShort, "은", "는") + " 아직 공개 전입니다");
         else if (ws === 1 && ls === 0) parts.push(winShort + "에는 " + nm + " 질문이 있어 공개를 기다리는 중이고 " + loseShort + "에는 없습니다");
-        else parts.push("두 동네 모두 " + nm + " 질문이 있지만 " + winShort + josa(winShort, "이", "가") + " 밀도·규모에서 앞섭니다");
+        else parts.push("두 동네 모두 " + nm + " 질문이 공개돼 있고, 라운드 점수에서 " + winShort + josa(winShort, "이", "가") + " 앞섭니다");
         if (Math.abs(wd - ld) > 1e-9) parts.push("주민 10만 명당 질문 밀도 " + num2(wd) + "개 대 " + num2(ld) + "개");
         if (wc !== lc) parts.push("전체 질문 업종 " + wc + "개 대 " + lc + "개");
         if (samePop) parts.push("주민 수 차이 " + fmt(popDiff) + "명(" + (Math.abs(popRatio - 1) * 100).toFixed(1) + "%)에 불과");
@@ -333,11 +333,11 @@
       var v;
       if (q) v = "‘" + esc(q.t) + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳";
       else if (st === 0) v = "공개 질문 없음 — 질문 제안 문장 ‘" + esc(proposal) + "’";
-      else v = "발행 기준 통과 대기 중";
+      else v = st === 1 ? "공개 전(발행 기준 미통과)" : "공개 질문 있음 — 질문 원문 링크에서 확인";
       return '<p class="rl"><span class="rl-k">' + esc(k) + '</span><span class="rl-v">' + v + "</span></p>";
     }
 
-    return { D: D, INDEX: INDEX, judge: judge, boardHTML: boardHTML, links: links, serialOf: serialOf, indOf: indOf, idxOf: idxOf, stateOf: stateOf, region: region };
+    return { D: D, INDEX: INDEX, judge: judge, boardHTML: boardHTML, links: links, serialOf: serialOf, indOf: indOf, idxOf: idxOf, stateOf: stateOf, region: region, qOf: qOf };
   })();
 
   /* ---------- 1. 오디션 보드 (home) ---------- */
@@ -666,7 +666,7 @@
         // question texts
         ctx.fillStyle = INK3; ctx.font = "700 24px " + SANS;
         ctx.fillText("질문 원문 · 발행 기준", L0, ry); ry += 40;
-        var qa = qOf(ra, j.idx), qb = qOf(rb, j.idx);
+        var qa = Audition.qOf(ra, j.idx), qb = Audition.qOf(rb, j.idx);
         ctx.fillStyle = INK; ctx.font = "500 26px " + SANS;
         qLine(ctx, "A " + ra.short, qa, j.state_a, ra.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 44;
         qLine(ctx, "B " + rb.short, qb, j.state_b, rb.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 56;

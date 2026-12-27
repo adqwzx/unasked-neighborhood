@@ -45,8 +45,8 @@
 </div>
 <div class="receipt-lines">
   <p class="rl-h">질문 원문 · 발행 기준</p>
-  <p class="rl"><span class="rl-k">A {{ v.ra.short }}</span><span class="rl-v">{% if v.qa %}‘{{ v.qa.text }}’ · 동의 모델 {{ v.qa.models }}곳 · 응답 이름 {{ v.qa.entities }}곳{% elif v.j.state_a == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_a }}’{% else %}발행 기준 통과 대기 중{% endif %}</span></p>
-  <p class="rl"><span class="rl-k">B {{ v.rb.short }}</span><span class="rl-v">{% if v.qb %}‘{{ v.qb.text }}’ · 동의 모델 {{ v.qb.models }}곳 · 응답 이름 {{ v.qb.entities }}곳{% elif v.j.state_b == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_b }}’{% else %}발행 기준 통과 대기 중{% endif %}</span></p>
+  <p class="rl"><span class="rl-k">A {{ v.ra.short }}</span><span class="rl-v">{% if v.qa %}‘{{ v.qa.text }}’ · 동의 모델 {{ v.qa.models }}곳 · 응답 이름 {{ v.qa.entities }}곳{% elif v.j.state_a == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_a }}’{% elif v.j.state_a == 1 %}공개 전(발행 기준 미통과){% else %}공개 질문 있음 — 질문 원문 링크에서 확인{% endif %}</span></p>
+  <p class="rl"><span class="rl-k">B {{ v.rb.short }}</span><span class="rl-v">{% if v.qb %}‘{{ v.qb.text }}’ · 동의 모델 {{ v.qb.models }}곳 · 응답 이름 {{ v.qb.entities }}곳{% elif v.j.state_b == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_b }}’{% elif v.j.state_b == 1 %}공개 전(발행 기준 미통과){% else %}공개 질문 있음 — 질문 원문 링크에서 확인{% endif %}</span></p>
 </div>
 {% if v.j.state_a == 0 %}
 <div class="draft" id="fo-draft">

@@ -168,11 +168,11 @@ def _verdict_line(j: dict, region_a: dict, region_b: dict, industry: dict) -> di
     if ws == 2 and ls == 0:
         parts.append(f"{lose_short}에는 {industry['name']} 공개 질문이 없고 {win_short}에는 있습니다")
     elif ws == 2 and ls == 1:
-        parts.append(f"{win_short}의 {industry['name']} 질문은 발행 기준을 통과했고 {lose_short}{josa(lose_short, '는', '는')} 아직 공개 전입니다")
+        parts.append(f"{win_short}의 {industry['name']} 질문은 발행 기준을 통과했고 {lose_short}{josa(lose_short, '은', '는')} 아직 공개 전입니다")
     elif ws == 1 and ls == 0:
         parts.append(f"{win_short}에는 {industry['name']} 질문이 있어 공개를 기다리는 중이고 {lose_short}에는 없습니다")
     else:
-        parts.append(f"두 동네 모두 {industry['name']} 질문이 있지만 {win_short}{josa(win_short, '이', '가')} 밀도·규모에서 앞섭니다")
+        parts.append(f"두 동네 모두 {industry['name']} 질문이 공개돼 있고, 라운드 점수에서 {win_short}{josa(win_short, '이', '가')} 앞섭니다")
     if abs(wd - ld) > 1e-9:
         parts.append(f"주민 10만 명당 질문 밀도 {wd:.2f}개 대 {ld:.2f}개")
     if wc != lc:
@@ -180,7 +180,6 @@ def _verdict_line(j: dict, region_a: dict, region_b: dict, industry: dict) -> di
     if j["same_pop"]:
         parts.append(f"주민 수 차이 {j['pop_diff']:,}명({abs(j['pop_ratio'] - 1) * 100:.1f}%)에 불과")
     why = ", ".join(parts) + "."
-    why = why.replace("하지만 " + win_short, "하지만 " + win_short)
     return {"headline": f"{'A' if w == 'a' else 'B'} 승 {sa} : {sb}", "short": f"{'A' if w == 'a' else 'B'} 승", "who": w, "why": why, "winner_short": win_short, "loser_short": lose_short}
 
 
