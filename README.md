@@ -1,267 +1,236 @@
-# 묻지 않은 동네 — 상가 계약·간판 전날, 1인 매장 사장님의 10초 사각지대 진단
+# 상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부
 
-**상가 계약·간판 전날, 1인 매장 사장님이 "우리 동네 내 업종은 AI가 아예 안 묻는 사각지대인가?"를 10초 만에 진단하고, 빠진 질문 제안을 바로 접수하는 순간.** 동네·업종 두 칸 → ① 측정 중/사각지대 판정 ② 주민 10만 명당 AI 질문 수 ③ GenRank.com 질문 제안 문장 복사 → `/ko-kr/proposals`.
-배포 https://adqwzx.github.io/unasked-neighborhood/ · 데이터 **출처 GenRank.com** (2026-53주 · week_start 2026-12-27 · 방법론 v7.2) + **행정안전부 주민등록 인구통계 2026-11-30** · GenRank.com 공모전 개발 트랙 참가번호 0755
+**계약 도장을 찍기 전날, "이 동네로 갈까? 옆 동네로 갈까?"를 같은 업종으로 1:1 맞대결시켜 4라운드 9점으로 판정하고, 그 결과를 감열지 영수증처럼 뽑아 주는 도구.** 업종·A 동네·B 동네 세 칸을 고르면 화면의 티켓·라운드 점수·승패 도장·일련번호·딥링크·공유 주소·영수증 PNG가 그 자리에서 다시 계산된다. 결과지(리포트)·순위표·차트가 아니라 **오디션 보드 + 감열지 판정 영수증 + 매주 월요일 06:00 KST 재심**이다.
+
+- 배포: https://adqwzx.github.io/unasked-neighborhood/
+- 데이터: **출처 GenRank.com** (지역 지수 2026-53주 · week_start 2026-12-27 · 방법론 v7.2) + **행정안전부 주민등록 인구통계 2026-11-30**
+- GenRank.com 공모전 개발 트랙 참가번호 **0755** (저장소 `adqwzx/unasked-neighborhood`, 폴더·저장소 이름은 v1부터 그대로)
+- v4 = 3차 심사평(65.5/80, 독창성 2.2/10)의 9개 감점을 정면으로 겨냥한 전면 교체. 이전 이름·화면(「묻지 않은 동네」 사각지대 진단)은 화면·문구에서 걷어냈다(정적 SEO 페이지·API·자동 갱신은 그대로 계승).
 
 ## 빠른 실행 (3줄)
 ```bash
-pip install -r requirements.txt && python3 scripts/build.py && python3 -m http.server 8000 --directory docs
+pip install -r requirements.txt && python3 scripts/build.py && python3 scripts/verify_site.py
+python3 -m http.server 8000 --directory docs   # → http://localhost:8000/
 ```
-새 측정 주만 받을 때: `export GENRANK_API_KEY=...` → `python3 scripts/fetch.py` → `python3 scripts/build.py`. 인구 JSON 재생성: `python3 scripts/build_population.py`.
-
-## 쓴 GenRank.com API v2 경로
-| 경로 | 파라미터 | 쓰임 |
-|---|---|---|
-| `GET /api/v2/runs` | `language=ko&scope=regional&weeks=12` | 완료된 측정 주·지역 문항 수(3,612) |
-| `GET /api/v2/regions` | `language=ko` | 75개 동네, (동네·업종) 쌍 3,591, `published`·`weeks_measured` |
-| `GET /api/v2/categories` | `language=ko&limit=1000` | 분류 622개 → 업종 91개 이름·분야 |
-| `GET /api/v2/models` | `language=ko&scope=regional` (+`scope=national`) | 지역 패널 6곳 이름·가중치 |
-| `GET /api/v2/methodology` | `language=ko` | 방법론 v7.2 |
-| `GET /api/v2/categories/{key}/questions` | `language=ko&region_id={slug}` | 질문 문장 꼴 확인 샘플 5쌍 |
-
-## 상태 · 빈 결과 · 오류 처리 (`src/app.js`의 `UIState`, `data-state` 속성으로 구분)
-| 상황 | 화면에 보이는 것 | 처리 |
-|---|---|---|
-| 정상 ↔ 지연·실패 | 정상 띠 "데이터 상태 정상 · 2026-53주 · 항목 7/7 통과" / 1.5초 "느리다", 4초에 끊고 "4초 넘게 응답 없음 [다시 확인]" / 실패 시 붉은 띠·"상태 확인 실패(HTTP/네트워크)" | `scripts/build.py` → `docs/status.json` · `AbortController`+타이머 (`data-state="ok|slow|error"`) |
-| 빈 결과 (검색·없는 조합) | "‘zzzz’와 맞는 동네·업종이 없습니다…" 안내 상자 | `UIState.panelHTML("empty", …)` (`data-state="empty"`) |
-| 잘못된 URL(`?region=abc`) | "주소에 있는 동네 ‘abc’를 찾을 수 없습니다…" | `UIState.fill(…, "notfound", …)` (`data-state="notfound"`) |
-| GPS 권한 거부·실패·8초 초과·미지원·75곳 밖 | 상황별 문구 + "위 ‘내 동네’에서 직접 고르세요" | `UIState.line(…, "gps-denied|gps-unavailable|gps-timeout|gps-unsupported|gps-outside", …)` |
-| 질문 없는 조합(구멍) ↔ 측정 중 | '사각지대' ↔ '측정 중' 도장 + 제안 문장·질문 원문 | `#quick-out[data-state="hole|measured"]` · 404 페이지 |
-
-## 자동 갱신 · 출처 · 데이터 정합성
-| 항목 | 내용 |
-|---|---|
-| 자동 갱신 | `.github/workflows/weekly.yml` — **매주 월 06:00 KST** (cron `0 21 * * 0`): `/runs` 확인 → `scripts/fetch.py` → `scripts/build.py` → `data/snapshot/<주>/`·`docs/` 커밋. 시크릿 `GENRANK_API_KEY` 없으면 실패 없이 건너뜀 |
-| GenRank.com | **출처: GenRank.com** — API v2 응답을 `data/raw/`·`data/snapshot/<week>/`에 저장, 런타임 API 호출 0, 키는 저장소·화면에 없음 |
-| 인구 | **행정안전부 주민등록 인구통계 2026-11-30(2026년 11월 말일) 기준** · https://jumin.mois.go.kr/statMonth.do · `data/population.json`(75곳 인구·출처·기준일·URL) · 원문 `data/raw/mois_population_2026-11.csv` · 계산표 `docs/data/population.json` · 위치 좌표 OpenStreetMap Nominatim (ODbL) |
-| 공식 | 주민 10만 명당 질문 수 = (GenRank 지역 지수 업종 수 ÷ 주민등록 인구) × 100,000 · 전국 기준선 **7.03개** = 3,591쌍 ÷ 51,064,455명 × 100,000 · 성북 0.95개 vs 강남 10.71개 (**11.3배**) |
-| 정합성 점검 | `docs/status.json` **7/7** — 동네 75 · 업종 91 · 쌍 합계 3,591 · **인구 75곳 결합·좌표 75곳** · 측정 완료 · 직전 스냅샷 비교 · 수집 오류 없음 |
+새 측정 주만 받을 때: `export GENRANK_API_KEY=...` → `python3 scripts/fetch.py` → `python3 scripts/build.py` → `python3 scripts/verify_site.py`. 인구 JSON 재생성: `python3 scripts/build_population.py`.
 
 ---
 
-## 10초 사각지대 진단 — 첫 화면에서 위에서 바로 쓰기
+## 1. 첫 화면 — 1:1 상권 오디션 보드
 
-첫 화면(`/`) 맨 위에 **진단기**가 있다. 페르소나는 하나다 — **상가 계약·간판 전날의 1인 매장 사장님**. 질문은 하나다 — **"우리 동네 내 업종은 AI가 아예 안 묻는 사각지대인가?"** 결과는 10초 안에 세 가지로 나온다.
+첫 화면(`/`) 맨 위가 곧 도구다. 세 개의 선택 상자 **① 업종 — 차릴 가게 ② A 동네 — 계약하려는 자리 ③ B 동네 — 맞붙일 옆 동네** + `A와 B 자리 바꾸기` · `내 위치를 A로` · `역전 대진 하나 뽑기` + 판정서 도구 `영수증 이미지 저장 (PNG)` · `영수증 인쇄` · `결과 주소 복사` · `워치리스트에 담기`.
 
-1. **① 판정** — 고른 동네·업종이 GenRank.com 지역 지수에 있으면 `측정 중`(질문 원문·지역 결과 링크), 없으면 `사각지대`(제안 문장).
-2. **② 인구 대비 불균형** — 주민등록 인구 / 이 동네 질문 업종 수 / **주민 10만 명당 AI 업종 질문 수** / 전국 기준선 7.03개 대비 부족(또는 많음)을 4칸 수치로 보여 준다.
-3. **③ 원클릭 질문 제안** — `성북 미용실 추천해 줘` 같은 문장을 `[문장 복사]` 하고 `[GenRank.com 질문 제안으로 →]`(`https://www.genrank.com/ko-kr/proposals`)로 바로 접수한다.
+### 판정 규칙 — 4라운드 9점 (`scripts/audition.py` `judge_core` ↔ `src/app.js` `Audition.judge`)
 
-곁들인 도구:
+| 라운드 | 잣대 | 점수 | 이기는 쪽 |
+|---|---|---|---|
+| 1 공개 질문 | 그 동네에 이 업종 질문이 공개됐나 | **5** | 발행 기준 통과 > 공개 전(발행 기준 미통과) > 없음 |
+| 2 주민 10만 명당 질문 밀도 | (지역 지수 업종 수 ÷ 주민등록 인구) × 100,000 | **2** | 높은 쪽 |
+| 3 전체 질문 업종 수 | 동네의 지역 지수 `leaves` 개수 | **1** | 많은 쪽 |
+| 4 이번 주 새로 열림 | 지난주 스냅샷 대비 공개 상태가 올라갔나 | **1** | 오른 쪽 (새로 열림 > 변동 없음 > 공개 중단) |
 
-| 도구 | 동작 | 기기·브라우저 기능 |
+동점 라운드는 양쪽 0점. 합계 9점이 높은 쪽이 승, 같으면 무승부. 합계 1점 차 이내는 `close_call`. 같은 인구 조건(±5% 안)이면 판정서에 "같은 인구 조건 — A 420,278명 vs B 419,119명 · 차이 1,159명(0.3%)" 줄이 붙는다.
+판정서 일련번호 `NO.` = `측정일 YYYYMMDD - 업종 순번(2자리) - A 동네 번호(2자리) × B 동네 번호(2자리)` (동네 번호 = 밀도 높은 순 번호 `o`). 예: 기본 대진 `NO. 20261227-03-75x48`.
+
+### 선택이 바뀌면 그 자리에서 다시 계산되는 것
+
+| 바뀌는 것 | 코드 위치 |
+|---|---|
+| 티켓 2장(A·B 이름·질문 유무·인구·업종 수·밀도·75곳 중 순위) · 4라운드 점수 · 승패 도장(좌우 기울기) · 한 줄 이유 · 같은 인구 조건 · 질문 원문/제안 문장 · GenRank.com 딥링크 6개 · 동네/업종 카드 링크 | `Audition.boardHTML(j)` (`src/app.js`) · `templates/_board.html` macro `board` |
+| `#board-out` 의 `data-key` `data-a` `data-b` `data-verdict` `data-serial` | `renderBoard()` |
+| 주소 `?industry=<업종 key>&a=<A slug>&b=<B slug>` (`history.replaceState`, 새로고침·공유에도 같은 대진) | `updateUrl()` · `paramsOf()` |
+| 영수증 PNG 1080×1920 (같은 판정을 Canvas로) | `drawReceiptCanvas(j)` · `window.AuditionCanvas.draw()` |
+| 통계·딥링크·제안 문장(성북 → `성북 미용실 추천해 줘`) | `Audition.judge(key, a, b)` · `qOf()` |
+
+### Before / After 테스트 케이스 (2026-12-28 브라우저·Python 실측)
+
+| 입력 (업종 · A vs B) | 판정 | 점수 | 라운드 | 일련번호 | 판정서 한 줄 |
+|---|---|---|---|---|---|
+| 기본: 미용실 · 성북 vs 목동 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | `20261227-03-75x48` | 성북에는 미용실 공개 질문이 없고 목동에는 있습니다, … 9.54개 대 0.95개, 40개 대 4개, 주민 수 차이 1,159명(0.3%) |
+| `A와 B 자리 바꾸기` → 미용실 · 목동 vs 성북 | **A 승** | 8 : 0 | A+5, A+2, A+1, 무 | `20261227-03-48x75` | (같은 근거, 도장만 A 목동으로) URL `?industry=services-beauty-hair&a=seoul-yangcheon&b=seoul-seongbuk` |
+| `역전 대진 하나 뽑기` → 미용실 · 성북 vs 구미 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | `20261227-03-75x21` | …15.15개 대 0.95개, 61개 대 4개, 주민 수 차이 17,528명(4.2%) |
+| 비뇨의학과 · 산본 vs 상무지구 | **A 승** | 4 : 0 | 무, A+2, A+1, A+1 | `20261227-17-51x57` | 두 동네 모두 비뇨의학과 질문이 공개돼 있고, … 14.48개 대 10.96개, 36개 대 30개 (이번 주 새로 열려 51개 대진 승패가 뒤집힘) |
+| 미용실 · 서초 vs 강남 | **B 승** | 0 : 3 | 무, B+2, B+1, 무 | — | 두 동네 모두 … 질문 밀도 10.71개 대 6.82개, 전체 질문 업종 59개 대 29개 |
+| 치과 · 도봉 vs 신촌 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | — | 도봉에는 치과 공개 질문이 없고 신촌에는 있습니다, … 10.06개 대 1.68개, 30개 대 5개, 주민 수 차이 1,088명(0.4%) |
+| A = B (같은 동네) | 판정 없음 | — | — | — | `UIState.fill(…, "empty", "A와 B에 같은 동네가 골라졌습니다.")` |
+| `?industry=zzz&a=abc&b=qqq` | 오류 안내 | — | — | — | `UIState.fill(…, "notfound", "주소에 있는 …를 찾을 수 없습니다.")` |
+
+같은 규칙이 서버 빌드(`judge_core`)와 브라우저(`Audition.judge`)에 한 벌씩 있고, 13개 대표 판정서 정적 페이지와 `docs/data/audition.json`도 같은 함수로 계산한다. 정적 빌드 `docs/data/audition.json`의 `default` 값(미용실·성북 vs 목동 → `B 승 0 : 8`)이 HTML 첫 화면(`#board-out`)에도 그대로 들어 있다.
+
+### 결과물 — 감열지 영수증 (PNG · 인쇄)
+
+`영수증 이미지 저장 (PNG)` → Canvas 1080×1920, 파일명 `sangkwon-audition-<업종key>-<A>-vs-<B>.png` (예: `sangkwon-audition-services-beauty-hair-seoul-seongbuk-vs-seoul-yangcheon.png`, 405,914 bytes 실측). 종이 한 장에 머리글·`NO.`·티켓 2장(성북 ↔ 목동, 가운데 VS)·4라운드 줄·큰 점수 + 붉은 `B 승` 도장·한 줄 이유·같은 인구 조건·질문 원문·`A에 계속 가려면 — GenRank.com 질문 제안에 붙일 문장`(`성북 미용실 추천해 줘`)·다음 갱신·영수증 주소가 들어간다. `영수증 인쇄`는 `@media print`로 판정서만 인쇄한다.
+
+### 재방문 루프 — 매주 월요일 06:00 KST 오디션 재심
+
+1. **이번 주 개장·폐장 (02)** — 2026-52주 → 2026-53주 실제 응답 비교: 새로 문 연 질문 **265쌍**(식당 75 · 한식당 59 · 양식당 47 · 중식당 46 · 일식당 37 · 비뇨의학과 1(군포시)), 닫힌 질문 **1쌍**(포항 산후조리원 및 산후도우미), 발행 기준 통과 **3,326 → 3,590 (+264)**, `/runs` 문항 3,611 → 3,612, 측정 주차 264쌍이 3주 → 4주. **판정이 뒤집힌 대진 51개** — 모두 `산본 × 비뇨의학과`가 새로 열리며 바뀐 것(대표: 비뇨의학과 산본 vs 상무지구, 지난주 B 승 3:5 → 이번 주 A 승 4:0).
+2. **내 오디션 워치리스트 (05)** — 보드에서 `워치리스트에 담기` → `localStorage["sangkwon.watch.v1"]`에 업종·A·B와 **그때의 승패**를 저장. 다시 열면 저장 당시 판정과 지금 판정을 비교해 `판정 뒤집힘` 줄을 맨 위에 보여 준다(뒤집힘 0이면 `판정 그대로`). 영수증 보관함 겸용, 서버 전송 없음. 새로고침 후 유지 실측 확인(2026-12-28).
+3. **다음 갱신 캘린더 (.ics)** — `다음 갱신을 캘린더(.ics)에 넣기` → `sangkwon-audition-weekly.ics`(851 bytes 실측). 다음 갱신 `2027-01-04 (월) 06:00 KST`, 이 보드 주소가 들어간다.
+4. **자동 갱신** — `.github/workflows/weekly.yml` 매주 월 06:00 KST(cron `0 21 * * 0`): `/runs` 확인 → `scripts/fetch.py` → `scripts/build.py` → `data/snapshot/<주>/`·`docs/` 커밋(같은 날 `scripts/verify_site.py`로 `docs/validation.json` 갱신).
+
+---
+
+## 2. 이 도구로만 즉시 뽑히는 발견 (전부 실제 데이터·2026-53주)
+
+### ③ 역전 대진 — 인구가 같은데 AI는 한쪽만 부른다 (홈 03)
+주민등록 인구 ±5% 안의 두 동네 가운데 **질문 밀도가 4배 이상** 차이 나는 쌍을 75개 동네 모든 쌍에서 뽑았다(상위 8쌍은 `docs/data/audition.json` `reversal_pairs_top`).
+
+| 순위 | 두 동네 | 밀도 차 | 인구 | 질문·밀도 |
+|---|---|---|---|---|
+| 01 | 성북 vs 구미 | **15.9배** | 420,278 vs 402,750 (차 17,528명 · 4.2%) | 4개 0.95개 vs 61개 15.15개 |
+| 02 | 성북 vs 송도 | 14.4배 | 420,278 vs 410,657 (2.3%) | 4개 0.95개 vs 56개 13.64개 |
+| 03 | 도봉 vs 춘천 | 12.8배 | 297,061 vs 284,719 (4.2%) | 5개 1.68개 vs 61개 21.42개 |
+| 04 | 성북 vs 목동 | 10.0배 | 420,278 vs 419,119 (**차 1,159명 · 0.3%**) | 4개 0.95개 vs 40개 9.54개 |
+| 05 | 중랑 vs 원주 | 9.7배 | 377,237 vs 366,183 (2.9%) | 7개 1.86개 vs 66개 18.02개 |
+
+15.9배(구미 402,750명)와 0.95개(성북 420,278명)처럼 **인구는 4% 차이인데 AI 질문은 15.9배** 차이다. 각 쌍마다 그 쌍에서 한쪽에만 있는 대표 업종(예: 미용실 75곳 중 73곳)과 "이 대진을 보드에서 열기"(`?industry=…&a=lo&b=hi#board`) 링크, GenRank.com 지역·업종 지수 링크가 붙는다.
+
+### ④ 이상 빈칸 — 75곳 중 대부분이 묻는데 한 동네만 없다 (홈 04)
+전국 75개 동네 중 **60곳 이상**이 묻는 업종인데 특정 동네에만 없는 경우(상위 10건 `odd_holes_top`), 그 동네와 주민 수가 가장 가까우면서 그 업종을 묻는 동네를 1:1 상대로 세웠다.
+
+| 순위 | 업종 (보급) | 없는 동네 | 가장 가까운 상대 | 인구 차 |
+|---|---|---|---|---|
+| 01 | 치과 (73/75) | 도봉 297,061명 | 신촌 298,149명 | **1,088명 (0.4%)** |
+| 02 | 한의원 (73/75) | 도봉 297,061명 | 신촌 298,149명 | 1,088명 (0.4%) |
+| 03 | 미용실 (73/75) | 성북 420,278명 | 목동 419,119명 | 1,159명 (0.3%) |
+| 04 | 치과 (73/75) | 성북 420,278명 | 목동 419,119명 | 1,159명 (0.3%) |
+| 05 | 한의원 (73/75) | 둔산 464,249명 | 의정부 462,302명 | 1,947명 (0.4%) |
+| 06 | 미용실 (73/75) | 은평 453,455명 | 의정부 462,302명 | 8,847명 (1.9%) |
+
+### ② 이번 주 개장·폐장 (홈 02)
+52주 → 53주 스냅샷 diff. 새로 문 연 265쌍 가운데 **비뇨의학과 1곳(군포시 산본)**이 이번 주 유일한 의료 업종 신규 개장이고, 이것이 **51개 대진의 승패를 뒤집었다**(산본이 75개 다른 동네와의 대진에서 지난주에 지던 판정이 이번 주에 이기거나 비기게 바뀜). 닫힌 1쌍은 포항 산후조리원 및 산후도우미(지난주 통과 → 이번 주 미통과). 원문: `docs/data/week-diff.json`.
+
+### ⑤ 대표 판정서 13장 (홈 06) — 주소가 따로 열리는 대진
+`/m/{업종key}/{a}-vs-{b}/` 정적 페이지 13장(같은 인구 역전 5 · 이상 빈칸 5 · 이번 주 반전 1 · 둘 다 있음 2). 홈 보드와 같은 `judge_core`로 계산했고, 각 페이지에 같은 업종 다른 대진 링크·GenRank.com 딥링크 6개·보드에서 불러오기(`?industry=&a=&b=#board`)가 있다. 예: `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/`, `/m/services-health-urology/gg-gunpo-vs-gwangju-sangmu/`.
+
+### ⑥ 도감 — 동네 75곳 · 업종 91개 (홈 07)
+동네를 누르면 `/r/{slug}/`(그 동네 오디션 카드·공개 질문·빠진 업종·인구·제안 문장), 업종을 누르면 `/u/{key}/`(동네별 카드). 각 줄 옆 `GenRank` 링크는 GenRank.com 원문 `/ko-kr/r/{slug}`, `/ko-kr/c/{key}`.
+
+---
+
+## 3. GenRank.com 연결 — 모든 항목 옆 실제 딥링크
+
+| 링크 | 주소 | 붙는 곳 |
 |---|---|---|
-| `◎ 내 위치로 10초 진단` | 75개 동네 중심 좌표까지 직선거리로 가장 가까운 동네를 골라 진단한다. 권한 거부·실패·8초 초과·미지원·75곳 밖은 각각 다른 문구로 안내 | `navigator.geolocation` |
-| `진단서 이미지 저장(PNG)` | 1080×1350 진단서 카드(판정 도장·4칸 수치·제안 문장·출처)를 만들어 내려받는다 | Canvas 2D + `toBlob` |
-| `★ 핀 저장` · `결과 주소 복사` · `다음 갱신 캘린더(.ics)` · `인쇄` | 다시 찾아올 이유: 핀(localStorage)·지난 방문 비교·이번 주 이 동네 변화·다음 갱신(2027-01-04 월 06:00 KST) 알림·주소 공유 `?region=…&industry=…` | localStorage · Clipboard · Blob(.ics) · `window.print()` |
-| `이름으로 찾기` | 동네·업종 이름 일부로 검색, 빈 결과는 안내 상자 | `UIState` |
+| 동네 지역 지수 | `https://www.genrank.com/ko-kr/r/{slug}` | 판정서 티켓 아래(6개 중 2), 역전·빈칸·대표 판정서 카드, 도감 75곳 |
+| 업종 지수 | `https://www.genrank.com/ko-kr/c/{key}` | 판정서, 역전·빈칸·판정서 카드, 도감 91개(+ 분야 묶음 14개) |
+| 동네별 업종 결과 | `https://www.genrank.com/ko-kr/c/{key}/r/{slug}` | 판정서의 공개 질문이 있는 동네(질문 유무와 무관하게 발행 기준 통과 쪽) |
+| 질문 원문 | `https://www.genrank.com/ko-kr/q/{key}--{slug}` | 판정서의 공개 질문이 **발행 기준 통과(state 2)** 인 동네에만 |
+| 질문 제안 | `https://www.genrank.com/ko-kr/proposals` | 판정서 제안 칸·푸터 |
 
-정적 HTML만으로도 기본값(성북 × 미용실)의 판정·수치·제안 문장·원문 링크가 그대로 보인다. JS는 이 진단기를 움직이고, 모든 빈 결과·오류·GPS 상태는 `UIState` 한 곳에서 같은 모양의 안내 상자(`data-state`)로 그린다.
+- **실제 열어 확인(2026-12-28, 원격 Chrome)**: `https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-yangcheon` → HTTP 200, 제목 `목동 미용실 추천해 줘 | GenRank.com`, 질문 제목·6개 AI 응답 순위 표 일치. (이 작업 환경의 curl은 GenRank의 Vercel 보안 검문에 막혀 403/429라 브라우저로 확인했다.)
+- **구조 검증(자동, `scripts/verify_site.py` → `docs/validation.json`)**: 사이트 전체에서 GenRank.com 링크 **30,396개 · 고유 경로 7,369개**를 뽑아 ① 동네 75개 ② 업종 91개(+분야 14) ③ (업종,동네) 쌍 3,591개 ④ 질문 3,591개가 모두 **스냅샷의 실제 동네·업종·쌍**과 일치함을 확인(불일치 0). 발행 기준 미통과 쌍 1개(포항 산후조리원)도 `/regions`에 존재하는 쌍이다. v3 제작 시(2026-12-27) `/ko-kr/r/{slug}`, `/ko-kr/c/{key}`, `/ko-kr/c/{key}/r/{slug}`, `/ko-kr/proposals` 패턴도 실제 페이지로 확인했다.
+- 추정 URL로 만든 동네·업종 페이지 없음. 발행 기준 미통과 쌍은 질문 원문 링크를 걸지 않는다.
 
-## 인구 교차분석 — AI 질문 불균형 지수와 가장 억울한 사각지대 TOP 10
+---
 
-**AI 질문 불균형 지수 = (그 동네의 GenRank.com 지역 지수 업종 수 ÷ 그 동네 주민등록 인구) × 100,000** — 주민 10만 명당 질문 업종 수. 낮을수록 AI에게 이름을 들을 기회가 적은 ‘사각지대’다.
+## 4. 모바일 390px — 실측 근거
 
-- 분자: GenRank.com API v2 `/regions`의 `leaves` 개수(2026-53주 · 2026-12-27 측정)
-- 분모: **행정안전부 주민등록 인구통계 월간현황(시군구 이상) 2026년 11월** — 2026-11-30 기준, `https://jumin.mois.go.kr/statMonth.do` (`downloadCsv.do?searchYearMonth=month&xlsStats=2`, 전체시군구현황)
-- 전국 기준선: **7.03개** = 3,591쌍 ÷ 전국 주민등록 인구 51,064,455명 × 100,000 (75개 동네 중 25곳, 서울 25개 구 중 12곳이 기준선보다 낮음)
-- 서울 기준선 7.24개 = 671쌍 ÷ 서울 25개 구 9,267,084명 × 100,000 · 75개 동네 지수 산술평균 10.79개
-- 기대 대비 부족 = (인구 × 7.03 ÷ 100,000) − 실제 질문 업종 수
+`docs/qa390.html`(검증용 임시 하네스, noindex — 측정 뒤 저장소에서 제거)으로 실제 배포 페이지를 **390×844 iframe**에 넣어 측정했다(2026-12-28, 원격 Chrome; iframe 안쪽 viewport 390, 스크롤바를 뺀 `clientWidth` 375).
 
-**가장 얇은 10곳 (2026-53주)**
+| 페이지 | viewport | scrollWidth | clientWidth | 가로 넘침(스크롤 컨테이너 제외) | 조작 컨트롤 최소 높이 | 첫 화면 보드 위치 |
+|---|---|---|---|---|---|---|
+| `/` (기본) | 390 | 375 | 375 | **0** | **44px** | 보드 시작 653px · 1,729px 높이 |
+| `/?industry=services-health-urology&a=gg-gunpo&b=gwangju-sangmu` | 390 | 375 | 375 | 0 | 44px | 653px · 1,547px |
+| `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/` | 390 | 375 | 375 | 0 | 44px | 446px · 1,729px |
+| `/r/seoul-seongbuk/` · `/u/services-beauty-hair/` | 390 | 375 | 375 | 0 | 44px / – | – |
+| `/methodology/` · `/matrix/` · `/404.html` | 390 | 375 | 375 | 0 | – / 44px | – |
 
-| 순위 | 동네 | 주민등록 인구 | 질문 업종 | 10만 명당 | 기준선 대비 | 기대 대비 부족 |
-|---:|---|---:|---:|---:|---:|---:|
-| 1 | 성북구 | 420,278명 | 4개 | **0.95개** | 0.14배 | 25.6개 |
-| 2 | 도봉구 | 297,061명 | 5개 | 1.68개 | 0.24배 | 15.9개 |
-| 3 | 대전 서구(둔산) | 464,249명 | 8개 | 1.72개 | 0.25배 | 24.6개 |
-| 4 | 중랑구 | 377,237명 | 7개 | 1.86개 | 0.27배 | 19.5개 |
-| 5 | 은평구 | 453,455명 | 9개 | 1.98개 | 0.28배 | 22.9개 |
-| 6 | 인천광역시 | 3,072,459명 | 76개 | 2.47개 | 0.35배 | 140.1개 |
-| 7 | 부산광역시 | 3,224,242명 | 86개 | 2.67개 | 0.38배 | 140.7개 |
-| 8 | 서울 강서구 | 547,559명 | 20개 | 3.65개 | 0.52배 | 18.5개 |
-| 9 | 대구광역시 | 2,344,141명 | 89개 | 3.80개 | 0.54배 | 75.8개 |
-| 10 | 용인시 | 1,088,278명 | 54개 | 4.96개 | 0.71배 | 22.5개 |
+- **가로 넘침 0**: 문서 `scrollWidth == clientWidth`(375) 7쪽 모두. 넘치는 자식 요소는 ① 상단 메뉴 `.mast-nav`(가로 스크롤 `overflow-x:auto` 띠 안) ② `/matrix/`의 91×75 표 `.mx-wrap`(같은 가로 스크롤 래퍼 안) 뿐이며, 모두 스크롤 컨테이너 안이라 문서 넘침이 아니다.
+- **단일 컬럼**: `@media (max-width: 720px)`에서 보드 티켓 2장이 세로로 쌓이고(사이 VS 띠), 판정서 도구 버튼은 2열→한 줄, 선택 상자·버튼은 폭 100%.
+- **터치 높이 44px 이상**: 조작 컨트롤(`select`, `.btn`, 요약 `summary`, `.linkbtn`, 검색 결과 `.sg-item`, 모바일 상단 메뉴 링크)의 최소 높이 **44px** 실측(수정 전 32px→44px). 본문 속 글자 링크(도감 이름 등)는 줄 높이 규칙(2.1)으로 본문 흐름을 따른다.
+- 캡처: `공모전_준비/GenRank/제출용/v4_05_mobile_390.png` (390×844 첫 화면, iframe 캡처), `v4_06_qa390_harness.png`(9쪽 하네스 뷰).
 
-- 같은 서울: **성북구 420,278명 · 4개(0.95개) vs 강남구 550,804명 · 59개(10.71개)** — 인구는 1.3배 차이인데 질문 밀도는 **11.3배**.
-- 반대쪽(가장 촘촘): 강릉시 29.70 · 목포시 27.75 · 구리시 24.46 · 순천시 22.35 · 종로구 22.16개.
-- 화면에는 TOP 10 SVG 막대 차트(전국 기준선 7.03 점선), **인구 × 질문 수 산점도**(75개 동네, 로그 가로축, 서울 25개 구 붉은 점), 서울만의 5곳·반대쪽 5곳, 분자/분모/공식/원문 링크가 모두 있다. 원문은 `docs/data/population.json`(계산표)에도 있다.
-- 대응 규칙: 서울 25개 구·광역시·도는 그 자치구·시도 인구. 동탄(화성시)·일산(고양시)·분당(성남시 분당구)·송도(연수구)·서면(부산진구)·둔산(대전 서구)·상무(광주 서구)는 GenRank이 밝힌 행정구역 인구. 2026년 행정통합으로 전남광주통합특별시가 출범해 CSV에 광주광역시 시도 줄이 없어 **‘광주광역시’는 광주 지역 5개 구(동·서·남·북·광산구) 합 1,379,524명**을 썼고, 전남 목포·여수·순천은 통합시 산하 줄을 썼다.
-- 한계: 인구는 주민등록 인구(거주자+거주불명자+재외국민, 외국인 제외), 기준일 2026-11-30으로 GenRank 측정일(2026-12-27)과 약 한 달 차이. 질문 업종 수는 업종 규모로 가중하지 않은 단순 개수. 광역시와 산하 구가 함께 있는 75개 동네 인구를 단순 합하면 44,022,655명으로 중복이 생기므로 전국 기준선 분모는 중복 없는 전국 인구 51,064,455명을 썼다.
+---
 
-## 이번 주 바뀐 것 — SVG 변화 추적
+## 5. 상태 · 빈 결과 · 오류 처리 (`src/app.js`의 `UIState`, `data-state`)
 
-2026-52주(week_start 2026-12-20) 스냅샷과 2026-53주(2026-12-27) 스냅샷을 실제 응답 그대로 비교하고, 첫 화면에 **SVG 선 그래프(발행 기준 통과 3,326 → 3,590, +264쌍)** 와 **막대 그래프(미통과 265 → 1쌍)** 로 그린다. 스냅샷이 쌓일수록 `data/snapshot/*/snapshot.json` 전부를 읽어 그래프 점이 늘어난다.
-
-- 발행 기준 통과 3,326 → **3,590(99.97%)** · 새로 통과 265쌍(식당 75·한식당 59·양식당 47·중식당 46·일식당 37 + 군포시 비뇨의학과 1) · 미통과로 돌아간 1쌍(포항시 산후조리원 및 산후도우미)
-- 측정 주차 264쌍이 3주 → 4주 · 75곳 모두 1–5쌍 변화 · `/runs` 지역 문항 3,611 → 3,612
-
-## GenRank.com 원문 링크 규칙 (2026-12-27 실제로 열어 확인)
-
-데이터를 보여 주는 곳마다 그 데이터가 나온 GenRank.com 페이지로 가는 링크를 답니다. 측정 중인 (동네·업종) 쌍만 질문·지역 결과 페이지가 열리고, 없는 쌍은 GenRank.com이 “질문을 찾을 수 없습니다”를 돌려주므로 **업종 지수·지역 지수·질문 제안**으로 연결합니다.
-
-| 데이터 | GenRank.com 원문 주소 | 예 |
+| 상황 | 화면에 보이는 것 | 처리 |
 |---|---|---|
-| 동네 지역 지수 | `/ko-kr/r/{동네 slug}` | https://www.genrank.com/ko-kr/r/seoul-seongbuk |
-| 업종 지수 | `/ko-kr/c/{업종 key}` | https://www.genrank.com/ko-kr/c/services-beauty-hair |
-| 동네×업종 지역 결과 | `/ko-kr/c/{업종 key}/r/{동네 slug}` | https://www.genrank.com/ko-kr/c/services-beauty-hair/r/seoul-gangnam |
-| 질문 원문 | `/ko-kr/q/{업종 key}--{동네 slug}` | https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-gangnam |
-| 질문 제안 | `/ko-kr/proposals` | https://www.genrank.com/ko-kr/proposals |
+| 정상 ↔ 지연·실패 | 정상 띠 "데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 항목 8/8 통과" / 1.5초 "느리다", 4초에 끊고 "4초 넘게 응답 없음 [다시 확인]" / 실패 시 붉은 띠·"상태 확인 실패(HTTP/네트워크)" | `docs/status.json` · `AbortController`+타이머 (`data-state="ok|slow|error"`) |
+| 잘못된 URL `?industry=zzz&a=abc&b=qqq` | "주소에 있는 업종 ‘zzz’·동네 ‘abc’·동네 ‘qqq’를 찾을 수 없습니다." + [기본 대진으로 되돌리기] | `UIState.fill(notice, "notfound", …)` (`data-state="notfound"`) |
+| A = B 같은 동네 | "A와 B에 같은 동네가 골라졌습니다." | `UIState.fill(notice, "empty", …)` (`data-state="empty"`) |
+| 검색 빈 결과·한 글자 | "‘zzzz’와 맞는 동네·업종이 없습니다…" / "한 글자로는 찾기 어렵습니다." | `UIState.panelHTML("empty", …)` |
+| GPS 권한 거부·실패·8초 초과·미지원·75곳 밖(40km) | 상황별 문구 + "위 ‘A 동네’에서 직접 고르세요" | `UIState.line(geoStatus, "gps-denied|gps-unavailable|gps-timeout|gps-unsupported|gps-outside", …)` · `navigator.geolocation` |
+| 없는 대진 주소(`?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-seongbuk`) | 빈 상태 상자 | `UIState` |
+| 404 | `docs/404.html` — 오디션 보드·대표 판정서 6개·동네/업종 도감 링크 | 정적 |
 
-첫 화면 첫 HTML부터 동네 75곳·업종 91개 줄마다, 10초 진단 결과, 지도 안내판, 동네 75장, 업종 91장, 매트릭스, 방법론까지 같은 규칙으로 링크가 들어 있습니다.
+브라우저 실측(2026-12-28): 잘못된 URL → `notfound` 상자, 검색 `zzzz` → `empty`, `미용` → 결과, 기본 → `ok`(8/8).
 
-## 데이터에서 찾은 것 (2026-53주, `/regions` 기준)
+## 6. 자동 갱신 · 출처 · 데이터 정합성
 
-- 75개 동네 가운데 **대구광역시 89개**, 대전·부산 86개, 광주 79개, 수원 78개 … **성북구 4개, 도봉구 5개, 중랑구 7개, 은평구 9개**.
-- 서울 25개 구는 구당 평균 **26.8개**로 17개 시도 가운데 가장 적고, 비서울 50곳 평균은 **58.4개**(서울의 2.2배). 서울 25개 구는 전체 질문 쌍의 **18.7%**만 갖고 있다.
-- **주민 10만 명당 질문 수** 전국 기준선 7.03개 — 성북 0.95 vs 강남 10.71(11.3배), 서울 25개 구 중 12개 구가 기준선 미만. 가장 얇은 곳 성북·도봉·대전 서구(둔산)·중랑·은평 (위 표).
-- 서울 25개 구에는 **질문이 하나도 없는 업종이 26개** — 골프장(전국 38곳)·자동차 정비소(37곳)·이삿짐센터(32곳)·세탁 서비스(23곳) 등.
-- 서울에서 통째로 빈 분야: 장소 및 위치(골프장)·이사 및 물류(이삿짐센터)는 25개 구 전부 0개, 여행 및 교통 21개 구, 법률 서비스 18개 구, 자동차 서비스 18개 구. 서울에서 의료 서비스 질문이 0개인 구는 도봉 하나뿐.
-- 성북구는 16개 분야 가운데 13개가 통째로 비어 있다. 미용실(73/75)처럼 50곳 넘는 동네가 묻는데 성북에 없는 업종이 33개.
-- 미용실(73/75)이 없는 동네는 **성북구·은평구** 둘뿐. 91개 업종 중 75곳 모두에 질문이 있는 업종은 식당·카페 2개. 입시학원·조경·정원관리 업체는 1곳뿐.
-- **발행 기준 통과 3,590쌍(99.97%)**. 아직 통과하지 못한 1쌍은 포항시의 산후조리원 및 산후도우미.
+| 항목 | 내용 |
+|---|---|
+| 자동 갱신 | `.github/workflows/weekly.yml` — **매주 월 06:00 KST** (cron `0 21 * * 0`): `/runs` 확인 → `fetch.py` → `build.py` → 커밋·푸시(빌드 뒤 `verify_site.py`를 돌려 `docs/validation.json` 갱신). 시크릿 `GENRANK_API_KEY` 없으면 실패 없이 건너뜀 |
+| GenRank.com | **출처: GenRank.com** — API v2 응답을 `data/raw/`·`data/snapshot/<week>/`·`data/raw/q_*.json`(질문 원문 17쌍)에 저장, 런타임 API 호출 0, 키는 GitHub Secrets에만 |
+| 인구 | **행정안전부 주민등록 인구통계 2026-11-30(2026년 11월 말일) 기준** · https://jumin.mois.go.kr/statMonth.do · 전국 51,064,455명 · 전국 기준선 **7.03개/10만 명** · `data/population.json` · 원문 `data/raw/mois_population_2026-11.csv` · 계산표 `docs/data/population.json` · 위치 좌표 OpenStreetMap Nominatim (ODbL) |
+| 공식 | 밀도 = (동네의 지역 지수 `leaves` 개수 ÷ 주민등록 인구) × 100,000 · 인구 차이 비율 = (큰 인구 − 작은 인구) ÷ 큰 인구 × 100 (판정서·역전·빈칸 모두 같은 분모) · 역전 쌍 조건: 인구비 ≤1.05 & 밀도비 ≥4 · 이상 빈칸 조건: 업종 보급 ≥60곳 & 그 동네에 없음 |
+| 정합성 점검 | `docs/status.json` **8/8** — 동네 75 · 업종 91 · 쌍 합계 3,591(= 발행 3,590 + 미통과 1) · 인구 75곳·좌표 75곳 · 측정 완료(2026-53주, `/runs` 문항 3,612) · 직전 스냅샷 비교(52→53주) · 수집 오류 없음 · **오디션 대표 대진 13건 4라운드 9점 계산 · 질문 원문 17쌍 · 기본 대진 성북 vs 목동 = B 승 0 : 8** |
+| 정적 검증 | `scripts/verify_site.py` → `docs/validation.json` `ok: true` — HTML 183장 · OG 182장 · sitemap 182 URL · canonical 183 · meta description 183 · 내부 링크 32,370개 누락 0 · 키 노출(`grk_`) 0 · `NaN` 0 · 미치환 템플릿 0 · GenRank 딥링크 30,396개(고유 7,369) 불일치 0 |
 
-## 주간 자동 갱신 · 스냅샷
+## 7. 쓴 GenRank.com API v2 경로
 
-- `.github/workflows/weekly.yml` — 매주 **월요일 06:00 KST**(cron `0 21 * * 0`, 일요일 21:00 UTC)에 `/runs?language=ko&scope=regional`로 새로 완료된 주가 있는지 확인하고, 있으면 `scripts/fetch.py` → `scripts/build.py` → `data/snapshot/<week_start>/`와 `docs/` 커밋. 저장소 시크릿 `GENRANK_API_KEY`가 없으면 실패하지 않고 조용히 건너뜁니다. 다음 갱신 예정: **2027-01-04 (월) 06:00 KST**(측정 주 2027-01-03).
-- `data/snapshot/2026-12-20/`(2026-52주)과 `data/snapshot/2026-12-27/`(2026-53주)을 함께 보관합니다. 빌드가 두 스냅샷을 비교해 `data/snapshot/<week>/week_diff.json`과 `docs/data/week-diff.json`을 만들고, 첫 화면 ‘이번 주 바뀐 것’ 그래프·동네 페이지 ‘이번 주 이 동네 변화’·즉시 확인 칸의 ‘이번 주 이 조합’이 이를 씁니다.
-- 2026-12-27 08:47 KST에 6개 경로(`/runs`, `/regions`, `/categories`, `/methodology`, `/models`×2)를 다시 받아 2026-53주 스냅샷을 만들었습니다(일요일 한도 분당 10·하루 100건 안에서 6회).
-
-## 상태 처리 — 빈 결과 · 느린 응답 · API 오류를 화면에
-
-정적 사이트라 평소에는 GenRank.com API를 부르지 않습니다. 빌드가 데이터를 점검해 `docs/status.json`을 만들고, 브라우저의 `src/app.js`가 접속마다 그 파일을 한 번 읽어 지연·실패를 화면에 알립니다. 모든 안내 상자·상태 표시는 `UIState` 한 곳(`panelHTML` / `fill` / `line`)에서 그리고 `data-state` 속성으로 구분하므로 검사·스타일·문구가 한 모양입니다.
-
-| 상황 | 화면 표시 | 처리 위치 |
+| 경로 | 파라미터 | 쓰임 |
 |---|---|---|
-| 모든 점검 통과 | 머리말 아래 띠 “데이터 상태 정상 · 2026-53주 스냅샷 · 점검 시각 · 항목 7/7 통과” | `scripts/build.py` → `docs/status.json` (`ok`) |
-| 빌드 점검 실패(동네 75·업종 91·쌍 합계·인구 75·이번 주 측정 완료·직전 스냅샷·수집 오류) | 모든 페이지 띠가 붉게 바뀌고 “데이터 점검 실패 N건 — 실패 항목 …” | 모든 템플릿 `#status-strip` (`error`) |
-| 주간 수집 API 오류(429/503 재시도 후 실패 포함) | `data/snapshot/fetch_error.json`에 시각·경로·오류 기록 → 다음 빌드 띠에 표시 | `scripts/fetch.py` |
-| `status.json` 요청 실패(네트워크 끊김·HTTP 오류) | “상태 확인 실패(HTTP 500/네트워크 오류) — 화면은 저장본(2026-53주)으로 동작합니다. [다시 확인]” 버튼 | `src/app.js` (`fetch` 실패 → `.catch`) |
-| 응답이 1.5초/4초 초과 | “응답이 느립니다 — 저장본으로 계속 표시 중…” → 4초에 끊고 “4초 넘게 응답 없음 … [다시 확인]” | `src/app.js` (`AbortController`+타이머, `slow`/`error`) |
-| 이름 검색 결과 없음 (빈 결과) | “‘ㅇㅇ’와 맞는 동네·업종이 없습니다. 이름의 일부만 넣어 보세요 — 예: ‘성북’, ‘미용’, ‘강남’.” + [검색 지우기] | `UIState.panelHTML("empty", …)` |
-| 주소의 `?region`/`?industry`가 잘못됨 | “주소에 있는 동네 ‘abc’를 찾을 수 없습니다 …” 안내 상자 | `UIState.fill(…, "notfound", …)` |
-| 위치 권한 거부 / 실패 / 8초 초과 / 미지원 / 75곳 밖 | 각각 다른 문구 + “위 ‘내 동네’에서 직접 고르세요” | `UIState.line(…, "gps-denied|gps-unavailable|gps-timeout|gps-unsupported|gps-outside", …)` |
-| 질문이 없는 (동네·업종) ↔ 측정 중 | ‘사각지대’(또는 ‘측정 중’) 도장 + “∅에는 ∅ 질문이 없습니다” + 제안 문장 / 질문 원문 링크 | 즉시 확인 · 동네 페이지 (`hole`/`measured`) |
-| 진단서 PNG 저장 실패 | “진단서 그림을 만들지 못했습니다 — 화면을 캡처해 주세요” | `src/app.js` `drawDiagnosisCanvas()` |
-| `localStorage`가 막힌 브라우저 | “이 브라우저에서는 저장(localStorage)이 막혀 있어 핀을 남길 수 없습니다 …” | `src/app.js` try/catch |
-| 없는 주소 | 404 “그런 동네는 없습니다” + 목록·첫 화면 링크 | `templates/404.html` |
+| `GET /api/v2/runs` | `language=ko&scope=regional&weeks=12` | 완료 측정 주·지역 문항 수(3,612) |
+| `GET /api/v2/regions` | `language=ko` | 75개 동네, (동네·업종) 쌍 3,591, `published`·`weeks_measured` |
+| `GET /api/v2/categories` | `language=ko&limit=1000` | 분류 622개 → 업종 91개 이름·분야 |
+| `GET /api/v2/models` | `language=ko&scope=regional` (+`scope=national`) | 지역 패널 6곳 이름·가중치(Naver AI Briefing 33% · GPT-6 Luna 18% · Claude Haiku 5.5 13% · Google AI Overviews 13% · Gemini 3.5 Flash-Lite 12% · Naver AI Tab 11%) |
+| `GET /api/v2/methodology` | `language=ko` | 방법론 v7.2 |
+| `GET /api/v2/categories/{key}/questions` | `language=ko&region_id={slug}` | 질문 원문 17쌍 (`data/raw/q_{key}__{slug}.json`) — 판정서에 실제 문장 인용 |
 
-`/methodology/#states`에 같은 표가 있고, `/methodology/#health`에 빌드 점검 7항목의 현재 결과가 있습니다.
-
-## 쓴 GenRank.com API v2 경로
-
-| 경로 | 파라미터 | 무엇을 가져왔나 |
-|---|---|---|
-| `GET /api/v2/runs` | `language=ko&scope=regional&weeks=12` | 완료된 최신 측정 주(`week_start 2026-12-27`)와 문항 수(3,612, 지난주 3,611) |
-| `GET /api/v2/regions` | `language=ko` | 84개 지역 → 75개 동네, (동네·업종) 쌍 3,591, `published`·`weeks_measured` |
-| `GET /api/v2/categories` | `language=ko&limit=1000` | 분류 622개 이름·레벨·상위 분류 → 업종 91개 이름/분야 매핑 |
-| `GET /api/v2/models` | `language=ko&scope=regional` (+ `scope=national`) | 지역 패널 6곳 이름·가중치 |
-| `GET /api/v2/methodology` | `language=ko` | 방법론 버전 7.2 |
-| `GET /api/v2/categories/{key}/questions` | `language=ko&region_id={slug}` | 질문 문장 꼴 확인 샘플 5쌍 (2026-12-26) |
-
-응답 원문은 `data/raw/`, 주차 스냅샷은 `data/snapshot/<week_start>/`. API 문서: https://www.genrank.com/api/v2/docs.md
-
-**키는 저장소에 없습니다.** 스크립트는 환경변수 `GENRANK_API_KEY`만 읽고, 사이트는 저장본 JSON으로만 빌드됩니다 — 런타임 API 호출 0, 브라우저로 키가 가지 않습니다. `.env`는 `.gitignore`에 있고 `.env.example`만 커밋됩니다.
-
-## 실행 방법
-
-필요: Python 3.11+ — `jinja2`, `Pillow`, `fonttools`, `brotli`
-
-```bash
-pip install -r requirements.txt
-python3 scripts/build.py                # 정적 HTML 170장 + OG 169장 + SVG 차트 + woff2 5개 + status.json
-python3 -m http.server 8000 --directory docs
-```
-
-데이터를 새로 받을 때(선택):
-
-```bash
-export GENRANK_API_KEY=...              # 환경변수로만. 파일에 저장하지 않음
-python3 scripts/fetch.py                # ETag/If-None-Match 캐시, 429/503 재시도, 실패 시 data/snapshot/fetch_error.json
-python3 scripts/build_population.py     # data/raw/mois_population_2026-11.csv + centers_nominatim.json → data/population.json
-python3 scripts/build.py
-```
-
-빌드 첫 회에는 `fonts-src/`에 Noto Serif KR·Noto Sans KR 가변 폰트(Google Fonts, OFL)가 없으면 `scripts/fonts.py`가 필요로 합니다 — `fonts-src/`는 `.gitignore`되어 있어 새로 클론한 곳에서는 아래처럼 받아 주세요 (`.github/workflows/weekly.yml`도 같은 일을 합니다).
-
-```bash
-mkdir -p fonts-src
-curl -sL -o fonts-src/NotoSerifKR-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifkr/NotoSerifKR%5Bwght%5D.ttf"
-curl -sL -o fonts-src/NotoSansKR-VF.ttf  "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
-curl -sL -o fonts-src/OFL-NotoSerifKR.txt "https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifkr/OFL.txt"
-curl -sL -o fonts-src/OFL-NotoSansKR.txt  "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt"
-```
-
-## 구조
+## 8. 실행 방법 · 구조
 
 ```
-docs/                        배포되는 정적 사이트 (GitHub Pages: main 브랜치 /docs)
-  index.html                 첫 화면 (10초 진단 · 이번 주 그래프 · 발견 · 사각지대 TOP 10 + SVG 차트 · 지도 · 목록 · 상태)
-  r/<slug>/index.html        동네 75장
-  u/<key>/index.html         업종 91장
-  matrix/index.html          커버리지 매트릭스
-  methodology/index.html     방법론·인구·상태 처리·건강 점검
-  status.json                빌드 점검 결과 + 다음 갱신
-  data/week-diff.json        지난주 스냅샷과의 비교
-  data/population.json       인구 계산표 (순위·인구·질문 수·10만 명당·부족·GenRank 링크)
-  404.html · robots.txt · sitemap.xml · .nojekyll
-  og/*.png                   1200×630 OG 이미지 169장
-  assets/                    style.css · app.js · favicon.svg · fonts/*.woff2 (5개)
-data/raw/                    GenRank API 응답 원문 + ETag, MOIS 인구 CSV, Nominatim 좌표 JSON
-data/population.json         행정안전부 주민등록 인구(75곳) + 출처·기준일·URL + 중심 좌표
-data/snapshot/<week_start>/  주간 스냅샷 (snapshot.json, meta.json, week_diff.json)
-scripts/fetch.py             API 수집 (ETag, 백오프, 키는 env만, 실패 기록)
-scripts/build_population.py  MOIS CSV + Nominatim → population.json (재현 가능)
-scripts/model.py             파생 모델 (75 동네 · 91 업종 · 16 분야 · 인구 지수 · 순위 · 제안 문장)
-scripts/charts.py            인라인 SVG 차트 (주간 선·막대, TOP 10 막대, 인구×질문 산점도)
-scripts/build.py             정적 생성기 (Jinja2 + Pillow OG + 폰트 서브셋 + 상태 점검 + 주간 비교 + sitemap)
-scripts/og.py                OG 카드 (Pillow)
-scripts/fonts.py             가변 폰트 → 정적 인스턴스 → woff2 서브셋
-templates/                   Jinja2 템플릿 (base · index · region · industry · matrix · methodology · 404)
-src/                         style.css · app.js (docs/assets로 복사)
-fonts-src/                   가변 폰트 + OFL 고지 (.ttf는 .gitignore, 클론 후 받음)
-.github/workflows/weekly.yml 주간 갱신 (월 06:00 KST)
+genrank-unasked/
+├─ scripts/
+│  ├─ fetch.py        # GenRank API v2 수집(스냅샷·질문 원문 17쌍) — 키는 env GENRANK_API_KEY
+│  ├─ build.py        # 정적 빌더: 홈·동네 75·업종 91·매치업 13·매트릭스·방법론·404 + sitemap + OG
+│  ├─ audition.py     # 4라운드 9점 judge_core · 역전/빈칸/주간반전 · featured · 제안 문장 조사(josa)
+│  ├─ verify_site.py  # 키/NaN/템플릿/내부링크/딥링크 구조/장식 스캔 → docs/validation.json
+│  ├─ build_population.py  # 행안부 CSV → data/population.json
+│  ├─ model.py · og.py · cards.py 등
+├─ templates/  base.html · _board.html · index.html · matchup.html · region.html · industry.html · matrix.html · methodology.html · 404.html
+├─ src/        app.js (Audition·UIState·Canvas 영수증·워치리스트·.ics·검색) · style.css (평면 편집 디자인)
+├─ data/       snapshot/2026-12-20 · 2026-12-27/ · raw/q_*.json(17) · featured.json · population.json · raw/mois_population_2026-11.csv
+└─ docs/       빌드 산출물(GitHub Pages 루트): index.html · m/13 · r/75 · u/91 · matrix · methodology · 404 · og/182 · data/audition.json · data/week-diff.json · data/population.json · status.json · validation.json · sitemap.xml · robots.txt · assets/
 ```
 
-## 검색 노출 · 정적 생성
+- 빌드: `scripts/fetch.py` → `data/` → `scripts/build.py` → `docs/` (183 HTML, 16.5MB) → `scripts/verify_site.py` → `docs/validation.json`.
+- 검색 노출: 182 URL sitemap(`/`, `/r/75`, `/u/91`, `/m/13`, matrix, methodology), 전 페이지 canonical·OG(Twitter card 포함)·JSON-LD, `robots.txt`, OG 이미지 182장(홈·동네·업종·매치업 카드 13종 신규).
+- JS는 `app.js?v=<해시>`로 캐시 무효화, 서버 런타임 없음(정적).
 
-- 모든 페이지가 **빌드 때 정적 HTML로 생성**됩니다. 본문은 JS 없이도 첫 HTML에 들어 있습니다. 10초 진단·검색·핀·번들·위치·PNG 저장은 JS 향상이고, JS가 없어도 첫 화면 기본 결과와 동네 페이지마다 묻는 업종·빠진 업종·질문 초안·인구·GenRank 링크가 그대로 있습니다.
-- 페이지마다 고유 `<title>`, `<meta name="description">`, `<link rel="canonical">`, `og:image`(1200×630 PNG), `twitter:card`.
-- 주소가 따로 있는 것: 동네 75(`/r/<slug>/`), 업종 91(`/u/<key>/`), 매트릭스, 방법론.
-- `robots.txt` 허용 + `sitemap.xml` 169 URL. `noindex`는 404뿐.
-- **`출처: GenRank.com`** 문구가 모든 페이지 머리말·꼬리말에 보입니다. 측정 주(`2026-53주 · 2026-12-27 측정`), 방법론 버전(v7.2), 인구 출처(행정안전부 2026-11-30)도 함께 적힙니다.
-- 데이터를 보여 주는 모든 곳에서 GenRank.com 원문 링크: 동네 `/ko-kr/r/{slug}`, 업종 `/ko-kr/c/{key}`, 동네×업종 결과 `/ko-kr/c/{key}/r/{slug}`, 질문 원문 `/ko-kr/q/{key}--{slug}`, 질문 제안 `/ko-kr/proposals`.
+## 9. 디자인 자가점검 (공모전 금지 목록 · `docs/validation.json` design_scan)
 
-## 디자인 자가점검 (공모전 금지 목록)
+- 그라데이션 **0** · `box-shadow` **0** · 왼쪽 색 띠 강조(`border-left` 2px 이상) **0** · 이모지 **0** · 펄스/점멸 애니메이션 **0**
+- 카드 격자·숫자 상자 나열 대신 **괘선(실선·점선)과 활자 크기 차**로 구분한 편집 디자인: 세리프 900 제목, 본문 산세리프, 숫자 등폭, 붉은 잉크 1색(도장·강조)만.
+- 첫 화면에서 지도·TOP10·산점도·주간 차트를 걷어냈다. "리포트/순위표"가 아니라 **티켓·라운드·도장·영수증**이다.
+- 대비: 본문 `#1b1814` on `#f6f2ea`(약 15:1), 보조 `#5a5248`, 붉은 잉크 `#a3251b`(큰 글씨·도장에만). 포커스 링 2px.
+
+## 10. QA 기록 (2026-12-28, v4 배포 후)
 
 | 항목 | 결과 |
 |---|---|
-| 보라/파랑 그라데이션 | 없음 (단색 종이 바탕 · 검정 잉크 · 주홍 한 색) |
-| 이모지 아이콘 | 없음 (UI 크롬 전체) |
-| 한쪽 색 띠 카드 | 없음 (표 · 괘선 · 목록) |
-| 똑같은 카드 격자 | 없음 |
-| 빛나는 유리 상자 | 없음 |
-| “AI 기반 · 한눈에 · 인사이트 · 스마트한” | 없음 |
-| 글꼴 | Noto Serif KR(제목) + Noto Sans KR(본문), OFL 1.1, 쓰인 글자만 woff2 |
-| 모바일 | 360–390px 기준 가로 넘침 0, 첫 화면 스크롤 없이 진단 결과, 버튼 44px↑, 본문 16px, 차트는 모바일용 좁은 SVG로 교체 |
+| 정적 검증 | `verify_site.py` ok — 위 §6 표 (183 HTML · 내부 링크 누락 0 · 키 0 · NaN 0 · 딥링크 불일치 0 · 장식 0) |
+| 배포 | `https://adqwzx.github.io/unasked-neighborhood/` HTTP 200, `docs/data/audition.json` 200 |
+| 첫 화면 기본 판정 | 미용실 · 성북 vs 목동 → **B 승 0 : 8**, `NO. 20261227-03-75x48`, 티켓·라운드·질문 원문 `‘목동 미용실 추천해 줘’ · 동의 모델 5곳 · 응답 이름 66곳`·제안 문장 `성북 미용실 추천해 줘` |
+| 선택 변경 | 업종·A·B 변경 → 주소 `?industry=…&a=…&b=…` 갱신, 판정·티켓·딥링크 재계산. 비뇨의학과 산본 vs 상무지구 → **A 승 4 : 0**(`NO. 20261227-17-51x57`) |
+| 자리 바꾸기 | 목동 vs 성북 → **A 승 8 : 0**, `NO. 20261227-03-48x75`, 도장 A |
+| 역전 대진 하나 뽑기 | 성북 vs 구미 → **B 승 0 : 8**, `NO. 20261227-03-75x21` |
+| 영수증 PNG | 클릭 → `downloads/sangkwon-audition-services-beauty-hair-seoul-seongbuk-vs-seoul-yangcheon.png` (405,914 bytes, 1080×1920) 생성·확인 |
+| 캘린더 .ics | 클릭 → `downloads/sangkwon-audition-weekly.ics` (851 bytes), 버튼 "내려받음 — .ics 파일 열기" |
+| 워치리스트 | 담기 → "저장: 2026-53주 · B 승 · 12/28 07:49 · 판정 그대로" / 새로고침 뒤에도 유지 |
+| 모바일 390px | §4 표 — 가로 넘침 0, 최소 터치 44px |
+| 오류 상태 | `?industry=zzz&a=abc&b=qqq` → `notfound` 안내, 검색 `zzzz` → `empty` |
+| 딥링크 | `/ko-kr/q/services-beauty-hair--seoul-yangcheon` 브라우저 200·제목 일치, 구조 30,396링크 불일치 0 |
 
-## QA (2026-12-27, v3 재제출 전)
+## 11. 데이터 출처 · 라이선스
 
-- `python3 scripts/build.py` → HTML 170장 · OG 169장 · sitemap 169 URL · `status ok 7/7` · `week_diff yes` · SVG 차트 8개(주간 선 2·막대 2·TOP 10 2·산점도 2)
-- 정적 검사: `grk_`/키 흔적 0 · 템플릿 잔여물(`{{`, `{%`) 0 · 첫 화면 HTML에 인구 수치·TOP 10 표·산점도·GenRank 링크·`data-state` 속성 포함
-- 브라우저(배포본) 검사: 390px·1440px 첫 화면에서 진단 결과가 스크롤 없이 보임 · 390px 6쪽 가로 넘침 0 · 상태 띠 7/7 · 즉시 진단 전환(성북×미용실 → 사각지대, 강남×미용실 → 측정 중) · 인구 4칸 수치 · 위치 찾기(허용 좌표 → 성북 선택, 거부 → `gps-denied` 문구) · 진단서 PNG(1080×1350) 저장 · 검색 빈 결과(`empty`) · 잘못된 URL(`notfound`) · 핀 복원 · .ics · 번들 · 404
-- 상세 결과는 `공모전_준비/GenRank/제출용/2026-12-28_v3_재제출_준비.md`
+- **출처: GenRank.com** — 지역 지수 2026-53주(week_start 2026-12-27), 방법론 v7.2, API v2. 질문 원문 17쌍은 `/categories/{key}/questions?region_id={slug}` 응답을 그대로 인용.
+- **행정안전부 주민등록 인구통계** 2026-11-30 기준 (jumin.mois.go.kr, 공공 통계).
+- 위치 좌표 © OpenStreetMap contributors (Nominatim, ODbL 1.0). 글꼴 Noto Serif KR · Noto Sans KR (SIL OFL 1.1). 코드 MIT.
+- 이 도구는 AI 추천 순위·질문 문장이 아니라 "AI가 어느 동네에 무엇을 묻고 있는가"의 측정값을 비교한다. 투자·계약 권유가 아니며, 판정은 스냅샷 시점의 GenRank.com 지역 지수와 행안부 인구로 계산한 규칙 결과다.
 
-## 데이터 출처 · 라이선스
+## 12. 만든 사람 · AI 사용 범위
 
-- **데이터: 출처 GenRank.com** — GenRank.com API v2 응답. [이용약관](https://www.genrank.com/terms) 3조(데이터 라이선스)에 따라 출처를 밝혀 인용하며, 원 지수 전체를 다시 파는 데이터베이스 사이트로 제공하지 않습니다. AI 추천은 품질·판매 순위가 아닙니다.
-- **인구: 행정안전부 주민등록 인구통계** (2026년 11월 말일 기준, 2026-11-30) — https://jumin.mois.go.kr/statMonth.do 월간현황(시군구 이상) CSV. 공공데이터포털·행정안전부 공개 통계이며 출처를 표시하고 인용합니다.
-- **위치 좌표: OpenStreetMap Nominatim** — © OpenStreetMap contributors, ODbL 1.0 (`data/raw/centers_nominatim.json`).
-- 지도는 실제 행정 경계 데이터가 아닌 **도식 타일 배치**입니다(위치 찾기 좌표만 Nominatim).
-- 코드: MIT (`LICENSE`). 글꼴: SIL OFL 1.1 (`fonts-src/OFL-NotoSerifKR.txt`, `fonts-src/OFL-NotoSansKR.txt`).
-
-## 만든 사람 · AI 사용 범위
-
-- **기획 · 검수 · 제출**: 하재언 (참가번호 0755)
-- **코드 · 문안 초안**: AI 어시스턴트 **Pickle**(Anthropic Claude 기반)이 데이터 수집 스크립트, 정적 사이트 생성기, 템플릿·CSS·JS, 차트, 문장 초안을 작성했고 사람이 검토·확정했습니다.
-- **외부 데이터**: GenRank.com API v2 · 행정안전부 주민등록 인구통계(2026-11-30) · OpenStreetMap Nominatim 좌표(ODbL)
+- 기획·검수·제출: **하재언** (참가번호 0755). 구현: AI 어시스턴트 Pickle(Anthropic Claude 기반) — 수집·빌드·판정 함수·템플릿·CSS·JS·영수증 Canvas·README 초안. 시연 영상은 기존 그대로 `https://youtu.be/RpgzVi2uU6k`(v3 시점 영상).

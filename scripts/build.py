@@ -489,13 +489,13 @@ def build():
     for f in featured:
         feat_cards.append({
             **f, "view": view_of(f["key"], f["a"], f["b"], ""),
-            "board_href": f"/?industry={f['key']}&a={f['a']}&b={f['b']}#board",
+            "board_href": f"?industry={f['key']}&a={f['a']}&b={f['b']}#board",
         })
     reversal_cards = []
     for i, x in enumerate(actx["reversal_top"][:5], 1):
         reversal_cards.append({
             **x, "rank": i,
-            "board_href": f"/?industry={x['industry_key']}&a={x['lo']}&b={x['hi']}#board",
+            "board_href": f"?industry={x['industry_key']}&a={x['lo']}&b={x['hi']}#board",
             "hi_gr": f"{GENRANK}/r/{x['hi']}", "lo_gr": f"{GENRANK}/r/{x['lo']}",
             "ind_gr": f"{GENRANK}/c/{x['industry_key']}",
         })
@@ -503,13 +503,13 @@ def build():
     for i, h in enumerate(actx["holes_top"][:6], 1):
         holes_cards.append({
             **h, "rank": i,
-            "board_href": f"/?industry={h['industry_key']}&a={h['missing_slug']}&b={h['partner_slug']}#board",
+            "board_href": f"?industry={h['industry_key']}&a={h['missing_slug']}&b={h['partner_slug']}#board",
             "missing_gr": f"{GENRANK}/r/{h['missing_slug']}", "partner_gr": f"{GENRANK}/r/{h['partner_slug']}",
             "ind_gr": f"{GENRANK}/c/{h['industry_key']}",
         })
     flip_cards = []
     for f in actx["weekly_flips_top"][:3]:
-        flip_cards.append({**f, "board_href": f"/?industry={f['key']}&a={f['a']}&b={f['b']}#board"})
+        flip_cards.append({**f, "board_href": f"?industry={f['key']}&a={f['a']}&b={f['b']}#board"})
 
     page = {
         "title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부",

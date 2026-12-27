@@ -1,0 +1,104 @@
+{
+ "generated_at": "2026-12-28T07:57:47+09:00",
+ "site": "https://adqwzx.github.io/unasked-neighborhood/",
+ "counts": {
+  "html_files": 183,
+  "og_png": 182,
+  "sitemap_urls": 182,
+  "internal_links_checked": 32370,
+  "internal_links_missing": 0,
+  "canonical_pages": 183,
+  "meta_description_pages": 183
+ },
+ "status": {
+  "checks_ok": 8,
+  "checks_total": 8,
+  "status": "ok"
+ },
+ "design_scan": {
+  "gradients": 0,
+  "box_shadows": 0,
+  "left_accent_strips": 0,
+  "pages_with_emoji": 0,
+  "pulse_or_dot_animations": 0
+ },
+ "js_marks": {
+  "Audition": true,
+  "judge": true,
+  "drawReceiptCanvas": true,
+  "UIState": true,
+  "sangkwon.watch.v1": true,
+  "sangkwon-audition-weekly.ics": true
+ },
+ "deeplinks": {
+  "checked_at": "2026-12-28T07:53:00+09:00",
+  "method": "원격 Chrome으로 www.genrank.com 실제 페이지 열기 (이 작업 환경 curl은 Vercel checkpoint로 403/429)",
+  "browser_verified": [
+   {
+    "url": "https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-yangcheon",
+    "http": 200,
+    "title": "목동 미용실 추천해 줘 | GenRank.com",
+    "note": "질문 원문 링크 — 페이지 제목·질문 제목·6개 AI 응답 순위 표까지 일치"
+   }
+  ],
+  "browser_verified_2026_12_27": [
+   {
+    "pattern": "/ko-kr/r/{slug}",
+    "note": "지역 지수 75곳 — v3 제작 시 전 페이지 확인"
+   },
+   {
+    "pattern": "/ko-kr/c/{key}",
+    "note": "업종 지수 91개 — v3 제작 시 확인"
+   },
+   {
+    "pattern": "/ko-kr/c/{key}/r/{slug}",
+    "note": "동네별 업종 결과 — v3 제작 시 확인"
+   },
+   {
+    "pattern": "/ko-kr/proposals",
+    "note": "질문 제안 — v3 제작 시 확인"
+   }
+  ],
+  "structure_checked": {
+   "unique_deeplink_paths": 7369,
+   "by_kind": {
+    "hub": 6,
+    "region": 75,
+    "category": 91,
+    "question": 3591,
+    "category_region": 3591,
+    "other": 1,
+    "category_group": 14
+   },
+   "links_total": 30396,
+   "all_paths_match_snapshot": true,
+   "published_pairs": 3590,
+   "unpublished_pair": "포항시 산후조리원 및 산후도우미 (1쌍) — 쌍은 /regions에 있으나 발행 기준 미통과, 페어 링크는 그대로 둠",
+   "regions": 75,
+   "industries": 91
+  }
+ },
+ "errors": {
+  "key_leak": {
+   "count": 0,
+   "samples": []
+  },
+  "nan": {
+   "count": 0,
+   "samples": []
+  },
+  "template": {
+   "count": 0,
+   "samples": []
+  },
+  "internal_link": {
+   "count": 0,
+   "samples": []
+  },
+  "deeplink": {
+   "count": 0,
+   "samples": []
+  }
+ },
+ "ok": true
+}
