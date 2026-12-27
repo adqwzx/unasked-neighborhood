@@ -126,20 +126,20 @@ python3 -m http.server 8000 --directory docs   # → http://localhost:8000/
 
 ## 4. 모바일 390px — 실측 근거
 
-`docs/qa390.html`(검증용 임시 하네스, noindex — 측정 뒤 저장소에서 제거)으로 실제 배포 페이지를 **390×844 iframe**에 넣어 측정했다(2026-12-28, 원격 Chrome; iframe 안쪽 viewport 390, 스크롤바를 뺀 `clientWidth` 375).
+검증용 임시 하네스(390px iframe 9개에 실제 배포 페이지를 넣어 재는 페이지, noindex)로 측정했다(2026-12-28, 원격 Chrome; iframe 안쪽 viewport 390, 스크롤바를 뺀 `clientWidth` 375). 측정이 끝난 뒤 하네스 파일은 저장소에서 지웠다.
 
 | 페이지 | viewport | scrollWidth | clientWidth | 가로 넘침(스크롤 컨테이너 제외) | 조작 컨트롤 최소 높이 | 첫 화면 보드 위치 |
 |---|---|---|---|---|---|---|
-| `/` (기본) | 390 | 375 | 375 | **0** | **44px** | 보드 시작 653px · 1,729px 높이 |
-| `/?industry=services-health-urology&a=gg-gunpo&b=gwangju-sangmu` | 390 | 375 | 375 | 0 | 44px | 653px · 1,547px |
-| `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/` | 390 | 375 | 375 | 0 | 44px | 446px · 1,729px |
-| `/r/seoul-seongbuk/` · `/u/services-beauty-hair/` | 390 | 375 | 375 | 0 | 44px / – | – |
-| `/methodology/` · `/matrix/` · `/404.html` | 390 | 375 | 375 | 0 | – / 44px | – |
+| `/` (기본) | 390 | 375 | 375 | **0** | **44px** (최대 48) | 보드 시작 675px · 1,729px 높이 |
+| `/?industry=services-health-urology&a=gg-gunpo&b=gwangju-sangmu` | 390 | 375 | 375 | 0 | 44px | 675px · 1,547px |
+| `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/` | 390 | 375 | 375 | 0 | 44px | 468px · 1,729px |
+| `/r/seoul-seongbuk/` · `/u/services-beauty-hair/` | 390 | 375 | 375 | 0 | 44px (요약 59px) | – |
+| `/methodology/` · `/matrix/` · `/404.html` | 390 | 375 | 375 | 0 | 44px | – |
 
 - **가로 넘침 0**: 문서 `scrollWidth == clientWidth`(375) 7쪽 모두. 넘치는 자식 요소는 ① 상단 메뉴 `.mast-nav`(가로 스크롤 `overflow-x:auto` 띠 안) ② `/matrix/`의 91×75 표 `.mx-wrap`(같은 가로 스크롤 래퍼 안) 뿐이며, 모두 스크롤 컨테이너 안이라 문서 넘침이 아니다.
 - **단일 컬럼**: `@media (max-width: 720px)`에서 보드 티켓 2장이 세로로 쌓이고(사이 VS 띠), 판정서 도구 버튼은 2열→한 줄, 선택 상자·버튼은 폭 100%.
 - **터치 높이 44px 이상**: 조작 컨트롤(`select`, `.btn`, 요약 `summary`, `.linkbtn`, 검색 결과 `.sg-item`, 모바일 상단 메뉴 링크)의 최소 높이 **44px** 실측(수정 전 32px→44px). 본문 속 글자 링크(도감 이름 등)는 줄 높이 규칙(2.1)으로 본문 흐름을 따른다.
-- 캡처: `공모전_준비/GenRank/제출용/v4_05_mobile_390.png` (390×844 첫 화면, iframe 캡처), `v4_06_qa390_harness.png`(9쪽 하네스 뷰).
+- 캡처: `공모전_준비/GenRank/제출용/v4_05_mobile_390.png` (390×844 첫 화면, iframe 캡처).
 
 ---
 
