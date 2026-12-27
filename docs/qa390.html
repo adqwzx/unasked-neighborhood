@@ -93,8 +93,9 @@ pre{white-space:pre-wrap;padding:12px;font-size:12px}
         pending--;
         if (pending === 0) {
           results.sort(function(a,b){ return pages.findIndex(function(p){return p[0]===a.page;}) - pages.findIndex(function(p){return p[0]===b.page;}); });
-          document.getElementById("qa-out").textContent = JSON.stringify(results, null, 1);
+          document.getElementById("qa-out").textContent = JSON.stringify(results);
           document.title = "QA390 DONE";
+          if (q.get("light")) { document.getElementById("frames").remove(); }
         }
       }, 700);
     });
