@@ -24,7 +24,7 @@
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="preload" href="../assets/fonts/serif-900.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=4fa7159c">
+  <link rel="stylesheet" href="../assets/style.css?v=3a319918">
 
 </head>
 <body data-root="../" data-week="2026-53주" data-start="2026-12-27" data-next-update="2027-01-04T06:00:00+09:00" data-snapshot-date="2026-12-28">
@@ -48,7 +48,7 @@
     </nav>
     <div class="status-strip status-ok" id="status-strip" role="status" aria-live="polite" data-week-label="2026-53주" data-week-start="2026-12-27">
       <span class="st-mark" aria-hidden="true"></span>
-      <span class="st-text" id="status-text">데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 점검 12-28 07:47 KST · 항목 8/8 통과</span>
+      <span class="st-text" id="status-text">데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 점검 12-28 07:50 KST · 항목 8/8 통과</span>
       <button type="button" class="st-retry" id="status-retry" hidden>다시 확인</button>
       <a class="st-link" href="../methodology/#health">점검 내역</a>
     </div>
@@ -82,7 +82,7 @@
     <p class="note">예 — 기본 대진 <b>미용실 · A 성북 vs B 목동</b>(B 승 0 : 8): 1라운드 성북 없음(0) vs 목동 발행 기준 통과(2) → B +5 · 2라운드 0.95개 vs 9.54개 → B +2 · 3라운드 4개 vs 40개 → B +1 · 4라운드 양쪽 변동 없음 → 동점 0점. 합계 0 : 8. 두 동네 주민 수 차이는 1,159명(0.3%)에 불과하다. 계산 원문은 <a href="../data/audition.json">data/audition.json</a>에 라운드별 값까지 그대로 있다.</p>
     <h3 class="h-sub">같은 인구 역전 쌍 · 이상 빈칸 · 주간 반전을 고르는 공식</h3>
     <ul class="rules rules-lg">
-      <li><b>같은 인구 역전 쌍</b> — 75개 동네의 모든 쌍 가운데 ① 주민등록 인구 비가 1.05 이하(±5% 안), ② 주민 10만 명당 질문 밀도 비가 4배 이상인 쌍. 밀도 비가 큰 순으로 정리해 상위 8쌍을 <code>data/audition.json</code>에 남긴다. 예: 구미 402,750명·61개(15.15개) vs 성북 420,278명·4개(0.95개) = 15.9배, 차이 17,528명(4.4%).</li>
+      <li><b>같은 인구 역전 쌍</b> — 75개 동네의 모든 쌍 가운데 ① 주민등록 인구 비가 1.05 이하(±5% 안), ② 주민 10만 명당 질문 밀도 비가 4배 이상인 쌍. 밀도 비가 큰 순으로 정리해 상위 8쌍을 <code>data/audition.json</code>에 남긴다. 예: 구미 402,750명·61개(15.15개) vs 성북 420,278명·4개(0.95개) = 15.9배, 인구 차 17,528명(4.2%).</li>
       <li><b>이상 빈칸</b> — 75개 동네 가운데 <b>60곳 이상</b>이 묻는 업종인데 특정 동네 <code>leaves</code>에 없는 경우. 그 동네와 주민 수가 가장 가까우면서 그 업종이 <b>공개된</b> 동네를 1:1 상대로 붙인다. 보급률이 높은 순, 인구 차가 작은 순으로 상위 10건. 예: 치과 73/75 — 도봉 297,061명에는 없고, 1,088명(0.4%) 많은 신촌 298,149명에는 있다.</li>
       <li><b>주간 반전</b> — 이번 주 <code>published</code>가 거짓에서 참으로 바뀐 (동네·업종)마다, 75곳의 모든 상대와 지난주 판정과 이번 주 판정을 각각 계산해 승자가 바뀐 상대를 센다. 2026-53주에는 <b>51건</b> — 모두 산본(군포시) × 비뇨의학과가 공개되며 바뀐 것이다. 가장 인구가 가까운 상대는 상무지구: 지난주 상무지구 승 3 : 5 → 이번 주 산본 승 4 : 0.</li>
     </ul>
@@ -195,7 +195,7 @@
 
   <section class="reg-sec" id="health">
     <h2 class="h-sec">7. 데이터 건강 점검 <span class="h-n">8/8</span></h2>
-    <p class="sec-lede">빌드할 때마다 아래 항목을 숫자로 확인한다. 하나라도 실패하면 <code>docs/status.json</code>의 <code>status</code>가 <code>error</code>가 되고 모든 페이지의 띠가 붉어진다. 점검 시각 12-28 07:47 KST · 이번 스냅샷 2026-53주(2026-12-27) · 2026-12-28 받음.</p>
+    <p class="sec-lede">빌드할 때마다 아래 항목을 숫자로 확인한다. 하나라도 실패하면 <code>docs/status.json</code>의 <code>status</code>가 <code>error</code>가 되고 모든 페이지의 띠가 붉어진다. 점검 시각 12-28 07:50 KST · 이번 스냅샷 2026-53주(2026-12-27) · 2026-12-28 받음.</p>
     <ul class="checks checks-lg">
       <li class="ok"><span class="chk">통과</span><b>동네 75곳 · 모두 질문 1개 이상</b><small>75곳 중 75곳에 질문 쌍 있음</small></li><li class="ok"><span class="chk">통과</span><b>업종 91개</b><small>91개 업종</small></li><li class="ok"><span class="chk">통과</span><b>(동네·업종) 쌍 합계가 안 맞지 않음</b><small>3,591쌍 = 발행 3,590 + 미통과 1</small></li><li class="ok"><span class="chk">통과</span><b>인구 데이터 75곳 결합 · 좌표 75곳</b><small>행정안전부 주민등록 인구통계(2026년 11월 말일 기준) 75곳 · 전국 51,064,455명 · 기준선 7.03개/10만 명</small></li><li class="ok"><span class="chk">통과</span><b>이번 주 측정 완료</b><small>2026-53주 · /runs 문항 3,612개 · completed</small></li><li class="ok"><span class="chk">통과</span><b>직전 주 스냅샷과 비교</b><small>2026-52주 → 2026-53주</small></li><li class="ok"><span class="chk">통과</span><b>마지막 API 수집 오류 없음</b><small>오류 기록 없음</small></li><li class="ok"><span class="chk">통과</span><b>오디션 대표 대진 판정 · 질문 원문 확보</b><small>대표 대진 13건 4라운드 9점 계산 · 질문 원문 17쌍(GenRank.com /categories/{key}/questions) · 기본 대진 성북 vs 목동 = B 승 0 : 8</small></li>
     </ul>
@@ -262,7 +262,7 @@
     </nav>
   </div>
 </footer>
-<script src="../assets/app.js?v=4fa7159c" defer></script>
+<script src="../assets/app.js?v=3a319918" defer></script>
 
 </body>
 </html>

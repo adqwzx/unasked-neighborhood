@@ -239,7 +239,7 @@
         else parts.push("두 동네 모두 " + nm + " 질문이 공개돼 있고, 라운드 점수에서 " + winShort + josa(winShort, "이", "가") + " 앞섭니다");
         if (Math.abs(wd - ld) > 1e-9) parts.push("주민 10만 명당 질문 밀도 " + num2(wd) + "개 대 " + num2(ld) + "개");
         if (wc !== lc) parts.push("전체 질문 업종 " + wc + "개 대 " + lc + "개");
-        if (samePop) parts.push("주민 수 차이 " + fmt(popDiff) + "명(" + (Math.abs(popRatio - 1) * 100).toFixed(1) + "%)에 불과");
+        if (samePop) parts.push("주민 수 차이 " + fmt(popDiff) + "명(" + num1(popPct) + "%)에 불과");
         v.why = parts.join(", ") + ".";
         v.headline = (winner === "a" ? "A" : "B") + " 승 " + aScore + " : " + bScore;
         v.short = (winner === "a" ? "A" : "B") + " 승";
@@ -600,20 +600,20 @@
         ctx.fillText(ind[1] + " · " + ind[4], L0, 302);
 
         // ticket A / B
-        var ty = 350, colW = 430, midX = W / 2;
+        var ty = 350, colW = 430, midX = W / 2, boxH = 286;
         ctx.strokeStyle = INK; ctx.lineWidth = 2;
-        ctx.strokeRect(L0, ty, colW, 262);
-        ctx.strokeRect(R0 - colW, ty, colW, 262);
+        ctx.strokeRect(L0, ty, colW, boxH);
+        ctx.strokeRect(R0 - colW, ty, colW, boxH);
         ctx.strokeStyle = HAIR; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(midX, ty + 30); ctx.lineTo(midX, ty + 232); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(midX, ty + 30); ctx.lineTo(midX, ty + boxH - 30); ctx.stroke();
         drawTicket(ctx, L0, ty, colW, "A · 계약하려는 동네", ra, j.state_a, false);
         drawTicket(ctx, R0 - colW, ty, colW, "B · 맞붙일 옆 동네", rb, j.state_b, false);
         ctx.textAlign = "center"; ctx.fillStyle = INK; ctx.font = "900 34px " + SERIF;
-        ctx.fillText("VS", midX, ty + 140);
+        ctx.fillText("VS", midX, ty + 150);
         ctx.textAlign = "left";
 
         // rounds
-        var ry = 668;
+        var ry = 690;
         dashedLine(ctx, L0, R0, ry - 22, INK, 2);
         for (var i = 0; i < j.rounds.length; i++) {
           var rd = j.rounds[i];
@@ -707,14 +707,15 @@
     function drawTicket(ctx, x, y, w, tag, r, st, isB) {
       ctx.textAlign = "left";
       ctx.fillStyle = INK3; ctx.font = "700 21px " + SANS; ctx.fillText(tag, x + 18, y + 34);
-      ctx.fillStyle = INK; fitFont(ctx, r.short, "900", 74, SERIF, w - 36, 36); ctx.fillText(r.short, x + 16, y + 108);
-      ctx.fillStyle = INK2; ctx.font = "500 22px " + SANS; ctx.fillText(fitText(ctx, r.full, "500 22px " + SANS, w - 36), x + 18, y + 140);
+      ctx.fillStyle = INK; fitFont(ctx, r.short, "900", 72, SERIF, w - 36, 34); ctx.fillText(r.short, x + 16, y + 106);
+      ctx.fillStyle = INK2; ctx.font = "500 22px " + SANS; ctx.fillText(fitText(ctx, r.full, "500 22px " + SANS, w - 36), x + 18, y + 138);
       ctx.fillStyle = st === 2 ? INK : VERM; ctx.font = "700 23px " + SANS;
-      ctx.fillText(st === 2 ? "공개 질문 있음" : (st === 1 ? "공개 전(미통과)" : "공개 질문 없음"), x + 18, y + 174);
+      ctx.fillText(st === 2 ? "공개 질문 있음" : (st === 1 ? "공개 전(미통과)" : "공개 질문 없음"), x + 18, y + 172);
       ctx.fillStyle = INK2; ctx.font = "500 21px " + SANS;
-      ctx.fillText("주민 " + fmt(r.pop) + "명 · 업종 " + r.count + "개 · 10만 명당 " + num2(r.dens) + "개", x + 18, y + 208);
+      ctx.fillText(fitText(ctx, "주민 " + fmt(r.pop) + "명 · 전체 질문 업종 " + r.count + "개", "500 21px " + SANS, w - 36), x + 18, y + 206);
+      ctx.fillText(fitText(ctx, "10만 명당 " + num2(r.dens) + "개 · 75곳 중 " + r.densRankHigh + "위", "500 21px " + SANS, w - 36), x + 18, y + 234);
       ctx.fillStyle = INK3; ctx.font = "400 19px " + SANS;
-      ctx.fillText("행정안전부 " + D.pop.asOf + " · " + r.mois, x + 18, y + 238);
+      ctx.fillText(fitText(ctx, "행정안전부 " + D.pop.asOf + " · " + r.mois, "400 19px " + SANS, w - 36), x + 18, y + 262);
     }
     function qLine(ctx, who, q, st, proposal, x, y, maxW) {
       var txt = q ? "‘" + q.t + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳"

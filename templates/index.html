@@ -93,7 +93,7 @@
     {% for x in reversal_cards %}
     <li class="rev-row">
       <p class="rev-head"><span class="rev-no">{{ '%02d' % x.rank }}</span> <b>{{ x.lo_short }}</b> vs <b>{{ x.hi_short }}</b> — 질문 밀도 <em>{{ x.ratio }}배</em></p>
-      <p class="rev-num">{{ x.hi_short }} 주민 {{ x.hi_pop|comma }}명 · 질문 {{ x.hi_count }}개 · 10만 명당 {{ x.hi_density }}개 / {{ x.lo_short }} 주민 {{ x.lo_pop|comma }}명 · 질문 {{ x.lo_count }}개 · 10만 명당 {{ x.lo_density }}개 · 인구 차 {{ x.pop_diff|comma }}명({{ ((x.pop_ratio - 1) * 100)|round(1) }}%)</p>
+      <p class="rev-num">{{ x.hi_short }} 주민 {{ x.hi_pop|comma }}명 · 질문 {{ x.hi_count }}개 · 10만 명당 {{ x.hi_density }}개 / {{ x.lo_short }} 주민 {{ x.lo_pop|comma }}명 · 질문 {{ x.lo_count }}개 · 10만 명당 {{ x.lo_density }}개 · 인구 차 {{ x.pop_diff|comma }}명({{ x.pop_pct }}%)</p>
       <p class="rev-line">이 쌍에서 한쪽에만 있는 대표 업종 — <b>{{ x.industry_name }}</b>(75곳 중 {{ x.industry_coverage }}곳). <a href="{{ x.board_href }}">이 대진을 보드에서 열기</a> · <a href="{{ x.lo_gr }}" target="_blank" rel="noopener">{{ x.lo_short }} 지역 지수</a> · <a href="{{ x.hi_gr }}" target="_blank" rel="noopener">{{ x.hi_short }} 지역 지수</a> · <a href="{{ x.ind_gr }}" target="_blank" rel="noopener">{{ x.industry_name }} 업종 지수</a></p>
     </li>
     {% endfor %}
@@ -108,7 +108,7 @@
     {% for h in holes_cards %}
     <li class="hole-row">
       <p class="hole-head"><span class="rev-no">{{ '%02d' % h.rank }}</span> <b>{{ h.industry_name }}</b> <span class="hole-cov">75곳 중 {{ h.coverage }}곳이 묻는다</span></p>
-      <p class="hole-num">{{ h.missing_short }} 주민 {{ h.missing_pop|comma }}명에는 없고, {{ h.partner_short }} 주민 {{ h.partner_pop|comma }}명에는 있다 — 차이 {{ h.pop_diff|comma }}명({{ ((h.pop_ratio - 1) * 100)|round(1) }}%){% if h.same_pop %} · 같은 인구{% endif %}</p>
+      <p class="hole-num">{{ h.missing_short }} 주민 {{ h.missing_pop|comma }}명에는 없고, {{ h.partner_short }} 주민 {{ h.partner_pop|comma }}명에는 있다 — 차이 {{ h.pop_diff|comma }}명({{ h.pop_pct }}%){% if h.same_pop %} · 같은 인구{% endif %}</p>
       <p class="hole-line"><a href="{{ h.board_href }}">이 대진을 보드에서 열기</a> · <a href="{{ h.missing_gr }}" target="_blank" rel="noopener">{{ h.missing_short }} 지역 지수</a> · <a href="{{ h.partner_gr }}" target="_blank" rel="noopener">{{ h.partner_short }} 지역 지수</a> · <a href="{{ h.ind_gr }}" target="_blank" rel="noopener">{{ h.industry_name }} 업종 지수</a></p>
     </li>
     {% endfor %}

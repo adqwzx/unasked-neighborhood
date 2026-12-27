@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>QA 390px harness (temporary)</title>
+<style>
+body{margin:0;background:#fff;font:13px/1.5 system-ui,sans-serif;color:#111}
+#single{margin:0;padding:0}
+#single iframe{display:block;width:390px;height:844px;border:0}
+#frames{display:flex;flex-wrap:wrap;gap:14px;padding:14px}
+.cell{width:390px}
+.cell h3{margin:0 0 4px;font-size:12px}
+.cell iframe{width:390px;height:844px;border:1px solid #999}
+pre{white-space:pre-wrap;padding:12px;font-size:12px}
+</style></head>
+<body>
+<div id="single"></div>
+<div id="frames"></div>
+<pre id="qa-out">measuring…</pre>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var base = location.origin + location.pathname.replace(/qa390\.html$/, "");
+  var pages = [
+    ["home", ""],
+    ["home-flip", "?industry=services-health-urology&a=gg-gunpo&b=gwangju-sangmu"],
+    ["home-samepop", "?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-yangcheon"],
+    ["matchup", "m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/"],
+    ["region", "r/seoul-seongbuk/"],
+    ["industry", "u/services-beauty-hair/"],
+    ["methodology", "methodology/"],
+    ["matrix", "matrix/"],
+    ["404", "404.html"]
+  ];
+  if (q.get("single")) {
+    document.getElementById("frames").style.display = "none";
+    document.getElementById("qa-out").style.display = "none";
+    var f = document.createElement("iframe");
+    f.src = base + pages.find(function(p){return p[0] === q.get("single");})[1];
+    document.getElementById("single").appendChild(f);
+    return;
+  }
+  var host = document.getElementById("frames");
+  var results = [];
+  var pending = pages.length;
+  pages.forEach(function(pg){
+    var cell = document.createElement("div"); cell.className = "cell";
+    var h = document.createElement("h3"); h.textContent = pg[0] + " · 390×844";
+    var f = document.createElement("iframe");
+    f.src = base + pg[1];
+    cell.appendChild(h); cell.appendChild(f); host.appendChild(cell);
+    f.addEventListener("load", function(){
+      setTimeout(function(){
+        try {
+          var d = f.contentDocument, w = f.contentWindow;
+          var de = d.documentElement;
+          var iw = w.innerWidth;
+          var over = [];
+          d.querySelectorAll("body *").forEach(function(el){
+            var r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 && (r.right > iw + 1 || r.left < -1)) {
+              var cs = w.getComputedStyle(el);
+              if (cs.position === "absolute" || cs.position === "fixed") return;
+              over.push(el.tagName.toLowerCase() + "." + (el.className || "").toString().split(" ")[0] + " right=" + Math.round(r.right));
+            }
+          });
+          var targets = [];
+          d.querySelectorAll("select, .btn, summary, .linkbtn, .sg-item").forEach(function(el){
+            var r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) targets.push(Math.round(r.height));
+          });
+          var minTap = targets.length ? Math.min.apply(null, targets) : null;
+          var board = d.getElementById("board-out");
+          var boardTop = board ? Math.round(board.getBoundingClientRect().top + w.scrollY) : null;
+          var boardH = board ? Math.round(board.getBoundingClientRect().height) : null;
+          var verdict = board ? board.getAttribute("data-verdict") : null;
+          var serial = board ? board.getAttribute("data-serial") : null;
+          var st = d.getElementById("status-strip");
+          results.push({ page: pg[0], url: pg[1] || "/", viewport: iw, scrollWidth: de.scrollWidth, clientWidth: de.clientWidth,
+            overflow: over.length, overflowSamples: over.slice(0, 4), minTapHeight: minTap, tapCount: targets.length,
+            boardTop: boardTop, boardHeight: boardH, verdict: verdict, serial: serial,
+            statusState: st ? (st.getAttribute("data-state") || "static") : null,
+            bodyScrollHeight: d.body.scrollHeight });
+        } catch (e) { results.push({ page: pg[0], error: String(e) }); }
+        pending--;
+        if (pending === 0) {
+          results.sort(function(a,b){ return pages.findIndex(function(p){return p[0]===a.page;}) - pages.findIndex(function(p){return p[0]===b.page;}); });
+          document.getElementById("qa-out").textContent = JSON.stringify(results, null, 1);
+          document.title = "QA390 DONE";
+        }
+      }, 700);
+    });
+  });
+})();
+</script>
+</body></html>

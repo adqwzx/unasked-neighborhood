@@ -178,7 +178,7 @@ def _verdict_line(j: dict, region_a: dict, region_b: dict, industry: dict) -> di
     if wc != lc:
         parts.append(f"전체 질문 업종 {wc}개 대 {lc}개")
     if j["same_pop"]:
-        parts.append(f"주민 수 차이 {j['pop_diff']:,}명({abs(j['pop_ratio'] - 1) * 100:.1f}%)에 불과")
+        parts.append(f"주민 수 차이 {j['pop_diff']:,}명({j['pop_pct']:.1f}%)에 불과")
     why = ", ".join(parts) + "."
     return {"headline": f"{'A' if w == 'a' else 'B'} 승 {sa} : {sb}", "short": f"{'A' if w == 'a' else 'B'} 승", "who": w, "why": why, "winner_short": win_short, "loser_short": lose_short}
 
@@ -253,7 +253,7 @@ def build_audition_context(m: dict, week_diff: dict, prev_snapshot: dict | None)
             "hi": hi["slug"], "lo": lo["slug"], "hi_short": hi["short"], "lo_short": lo["short"],
             "hi_name": hi["full_title"], "lo_name": lo["full_title"],
             "hi_pop": hi["population"], "lo_pop": lo["population"],
-            "pop_diff": abs(pa - pb), "pop_ratio": round(pr, 3),
+            "pop_diff": abs(pa - pb), "pop_ratio": round(pr, 3), "pop_pct": round(abs(pa - pb) / max(pa, pb) * 100, 1),
             "hi_count": hi["count"], "lo_count": lo["count"],
             "hi_density": hi["density"], "lo_density": lo["density"], "ratio": round(ratio, 1),
             "industry_key": top["key"] if top else None,
@@ -280,6 +280,7 @@ def build_audition_context(m: dict, week_diff: dict, prev_snapshot: dict | None)
                 "missing_slug": mr["slug"], "missing_short": mr["short"], "missing_name": mr["full_title"], "missing_pop": mr["population"],
                 "partner_slug": best["slug"], "partner_short": best["short"], "partner_name": best["full_title"], "partner_pop": best["population"],
                 "pop_diff": diff, "pop_ratio": round(max(mr["population"], best["population"]) / min(mr["population"], best["population"]), 3),
+                "pop_pct": round(diff / max(mr["population"], best["population"]) * 100, 1),
                 "same_pop": diff / max(1, max(mr["population"], best["population"])) <= 0.05,
             })
     holes.sort(key=lambda h: (-h["coverage"], h["pop_diff"]))
