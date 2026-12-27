@@ -7,7 +7,7 @@
 <section class="hero hero-quick">
   <p class="kicker">GenRank.com 지역 지수 · {{ w.label }} · {{ w.start }} 측정 · 출처: GenRank.com</p>
   <h1 class="hero-title">같은 서울인데,<br>강남은 <em>{{ gangnam.count }}개</em> 업종을 묻고<br>성북은 <em>{{ seongbuk.count }}개</em>만 묻는다.</h1>
-  <p class="deck">GenRank.com은 매주 {{ s.regions }}개 동네에 업종별 질문을 AI {{ m.models|length }}곳에 던지고, 답에서 이름을 세어 순위를 낸다. {{ w.label }}에 질문이 등록된 (동네·업종) 쌍은 {{ s.pairs|comma }}개. 그 {{ s.pairs|comma }}쌍을 동네별로 뒤집으면, 내 동네에 <b>어느 업종의 질문이 없고 어디로 질문을 제안할 수 있는지</b>가 보인다.</p>
+  <p class="deck">GenRank.com 지역 지수 {{ w.label }} — {{ s.regions }}개 동네 × {{ s.industries }}개 업종, {{ s.pairs|comma }}개 질문 쌍을 뒤집어 <b>내 동네에 어느 업종의 질문이 없고 어디로 질문을 제안할 수 있는지</b> 보여 준다.</p>
 
   <section class="quick" id="mycheck" aria-labelledby="quick-title">
     <div class="quick-head">
