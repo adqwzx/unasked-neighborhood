@@ -18,6 +18,7 @@
       <li>서울 25개 구 중 <b>{{ i.seoul_coverage }}곳</b>이 묻는다</li>
       <li>{{ s.regions }}개 동네 가운데 <b>{{ i.coverage }}곳</b> ({{ (i.coverage / s.regions * 100)|round(1) }}%)</li>
       <li>측정 주차 {{ i.weeks_min }}–{{ i.weeks_max }}주 · 발행 기준 통과 {{ i.published }}곳</li>
+      <li>안 묻는 {{ i.missing_regions }}곳의 주민등록 인구 단순 합 <b>{{ missing_pop|comma }}명</b> — 75개 동네 합계 {{ simple_pop_total|comma }}명의 {{ (missing_pop / simple_pop_total * 100)|round(1) }}% (행정안전부 {{ pop.source.as_of_label }})</li>
     </ul>
   </header>
 
@@ -83,6 +84,7 @@
   <footer class="data-note">
     <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
     <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/c/{{ i.key }}" rel="noopener">genrank.com/ko-kr/c/{{ i.key }} ↗</a>. 이 업종을 묻는 동네의 질문 주소는 <code>{{ i.key }}--{동네}</code> 꼴이고, 지역 결과 주소는 <code>/ko-kr/c/{{ i.key }}/r/{동네}</code> 꼴이다.</p>
+    <p>인구 — 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }} · <a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr ↗</a> · 안 묻는 동네 인구는 75개 동네 인구(중복 포함) 단순 합 기준이다.</p>
   </footer>
 </article>
 {% endblock %}

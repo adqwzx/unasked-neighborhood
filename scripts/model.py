@@ -463,8 +463,79 @@ def build_model() -> dict:
     # weeks_measured 분포
     wm = Counter(lf["weeks_measured"] for r in regions for lf in r["leaves"])
 
+    # ---- 인구 교차 결합 (행정안전부 주민등록 인구, data/population.json) ----
+    pop_path = ROOT / "data" / "population.json"
+    pop_data = json.loads(pop_path.read_text(encoding="utf-8"))
+    pop_regions = pop_data["regions"]
+    national_pop = int(pop_data["national"]["population"])
+    # 질문 쌍 수는 /regions의 leaves 합계(3,591). 전국 기준선 = 질문 쌍 ÷ 전국 주민등록 인구 × 100,000.
+    national_density = total_pairs / national_pop * 100000
+    for r in regions:
+        pe = pop_regions.get(r["slug"])
+        if not pe:
+            raise KeyError(f"population.json에 없는 동네: {r['slug']}")
+        r["population"] = int(pe["population"])
+        r["pop_name"] = pe.get("mois_name", "")
+        r["pop_code"] = pe.get("mois_code", "")
+        r["pop_method"] = pe.get("method", "direct")
+        r["pop_parts"] = pe.get("parts")
+        r["center"] = pe.get("center")
+        r["center_source"] = pe.get("center_source", "")
+        r["density"] = round(r["count"] / r["population"] * 100000, 2) if r["population"] else 0.0
+        r["density_ratio"] = round(r["density"] / national_density, 2) if r["population"] else 0.0
+        r["expected"] = round(r["population"] * national_density / 100000, 1)
+        r["deficit"] = round(r["expected"] - r["count"], 1)
+    for i, r in enumerate(sorted(regions, key=lambda x: (x["density"], -x["population"], x["name"])), 1):
+        r["density_rank"] = i
+    for r in regions:
+        r["density_rank_high"] = total_regions - r["density_rank"] + 1  # 1위 = 질문 밀도가 가장 촘촘한 곳, 75위 = 가장 낮은 곳
+    for i, r in enumerate(sorted(regions, key=lambda x: (-x["deficit"], x["name"])), 1):
+        r["deficit_rank"] = i
+    seoul_regs_for_pop = [r for r in regions if r["province"] == "서울특별시"]
+    seoul_pop = sum(r["population"] for r in seoul_regs_for_pop)
+    seoul_pairs_for_pop = sum(r["count"] for r in seoul_regs_for_pop)
+    seoul_density = seoul_pairs_for_pop / seoul_pop * 100000 if seoul_pop else 0
+    mean_density = sum(r["density"] for r in regions) / len(regions)
+
+    def pop_row(r):
+        return {
+            "slug": r["slug"], "short": r["short"], "name": r["name"], "list_name": r["list_name"], "province": r["province"],
+            "population": r["population"], "count": r["count"], "density": r["density"], "expected": r["expected"], "deficit": r["deficit"],
+            "density_rank": r["density_rank"], "density_rank_high": r["density_rank_high"], "deficit_rank": r["deficit_rank"], "density_ratio": r["density_ratio"],
+            "seoul": r["province"] == "서울특별시", "mois_name": r["pop_name"], "mois_code": r["pop_code"],
+            "pop_method": r["pop_method"], "pop_parts": r["pop_parts"],
+            "gr_url": f"https://www.genrank.com/ko-kr/r/{r['slug']}",
+        }
+
+    by_density = sorted(regions, key=lambda x: (x["density"], x["name"]))
+    by_deficit = sorted(regions, key=lambda x: (-x["deficit"], x["name"]))
+    by_density_desc = sorted(regions, key=lambda x: (-x["density"], x["name"]))
+    seoul_by_density = sorted(seoul_regs_for_pop, key=lambda x: (x["density"], x["name"]))
+    pop_block = {
+        "source": pop_data["source"],
+        "center_source": pop_data["center_source"],
+        "national": pop_data["national"],
+        "national_pop": national_pop,
+        "national_density": round(national_density, 2),
+        "national_density_raw": national_density,
+        "seoul_pop": seoul_pop,
+        "seoul_pairs": seoul_pairs_for_pop,
+        "seoul_density": round(seoul_density, 2),
+        "mean_density": round(mean_density, 2),
+        "applied": len(regions),
+        "top10_low": [pop_row(r) for r in by_density[:10]],
+        "top10_deficit": [pop_row(r) for r in by_deficit[:10]],
+        "top5_high": [pop_row(r) for r in by_density_desc[:5]],
+        "seoul_top5_low": [pop_row(r) for r in seoul_by_density[:5]],
+        "below_national": sum(1 for r in regions if r["density"] < national_density),
+        "seoul_below_national": sum(1 for r in seoul_regs_for_pop if r["density"] < national_density),
+        "scatter": [{"slug": r["slug"], "short": r["short"], "name": r["name"], "population": r["population"], "count": r["count"],
+                     "density": r["density"], "seoul": r["province"] == "서울특별시", "density_rank": r["density_rank"]} for r in regions],
+    }
+
     model = {
         "week": week,
+        "population": pop_block,
         "methodology": {
             "version": methodology["current"]["version"],
             "effective_from": methodology["current"]["effective_from"],

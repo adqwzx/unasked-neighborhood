@@ -1,0 +1,1257 @@
+{
+ "source": {
+  "name": "행정안전부 주민등록 인구통계 — 행정동별 주민등록 인구 및 세대현황(월간현황, 시군구 이상)",
+  "publisher": "행정안전부",
+  "url": "https://jumin.mois.go.kr/statMonth.do",
+  "download_url": "https://jumin.mois.go.kr/downloadCsv.do?searchYearMonth=month&xlsStats=2",
+  "as_of": "2026-11-30",
+  "as_of_label": "2026년 11월 말일 기준",
+  "fetched_at": "2026-12-27",
+  "definition": "주민등록 인구(거주자 + 거주불명자 + 재외국민, 외국인 제외). 월간현황 '전체시군구현황' CSV를 내려받아 시군구 줄의 '총인구수'를 썼다.",
+  "raw_file": "data/raw/mois_population_2026-11.csv",
+  "note": "2026년 행정통합으로 전남광주통합특별시가 출범해 CSV에 광주광역시 시도 줄이 없다. '광주광역시' 동네(genrank slug gwangju)는 광주 지역 5개 구(동구·서구·남구·북구·광산구) 인구를 합해 썼다. 전라남도 목포·여수·순천은 전남광주통합특별시 산하 줄을 그대로 썼다."
+ },
+ "center_source": {
+  "name": "OpenStreetMap Nominatim — 행정구역 경계 중심 좌표",
+  "url": "https://nominatim.openstreetmap.org/",
+  "licence": "© OpenStreetMap contributors, ODbL 1.0",
+  "fetched_at": "2026-12-27",
+  "method": "동네의 행정구역 이름(시도 + 시군구)으로 검색한 첫 결과의 위도·경도를 썼다. 1초에 1건씩 요청. 생활권 이름을 쓰는 동탄(slug gg-dongtan)은 동탄구, 일산(slug gg-ilsan)은 일산동구 중심을 썼다.",
+  "raw_file": "data/raw/centers_nominatim.json",
+  "note": "'내 위치 주변 10초 진단'은 이 좌표들 가운데 가장 가까운 동네를 고르는 용도다. 실제 행정경계 판정이 아니라 직선거리 비교다."
+ },
+ "national": {
+  "population": 51064455,
+  "as_of": "2026-11-30",
+  "note": "16개 시도 줄(전남광주통합특별시 포함, 세종 중복 줄 제외)의 총인구수 합. jumin.mois.go.kr 화면의 2026년 11월 전국 51,064,455명과 일치한다."
+ },
+ "regions": {
+  "busan": {
+   "slug": "busan",
+   "name": "부산광역시",
+   "province": "부산광역시",
+   "level": "sido",
+   "population": 3224242,
+   "mois_name": "부산광역시",
+   "mois_code": "2600000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.17995,
+    "lon": 129.07524
+   },
+   "center_source": "부산광역시, 대한민국",
+   "center_osm": "relation/2396450"
+  },
+  "daegu": {
+   "slug": "daegu",
+   "name": "대구광역시",
+   "province": "대구광역시",
+   "level": "sido",
+   "population": 2344141,
+   "mois_name": "대구광역시",
+   "mois_code": "2700000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.8713,
+    "lon": 128.6018
+   },
+   "center_source": "대구광역시, 대한민국",
+   "center_osm": "relation/2395674"
+  },
+  "daejeon": {
+   "slug": "daejeon",
+   "name": "대전광역시",
+   "province": "대전광역시",
+   "level": "sido",
+   "population": 1442945,
+   "mois_name": "대전광역시",
+   "mois_code": "3000000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.3497,
+    "lon": 127.3849
+   },
+   "center_source": "대전광역시, 대한민국",
+   "center_osm": "relation/2349984"
+  },
+  "gwangju": {
+   "slug": "gwangju",
+   "name": "광주광역시",
+   "province": "광주광역시",
+   "level": "sido",
+   "population": 1379524,
+   "mois_name": "전남광주통합특별시 광주 5개 구 합",
+   "mois_code": "",
+   "method": "sum",
+   "parts": [
+    {
+     "name": "전남광주통합특별시 동구",
+     "code": "1221000000",
+     "population": 104853
+    },
+    {
+     "name": "전남광주통합특별시 서구",
+     "code": "1224000000",
+     "population": 273733
+    },
+    {
+     "name": "전남광주통합특별시 남구",
+     "code": "1227000000",
+     "population": 204313
+    },
+    {
+     "name": "전남광주통합특별시 북구",
+     "code": "1230000000",
+     "population": 416139
+    },
+    {
+     "name": "전남광주통합특별시 광산구",
+     "code": "1233000000",
+     "population": 380486
+    }
+   ],
+   "center": {
+    "lat": 35.15581,
+    "lon": 126.83064
+   },
+   "center_source": "광주광역시, 전남광주통합특별시, 대한민국",
+   "center_osm": "relation/2399220"
+  },
+  "incheon": {
+   "slug": "incheon",
+   "name": "인천광역시",
+   "province": "인천광역시",
+   "level": "sido",
+   "population": 3072459,
+   "mois_name": "인천광역시",
+   "mois_code": "2800000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.456,
+    "lon": 126.7052
+   },
+   "center_source": "인천광역시, 대한민국",
+   "center_osm": "relation/2297419"
+  },
+  "jeju": {
+   "slug": "jeju",
+   "name": "제주특별자치도",
+   "province": "제주특별자치도",
+   "level": "sido",
+   "population": 661807,
+   "mois_name": "제주특별자치도",
+   "mois_code": "5000000000",
+   "method": "direct",
+   "center": {
+    "lat": 33.48877,
+    "lon": 126.49871
+   },
+   "center_source": "제주특별자치도, 대한민국",
+   "center_osm": "relation/2398560"
+  },
+  "sejong": {
+   "slug": "sejong",
+   "name": "세종특별자치시",
+   "province": "세종특별자치시",
+   "level": "sido",
+   "population": 390734,
+   "mois_name": "세종특별자치시",
+   "mois_code": "3600000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.48,
+    "lon": 127.289
+   },
+   "center_source": "세종특별자치시, 대한민국",
+   "center_osm": "relation/2349795"
+  },
+  "ulsan": {
+   "slug": "ulsan",
+   "name": "울산광역시",
+   "province": "울산광역시",
+   "level": "sido",
+   "population": 1085794,
+   "mois_name": "울산광역시",
+   "mois_code": "3100000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.53917,
+    "lon": 129.31191
+   },
+   "center_source": "울산광역시, 대한민국",
+   "center_osm": "relation/2395867"
+  },
+  "asan": {
+   "slug": "asan",
+   "name": "아산시",
+   "province": "충청남도",
+   "level": "sigungu",
+   "population": 368247,
+   "mois_name": "충청남도 아산시",
+   "mois_code": "4420000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.78995,
+    "lon": 127.00268
+   },
+   "center_source": "아산시, 충청남도, 대한민국",
+   "center_osm": "relation/2546883"
+  },
+  "busan-haeundae": {
+   "slug": "busan-haeundae",
+   "name": "해운대구",
+   "province": "부산광역시",
+   "level": "sigungu",
+   "population": 368464,
+   "mois_name": "부산광역시 해운대구",
+   "mois_code": "2635000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.1629,
+    "lon": 129.1638
+   },
+   "center_source": "해운대구, 부산광역시, 대한민국",
+   "center_osm": "relation/4062934"
+  },
+  "busan-seomyeon": {
+   "slug": "busan-seomyeon",
+   "name": "부산진구",
+   "province": "부산광역시",
+   "level": "sigungu",
+   "population": 363500,
+   "mois_name": "부산광역시 부산진구",
+   "mois_code": "2623000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.16323,
+    "lon": 129.05295
+   },
+   "center_source": "부산진구, 부산광역시, 대한민국",
+   "center_osm": "relation/4114426"
+  },
+  "changwon": {
+   "slug": "changwon",
+   "name": "창원시",
+   "province": "경상남도",
+   "level": "sigungu",
+   "population": 983979,
+   "mois_name": "경상남도 창원시",
+   "mois_code": "4812000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.22796,
+    "lon": 128.68186
+   },
+   "center_source": "창원시, 경상남도, 대한민국",
+   "center_osm": "relation/7224484"
+  },
+  "cheonan": {
+   "slug": "cheonan",
+   "name": "천안시",
+   "province": "충청남도",
+   "level": "sigungu",
+   "population": 667381,
+   "mois_name": "충청남도 천안시",
+   "mois_code": "4413000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.81503,
+    "lon": 127.11407
+   },
+   "center_source": "천안시, 충청남도, 대한민국",
+   "center_osm": "relation/2474718"
+  },
+  "cheongju": {
+   "slug": "cheongju",
+   "name": "청주시",
+   "province": "충청북도",
+   "level": "sigungu",
+   "population": 861805,
+   "mois_name": "충청북도 청주시",
+   "mois_code": "4311000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.64212,
+    "lon": 127.48917
+   },
+   "center_source": "청주시, 충청북도, 대한민국",
+   "center_osm": "relation/2541043"
+  },
+  "chuncheon": {
+   "slug": "chuncheon",
+   "name": "춘천시",
+   "province": "강원특별자치도",
+   "level": "sigungu",
+   "population": 284719,
+   "mois_name": "강원특별자치도 춘천시",
+   "mois_code": "5111000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.88106,
+    "lon": 127.72976
+   },
+   "center_source": "춘천시, 강원특별자치도, 대한민국",
+   "center_osm": "relation/2517796"
+  },
+  "daegu-suseong": {
+   "slug": "daegu-suseong",
+   "name": "수성구",
+   "province": "대구광역시",
+   "level": "sigungu",
+   "population": 407264,
+   "mois_name": "대구광역시 수성구",
+   "mois_code": "2726000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.8584,
+    "lon": 128.6305
+   },
+   "center_source": "수성구, 대구광역시, 대한민국",
+   "center_osm": "relation/3959027"
+  },
+  "daejeon-dunsan": {
+   "slug": "daejeon-dunsan",
+   "name": "서구",
+   "province": "대전광역시",
+   "level": "sigungu",
+   "population": 464249,
+   "mois_name": "대전광역시 서구",
+   "mois_code": "3017000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.35518,
+    "lon": 127.38385
+   },
+   "center_source": "서구, 대전광역시, 대한민국",
+   "center_osm": "relation/3890427"
+  },
+  "gangneung": {
+   "slug": "gangneung",
+   "name": "강릉시",
+   "province": "강원특별자치도",
+   "level": "sigungu",
+   "population": 205388,
+   "mois_name": "강원특별자치도 강릉시",
+   "mois_code": "5115000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.75253,
+    "lon": 128.87595
+   },
+   "center_source": "강릉시, 강원특별자치도, 대한민국",
+   "center_osm": "relation/2537817"
+  },
+  "gg-ansan": {
+   "slug": "gg-ansan",
+   "name": "안산시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 608021,
+   "mois_name": "경기도 안산시",
+   "mois_code": "4127000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.32172,
+    "lon": 126.83086
+   },
+   "center_source": "안산시, 경기도, 대한민국",
+   "center_osm": "relation/2409159"
+  },
+  "gg-anyang": {
+   "slug": "gg-anyang",
+   "name": "안양시 동안구",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 328150,
+   "mois_name": "경기도 안양시 동안구",
+   "mois_code": "4117300000",
+   "method": "direct",
+   "center": {
+    "lat": 37.39231,
+    "lon": 126.95131
+   },
+   "center_source": "동안구, 안양시, 경기도, 대한민국",
+   "center_osm": "relation/5374803"
+  },
+  "gg-bucheon": {
+   "slug": "gg-bucheon",
+   "name": "부천시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 753300,
+   "mois_name": "경기도 부천시",
+   "mois_code": "4119000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.50144,
+    "lon": 126.76601
+   },
+   "center_source": "부천시, 경기도, 대한민국",
+   "center_osm": "relation/2409162"
+  },
+  "gg-bundang": {
+   "slug": "gg-bundang",
+   "name": "성남시 분당구",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 466466,
+   "mois_name": "경기도 성남시 분당구",
+   "mois_code": "4113500000",
+   "method": "direct",
+   "center": {
+    "lat": 37.3826,
+    "lon": 127.1188
+   },
+   "center_source": "분당구, 성남시, 경기도, 대한민국",
+   "center_osm": "relation/5423194"
+  },
+  "gg-dongtan": {
+   "slug": "gg-dongtan",
+   "name": "화성시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 1002350,
+   "mois_name": "경기도 화성시",
+   "mois_code": "4159000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.18721,
+    "lon": 127.0984
+   },
+   "center_source": "동탄구, 여울동, 동탄신도시, 화성시, 경기도, 대한민국",
+   "center_osm": "relation/13354995"
+  },
+  "gg-gimpo": {
+   "slug": "gg-gimpo",
+   "name": "김포시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 483716,
+   "mois_name": "경기도 김포시",
+   "mois_code": "4157000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.61557,
+    "lon": 126.71578
+   },
+   "center_source": "김포시, 경기도, 대한민국",
+   "center_osm": "relation/2409165"
+  },
+  "gg-gunpo": {
+   "slug": "gg-gunpo",
+   "name": "군포시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 248585,
+   "mois_name": "경기도 군포시",
+   "mois_code": "4141000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.36152,
+    "lon": 126.9349
+   },
+   "center_source": "군포시, 경기도, 대한민국",
+   "center_osm": "relation/2409167"
+  },
+  "gg-guri": {
+   "slug": "gg-guri",
+   "name": "구리시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 188059,
+   "mois_name": "경기도 구리시",
+   "mois_code": "4131000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.59359,
+    "lon": 127.12979
+   },
+   "center_source": "구리시, 경기도, 대한민국",
+   "center_osm": "relation/2409168"
+  },
+  "gg-gwangmyeong": {
+   "slug": "gg-gwangmyeong",
+   "name": "광명시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 303494,
+   "mois_name": "경기도 광명시",
+   "mois_code": "4121000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.47855,
+    "lon": 126.86439
+   },
+   "center_source": "광명시, 경기도, 대한민국",
+   "center_osm": "relation/2409171"
+  },
+  "gg-hanam": {
+   "slug": "gg-hanam",
+   "name": "하남시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 327126,
+   "mois_name": "경기도 하남시",
+   "mois_code": "4145000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.53925,
+    "lon": 127.21487
+   },
+   "center_source": "하남시, 경기도, 대한민국",
+   "center_osm": "relation/2409172"
+  },
+  "gg-ilsan": {
+   "slug": "gg-ilsan",
+   "name": "고양시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 1055391,
+   "mois_name": "경기도 고양시",
+   "mois_code": "4128000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.6588,
+    "lon": 126.775
+   },
+   "center_source": "일산동구, 고양시, 경기도, 대한민국",
+   "center_osm": "relation/8125011"
+  },
+  "gg-namyangju": {
+   "slug": "gg-namyangju",
+   "name": "남양주시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 727388,
+   "mois_name": "경기도 남양주시",
+   "mois_code": "4136000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.63594,
+    "lon": 127.21651
+   },
+   "center_source": "남양주시, 경기도, 대한민국",
+   "center_osm": "relation/2409175"
+  },
+  "gg-paju": {
+   "slug": "gg-paju",
+   "name": "파주시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 538800,
+   "mois_name": "경기도 파주시",
+   "mois_code": "4148000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.7599,
+    "lon": 126.78015
+   },
+   "center_source": "파주시, 경기도, 대한민국",
+   "center_osm": "relation/2409177"
+  },
+  "gg-pyeongtaek": {
+   "slug": "gg-pyeongtaek",
+   "name": "평택시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 628167,
+   "mois_name": "경기도 평택시",
+   "mois_code": "4122000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.9925,
+    "lon": 127.11272
+   },
+   "center_source": "평택시, 경기도, 대한민국",
+   "center_osm": "relation/2409179"
+  },
+  "gg-siheung": {
+   "slug": "gg-siheung",
+   "name": "시흥시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 515953,
+   "mois_name": "경기도 시흥시",
+   "mois_code": "4139000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.37989,
+    "lon": 126.80323
+   },
+   "center_source": "시흥시, 경기도, 대한민국",
+   "center_osm": "relation/2409181"
+  },
+  "gg-suwon": {
+   "slug": "gg-suwon",
+   "name": "수원시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 1186468,
+   "mois_name": "경기도 수원시",
+   "mois_code": "4111000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.26333,
+    "lon": 127.02875
+   },
+   "center_source": "수원시, 경기도, 대한민국",
+   "center_osm": "relation/2409182"
+  },
+  "gg-uijeongbu": {
+   "slug": "gg-uijeongbu",
+   "name": "의정부시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 462302,
+   "mois_name": "경기도 의정부시",
+   "mois_code": "4115000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.73807,
+    "lon": 127.03397
+   },
+   "center_source": "의정부시, 경기도, 대한민국",
+   "center_osm": "relation/2409183"
+  },
+  "gg-yongin": {
+   "slug": "gg-yongin",
+   "name": "용인시",
+   "province": "경기도",
+   "level": "sigungu",
+   "population": 1088278,
+   "mois_name": "경기도 용인시",
+   "mois_code": "4146000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.24057,
+    "lon": 127.17856
+   },
+   "center_source": "용인시, 경기도, 대한민국",
+   "center_osm": "relation/2409189"
+  },
+  "gimhae": {
+   "slug": "gimhae",
+   "name": "김해시",
+   "province": "경상남도",
+   "level": "sigungu",
+   "population": 533221,
+   "mois_name": "경상남도 김해시",
+   "mois_code": "4825000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.22791,
+    "lon": 128.88954
+   },
+   "center_source": "김해시, 경상남도, 대한민국",
+   "center_osm": "relation/7224485"
+  },
+  "gumi": {
+   "slug": "gumi",
+   "name": "구미시",
+   "province": "경상북도",
+   "level": "sigungu",
+   "population": 402750,
+   "mois_name": "경상북도 구미시",
+   "mois_code": "4719000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.11955,
+    "lon": 128.34447
+   },
+   "center_source": "구미시, 경상북도, 대한민국",
+   "center_osm": "relation/7816731"
+  },
+  "gwangju-sangmu": {
+   "slug": "gwangju-sangmu",
+   "name": "서구",
+   "province": "광주광역시",
+   "level": "sigungu",
+   "population": 273733,
+   "mois_name": "전남광주통합특별시 서구",
+   "mois_code": "1224000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.15214,
+    "lon": 126.89006
+   },
+   "center_source": "서구, 광주, 전남광주통합특별시, 대한민국",
+   "center_osm": "relation/7348759"
+  },
+  "iksan": {
+   "slug": "iksan",
+   "name": "익산시",
+   "province": "전북특별자치도",
+   "level": "sigungu",
+   "population": 266243,
+   "mois_name": "전북특별자치도 익산시",
+   "mois_code": "5214000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.94793,
+    "lon": 126.9578
+   },
+   "center_source": "익산시, 전북특별자치도, 대한민국",
+   "center_osm": "relation/7619924"
+  },
+  "incheon-bupyeong": {
+   "slug": "incheon-bupyeong",
+   "name": "부평구",
+   "province": "인천광역시",
+   "level": "sigungu",
+   "population": 486358,
+   "mois_name": "인천광역시 부평구",
+   "mois_code": "2823700000",
+   "method": "direct",
+   "center": {
+    "lat": 37.50702,
+    "lon": 126.72201
+   },
+   "center_source": "부평구, 인천광역시, 대한민국",
+   "center_osm": "relation/2503127"
+  },
+  "incheon-songdo": {
+   "slug": "incheon-songdo",
+   "name": "연수구",
+   "province": "인천광역시",
+   "level": "sigungu",
+   "population": 410657,
+   "mois_name": "인천광역시 연수구",
+   "mois_code": "2818500000",
+   "method": "direct",
+   "center": {
+    "lat": 37.4098,
+    "lon": 126.6787
+   },
+   "center_source": "연수구, 인천광역시, 대한민국",
+   "center_osm": "relation/2505211"
+  },
+  "jeonju": {
+   "slug": "jeonju",
+   "name": "전주시",
+   "province": "전북특별자치도",
+   "level": "sigungu",
+   "population": 616983,
+   "mois_name": "전북특별자치도 전주시",
+   "mois_code": "5211000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.82376,
+    "lon": 127.14728
+   },
+   "center_source": "전주시, 전북특별자치도, 대한민국",
+   "center_osm": "relation/7619919"
+  },
+  "jinju": {
+   "slug": "jinju",
+   "name": "진주시",
+   "province": "경상남도",
+   "level": "sigungu",
+   "population": 333164,
+   "mois_name": "경상남도 진주시",
+   "mois_code": "4817000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.18035,
+    "lon": 128.108
+   },
+   "center_source": "진주시, 경상남도, 대한민국",
+   "center_osm": "relation/7820650"
+  },
+  "mokpo": {
+   "slug": "mokpo",
+   "name": "목포시",
+   "province": "전라남도",
+   "level": "sigungu",
+   "population": 198218,
+   "mois_name": "전남광주통합특별시 목포시",
+   "mois_code": "1211000000",
+   "method": "direct",
+   "center": {
+    "lat": 34.79104,
+    "lon": 126.38602
+   },
+   "center_source": "목포시 관광안내소, 목포역광장, 명륜동, 목원동, 목포시, 전남광주통합특별시, 58724, 대한민국",
+   "center_osm": "way/1337656333"
+  },
+  "pohang": {
+   "slug": "pohang",
+   "name": "포항시",
+   "province": "경상북도",
+   "level": "sigungu",
+   "population": 486643,
+   "mois_name": "경상북도 포항시",
+   "mois_code": "4711000000",
+   "method": "direct",
+   "center": {
+    "lat": 36.01893,
+    "lon": 129.34294
+   },
+   "center_source": "포항시, 경상북도, 대한민국",
+   "center_osm": "relation/7740687"
+  },
+  "seoul-dobong": {
+   "slug": "seoul-dobong",
+   "name": "도봉구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 297061,
+   "mois_name": "서울특별시 도봉구",
+   "mois_code": "1132000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.6686,
+    "lon": 127.0466
+   },
+   "center_source": "도봉구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419940"
+  },
+  "seoul-dongdaemun": {
+   "slug": "seoul-dongdaemun",
+   "name": "동대문구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 353191,
+   "mois_name": "서울특별시 동대문구",
+   "mois_code": "1123000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5742,
+    "lon": 127.03951
+   },
+   "center_source": "동대문구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419941"
+  },
+  "seoul-dongjak": {
+   "slug": "seoul-dongjak",
+   "name": "동작구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 368671,
+   "mois_name": "서울특별시 동작구",
+   "mois_code": "1159000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5121,
+    "lon": 126.9395
+   },
+   "center_source": "동작구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414774"
+  },
+  "seoul-eunpyeong": {
+   "slug": "seoul-eunpyeong",
+   "name": "은평구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 453455,
+   "mois_name": "서울특별시 은평구",
+   "mois_code": "1138000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.6024,
+    "lon": 126.9293
+   },
+   "center_source": "은평구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419942"
+  },
+  "seoul-gangbuk": {
+   "slug": "seoul-gangbuk",
+   "name": "강북구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 276720,
+   "mois_name": "서울특별시 강북구",
+   "mois_code": "1130500000",
+   "method": "direct",
+   "center": {
+    "lat": 37.6395,
+    "lon": 127.0255
+   },
+   "center_source": "강북구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419943"
+  },
+  "seoul-gangdong": {
+   "slug": "seoul-gangdong",
+   "name": "강동구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 496893,
+   "mois_name": "서울특별시 강동구",
+   "mois_code": "1174000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.53,
+    "lon": 127.1237
+   },
+   "center_source": "강동구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419944"
+  },
+  "seoul-gangnam": {
+   "slug": "seoul-gangnam",
+   "name": "강남구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 550804,
+   "mois_name": "서울특별시 강남구",
+   "mois_code": "1168000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5177,
+    "lon": 127.0473
+   },
+   "center_source": "강남구, 서울특별시, 대한민국",
+   "center_osm": "relation/2410520"
+  },
+  "seoul-gangseo": {
+   "slug": "seoul-gangseo",
+   "name": "강서구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 547559,
+   "mois_name": "서울특별시 강서구",
+   "mois_code": "1150000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.56142,
+    "lon": 126.82327
+   },
+   "center_source": "강서구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414775"
+  },
+  "seoul-geumcheon": {
+   "slug": "seoul-geumcheon",
+   "name": "금천구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 221925,
+   "mois_name": "서울특별시 금천구",
+   "mois_code": "1154500000",
+   "method": "direct",
+   "center": {
+    "lat": 37.4565,
+    "lon": 126.8954
+   },
+   "center_source": "금천구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414776"
+  },
+  "seoul-guro": {
+   "slug": "seoul-guro",
+   "name": "구로구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 381461,
+   "mois_name": "서울특별시 구로구",
+   "mois_code": "1153000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.4952,
+    "lon": 126.8877
+   },
+   "center_source": "구로구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414777"
+  },
+  "seoul-gwanak": {
+   "slug": "seoul-gwanak",
+   "name": "관악구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 475913,
+   "mois_name": "서울특별시 관악구",
+   "mois_code": "1162000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.4782,
+    "lon": 126.9518
+   },
+   "center_source": "관악구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414778"
+  },
+  "seoul-gwangjin": {
+   "slug": "seoul-gwangjin",
+   "name": "광진구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 330311,
+   "mois_name": "서울특별시 광진구",
+   "mois_code": "1121500000",
+   "method": "direct",
+   "center": {
+    "lat": 37.53627,
+    "lon": 127.08795
+   },
+   "center_source": "광진구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419945"
+  },
+  "seoul-jongno": {
+   "slug": "seoul-jongno",
+   "name": "종로구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 135392,
+   "mois_name": "서울특별시 종로구",
+   "mois_code": "1111000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.58069,
+    "lon": 126.9828
+   },
+   "center_source": "종로구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419946"
+  },
+  "seoul-jung": {
+   "slug": "seoul-jung",
+   "name": "중구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 116796,
+   "mois_name": "서울특별시 중구",
+   "mois_code": "1114000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.56366,
+    "lon": 126.99751
+   },
+   "center_source": "중구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419947"
+  },
+  "seoul-jungnang": {
+   "slug": "seoul-jungnang",
+   "name": "중랑구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 377237,
+   "mois_name": "서울특별시 중랑구",
+   "mois_code": "1126000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.6063,
+    "lon": 127.093
+   },
+   "center_source": "중랑구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419948"
+  },
+  "seoul-mapo": {
+   "slug": "seoul-mapo",
+   "name": "마포구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 355625,
+   "mois_name": "서울특별시 마포구",
+   "mois_code": "1144000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.56657,
+    "lon": 126.90153
+   },
+   "center_source": "마포구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419949"
+  },
+  "seoul-nowon": {
+   "slug": "seoul-nowon",
+   "name": "노원구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 477644,
+   "mois_name": "서울특별시 노원구",
+   "mois_code": "1135000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.654,
+    "lon": 127.0567
+   },
+   "center_source": "노원구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419950"
+  },
+  "seoul-seocho": {
+   "slug": "seoul-seocho",
+   "name": "서초구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 425460,
+   "mois_name": "서울특별시 서초구",
+   "mois_code": "1165000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.4835,
+    "lon": 127.0322
+   },
+   "center_source": "서초구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414779"
+  },
+  "seoul-seodaemun": {
+   "slug": "seoul-seodaemun",
+   "name": "서대문구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 298149,
+   "mois_name": "서울특별시 서대문구",
+   "mois_code": "1141000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.57907,
+    "lon": 126.93679
+   },
+   "center_source": "서대문구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419951"
+  },
+  "seoul-seongbuk": {
+   "slug": "seoul-seongbuk",
+   "name": "성북구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 420278,
+   "mois_name": "서울특별시 성북구",
+   "mois_code": "1129000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.59,
+    "lon": 127.0165
+   },
+   "center_source": "성북구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419952"
+  },
+  "seoul-seongdong": {
+   "slug": "seoul-seongdong",
+   "name": "성동구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 273565,
+   "mois_name": "서울특별시 성동구",
+   "mois_code": "1120000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5635,
+    "lon": 127.0365
+   },
+   "center_source": "성동구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419953"
+  },
+  "seoul-songpa": {
+   "slug": "seoul-songpa",
+   "name": "송파구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 645173,
+   "mois_name": "서울특별시 송파구",
+   "mois_code": "1171000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5145,
+    "lon": 127.1058
+   },
+   "center_source": "송파구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419954"
+  },
+  "seoul-yangcheon": {
+   "slug": "seoul-yangcheon",
+   "name": "양천구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 419119,
+   "mois_name": "서울특별시 양천구",
+   "mois_code": "1147000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5171,
+    "lon": 126.8663
+   },
+   "center_source": "양천구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414780"
+  },
+  "seoul-yeongdeungpo": {
+   "slug": "seoul-yeongdeungpo",
+   "name": "영등포구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 369935,
+   "mois_name": "서울특별시 영등포구",
+   "mois_code": "1156000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5262,
+    "lon": 126.8959
+   },
+   "center_source": "영등포구, 서울특별시, 대한민국",
+   "center_osm": "relation/2414781"
+  },
+  "seoul-yongsan": {
+   "slug": "seoul-yongsan",
+   "name": "용산구",
+   "province": "서울특별시",
+   "level": "sigungu",
+   "population": 198747,
+   "mois_name": "서울특별시 용산구",
+   "mois_code": "1117000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.5323,
+    "lon": 126.99
+   },
+   "center_source": "용산구, 서울특별시, 대한민국",
+   "center_osm": "relation/2419955"
+  },
+  "suncheon": {
+   "slug": "suncheon",
+   "name": "순천시",
+   "province": "전라남도",
+   "level": "sigungu",
+   "population": 272947,
+   "mois_name": "전남광주통합특별시 순천시",
+   "mois_code": "1215000000",
+   "method": "direct",
+   "center": {
+    "lat": 34.94164,
+    "lon": 127.52544
+   },
+   "center_source": "순천시 육아종합지원센터, 율산길, 연향동, 상삼리, 순천시, 전남광주통합특별시, 57987, 대한민국",
+   "center_osm": "way/1343632700"
+  },
+  "wonju": {
+   "slug": "wonju",
+   "name": "원주시",
+   "province": "강원특별자치도",
+   "level": "sigungu",
+   "population": 366183,
+   "mois_name": "강원특별자치도 원주시",
+   "mois_code": "5113000000",
+   "method": "direct",
+   "center": {
+    "lat": 37.3421,
+    "lon": 127.91976
+   },
+   "center_source": "원주시, 강원특별자치도, 대한민국",
+   "center_osm": "relation/2529086"
+  },
+  "yangsan": {
+   "slug": "yangsan",
+   "name": "양산시",
+   "province": "경상남도",
+   "level": "sigungu",
+   "population": 360893,
+   "mois_name": "경상남도 양산시",
+   "mois_code": "4833000000",
+   "method": "direct",
+   "center": {
+    "lat": 35.335,
+    "lon": 129.03706
+   },
+   "center_source": "양산시, 경상남도, 대한민국",
+   "center_osm": "relation/7224487"
+  },
+  "yeosu": {
+   "slug": "yeosu",
+   "name": "여수시",
+   "province": "전라남도",
+   "level": "sigungu",
+   "population": 258922,
+   "mois_name": "전남광주통합특별시 여수시",
+   "mois_code": "1213000000",
+   "method": "direct",
+   "center": {
+    "lat": 34.7512,
+    "lon": 127.69284
+   },
+   "center_source": "여수시 도시관리공단, 여문2로, 문수주공아파트, 여수시, 전남광주통합특별시, 59703, 대한민국",
+   "center_osm": "node/12461004294"
+  }
+ }
+}

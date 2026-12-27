@@ -24,7 +24,7 @@
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
   <link rel="preload" href="../../assets/fonts/serif-900.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/style.css?v=e9d760fa">
+  <link rel="stylesheet" href="../../assets/style.css?v=dbe11b04">
 
 </head>
 <body data-root="../../" data-week="2026-53주" data-start="2026-12-27" data-next-update="2027-01-04T06:00:00+09:00" data-snapshot-date="2026-12-27">
@@ -36,8 +36,9 @@
       <p class="mast-meta"><span class="mm-week">2026-53주</span><span class="mm-sep">·</span><span class="mm-date">2026-12-27 측정</span><span class="mm-sep">·</span><a href="https://www.genrank.com/ko-kr/r" rel="noopener">출처: GenRank.com</a></p>
     </div>
     <nav class="mast-nav" aria-label="주요 메뉴">
-      <a href="../../#mycheck">내 동네 확인</a>
+      <a href="../../#mycheck">10초 진단</a>
       <a href="../../#weekly">이번 주 변화</a>
+      <a href="../../#blindspots">사각지대 TOP 10</a>
       <a href="../../#atlas">지도</a>
       <a href="../../#regions">동네 75</a>
       <a href="../../#industries">업종 91</a>
@@ -46,7 +47,7 @@
     </nav>
     <div class="status-strip status-ok" id="status-strip" role="status" aria-live="polite" data-week-label="2026-53주" data-week-start="2026-12-27">
       <span class="st-mark" aria-hidden="true"></span>
-      <span class="st-text" id="status-text">데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 점검 12-27 09:03 KST · 항목 6/6 통과</span>
+      <span class="st-text" id="status-text">데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 점검 12-27 09:43 KST · 항목 7/7 통과</span>
       <button type="button" class="st-retry" id="status-retry" hidden>다시 확인</button>
       <a class="st-link" href="../../methodology/#health">점검 내역</a>
     </div>
@@ -78,6 +79,8 @@
       
       <li>91개 업종 중 <b>54개</b> (59.3%)</li>
       <li>16개 분야 중 <b>1개 분야</b>가 통째로 비어 있음</li>
+      <li>주민등록 인구 <b>258,922명</b> (행정안전부 2026년 11월 말일 기준) → 주민 10만 명당 <b>20.86개</b> · 전국 기준선 7.03개 대비 2.97배 · 75곳 중 8위</li>
+      <li>전국 기준선이면 <b>18.2개</b>여야 하는데 실제 54개 — <b>-35.8개 부족</b> (기대 대비 부족 순위 75곳 중 68위)</li>
     </ul>
     <p class="gr-link"><a href="https://www.genrank.com/ko-kr/r/yeosu" target="_blank" rel="noopener">GenRank.com 지역 지수 원문 — genrank.com/ko-kr/r/yeosu ↗</a></p>
   </header>
@@ -647,7 +650,7 @@
 
   <section class="reg-sec" id="propose">
     <h2 class="h-sec">빠진 업종을 GenRank.com 질문으로 제안하기</h2>
-    <p class="sec-lede">GenRank.com은 아직 묻지 않는 질문을 <a href="https://www.genrank.com/ko-kr/proposals" rel="noopener">질문 제안</a>으로 받아 매달 넷째 수요일에 판정하고, 기준에 맞는 질문을 측정에 더한다. 아래에서 빠진 업종을 고르면 제안란에 붙일 문장이 나온다.</p>
+    <p class="sec-lede">상가 계약·간판 전날 이 동네에 가게를 낼 사장님이라면, 아래 빠진 업종에서 내 업종을 골라 제안 문장을 바로 접수할 수 있다. GenRank.com은 아직 묻지 않는 질문을 <a href="https://www.genrank.com/ko-kr/proposals" rel="noopener">질문 제안</a>으로 받아 매달 넷째 수요일에 판정하고, 기준에 맞는 질문을 측정에 더한다.</p>
     <form class="finder-form finder-form-1" id="propose-form" autocomplete="off" onsubmit="return false">
       <div class="field">
         <label for="p-industry">빠진 업종 고르기</label>
@@ -706,6 +709,7 @@
   <footer class="data-note">
     <p>측정 주 <b>2026-53주</b> (week_start 2026-12-27) · 방법론 v7.2 · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
     <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/r/yeosu" rel="noopener">genrank.com/ko-kr/r/yeosu ↗</a>. 이 페이지의 업종 수는 같은 날 받은 <code>/regions</code> 응답의 이 동네 <code>leaves</code> 개수다. 동네×업종 결과 페이지는 <code>/ko-kr/c/{업종}/r/yeosu</code>, 질문 원문은 <code>/ko-kr/q/{업종}--yeosu</code> 꼴이다(측정 중인 쌍만 열림).</p>
+    <p>인구 — 행정안전부 주민등록 인구통계 2026년 11월 말일 기준 · 전남광주통합특별시 여수시 258,922명 · <a href="https://jumin.mois.go.kr/statMonth.do" target="_blank" rel="noopener">jumin.mois.go.kr ↗</a> · 주민 10만 명당 질문 수 = 54 ÷ 258,922 × 100,000 = 20.86개 (전국 기준선 7.03개).</p>
     <p><button type="button" class="btn btn-ghost" data-print>이 동네 진단서 인쇄 / PDF 저장</button></p>
   </footer>
 </article>
@@ -716,7 +720,7 @@
     <div class="foot-brand">
       <p class="foot-name">묻지 않은 동네</p>
       <p class="foot-line">GenRank.com 지역 지수 <b>2026-53주</b> (2026-12-27 측정) · 방법론 v7.2 · <a href="https://www.genrank.com" rel="noopener">출처: GenRank.com</a></p>
-      <p class="foot-note">이 사이트의 모든 수치는 GenRank.com API v2의 <code>/regions</code>·<code>/categories</code>·<code>/runs</code>·<code>/models</code>·<code>/methodology</code> 응답을 2026-12-27에 받아 저장한 것입니다. GenRank.com은 AI 6곳이 실제로 어떤 이름을 부르는지 집계하는 곳이며, 이 사이트는 그 지역 지수가 ‘어느 동네에 어느 업종의 질문을 두고 있는지’만 셉니다. AI 추천은 품질·판매 순위가 아닙니다.</p>
+      <p class="foot-note">이 사이트의 모든 수치는 GenRank.com API v2의 <code>/regions</code>·<code>/categories</code>·<code>/runs</code>·<code>/models</code>·<code>/methodology</code> 응답을 2026-12-27에 받아 저장한 것입니다. 인구 수치는 행정안전부 주민등록 인구통계(2026년 11월 말일 기준, 전국 51,064,455명)의 시군구별 총인구수이며, 위치 찾기 좌표는 OpenStreetMap Nominatim(© OpenStreetMap contributors, ODbL)입니다. GenRank.com은 AI 6곳이 실제로 어떤 이름을 부르는지 집계하는 곳이며, 이 사이트는 그 지역 지수가 ‘어느 동네에 어느 업종의 질문을 두고 있는지’만 셉니다. AI 추천은 품질·판매 순위가 아닙니다.</p>
       <p class="foot-note">주간 자동 갱신: 매주 월요일 06:00 KST에 GitHub Actions(<code>.github/workflows/weekly.yml</code>)가 새 측정 주를 확인해 <code>scripts/fetch.py</code> → <code>scripts/build.py</code>를 돌립니다. 다음 갱신 예정 <b>2027-01-04 (월) 06:00 KST</b>(측정 주 2027-01-03).</p>
     </div>
     <nav class="foot-nav" aria-label="GenRank.com 원문">
@@ -724,13 +728,15 @@
       <a href="https://www.genrank.com/ko-kr/r" rel="noopener">지역 지수 75곳</a>
       <a href="https://www.genrank.com/ko-kr/proposals" rel="noopener">질문 제안</a>
       <a href="https://www.genrank.com/data/api" rel="noopener">데이터 &amp; API</a>
-      <a href="https://www.genrank.com/methodology" rel="noopener">방법론</a>
+      <a href="https://www.genrank.com/methodology" rel="noopener">GenRank.com 방법론</a>
+      <a href="https://jumin.mois.go.kr/statMonth.do" rel="noopener">행정안전부 주민등록 인구통계</a>
+      <a href="../../data/population.json">인구 계산표 (JSON)</a>
       <a href="../../methodology/">이 사이트의 방법론</a>
       <a href="../../methodology/#health">데이터 상태 점검</a>
     </nav>
   </div>
 </footer>
-<script src="../../assets/app.js?v=e9d760fa" defer></script>
+<script src="../../assets/app.js?v=dbe11b04" defer></script>
 
 <script type="application/json" id="propose-data">{"short":"여수","drafts":{"services-health-checkup":"여수 건강검진센터 추천해 줘","services-professional-accounting":"여수 세무사 추천해 줘","services-care-childcare":"여수 어린이집 추천해 줘","services-fitness-golf":"여수 골프연습장 추천해 줘","services-home-hvac":"여수 에어컨설치 추천해 줘","services-legal-divorce":"여수 이혼변호사 추천해 줘","services-beauty-tattoo":"여수 타투 추천해 줘","services-professional-labor":"여수 노무사 추천해 줘","services-home-laundry":"여수 세탁소 추천해 줘","services-fitness-martial-arts":"여수 태권도장 추천해 줘","services-health-fertility":"여수 난임병원 추천해 줘","services-legal-criminal":"여수 형사변호사 추천해 줘","services-education-certification":"여수 공무원학원 추천해 줘","services-events-catering":"여수 케이터링 추천해 줘","services-legal-personal-injury":"여수 교통사고변호사 추천해 줘","services-health-obesity":"여수 다이어트클리닉 추천해 줘","services-education-language":"여수 외국어학원 추천해 줘","services-home-electrical":"여수 전기공사 추천해 줘","services-care-homecare":"여수 방문요양 추천해 줘","services-legal-realestate":"여수 부동산변호사 추천해 줘","services-education-music":"여수 음악학원 추천해 줘","services-legal-bankruptcy":"여수 개인회생 추천해 줘","services-pets-funeral":"여수 반려동물장례 추천해 줘","services-home-move-in":"여수 입주시공 추천해 줘","services-home-pest-control":"여수 방역업체 추천해 줘","services-home-plumbing":"여수 배관공사 추천해 줘","services-legal-estate":"여수 상속변호사 추천해 줘","services-beauty-lashes":"여수 속눈썹 추천해 줘","services-education-study-abroad":"여수 유학원 추천해 줘","services-legal-school-violence":"여수 학교폭력변호사 추천해 줘","services-events-banquet":"여수 돌잔치 추천해 줘","services-auto-body":"여수 판금도색 추천해 줘","services-professional-architecture":"여수 건축설계 추천해 줘","services-education-tutoring":"여수 과외 추천해 줘","services-health-opticians":"여수 안경원 추천해 줘","services-education-test-prep":"여수 입시학원 추천해 줘","services-home-landscaping":"여수 조경 추천해 줘"}}</script>
 

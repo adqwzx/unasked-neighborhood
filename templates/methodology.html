@@ -22,8 +22,32 @@
     <p class="note">화면의 모든 집계는 <code>/regions</code>의 쌍을 기준으로 한다. 평균 {{ s.mean }}개, 중앙값 {{ s.median }}개, 가장 많은 곳 {{ top_region.name }} {{ s.max }}개, 가장 적은 곳 {{ low_region.name }} {{ s.min }}개, 서울 25개 구 평균 {{ s.seoul_avg }}개 · 비서울 50곳 평균 {{ s.nonseoul_avg }}개.</p>
   </section>
 
+  <section class="reg-sec" id="population">
+    <h2 class="h-sec">2. 인구 데이터와 AI 질문 불균형 지수 — GenRank.com × 행정안전부</h2>
+    <p class="sec-lede">“강남 59개 vs 성북 4개”는 동네 크기가 다르니 그대로 비교하기 어렵다는 말이 나온다. 그래서 GenRank.com 지역 지수의 <b>업종 질문 수</b>를 <b>행정안전부 주민등록 인구</b>로 나눈 <b>AI 질문 불균형 지수</b>를 만들었다. 두 데이터의 출처·기준일·정의와 계산식을 그대로 적는다.</p>
+    <div class="tbl-wrap">
+    <table class="tbl tbl-src2">
+      <thead><tr><th scope="col">항목</th><th scope="col">값</th><th scope="col">출처·기준일</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">인구 (분모)</th><td>동네별 주민등록 인구 · 전국 {{ pop.national_pop|comma }}명</td><td>행정안전부 <a href="{{ pop.source.url }}" target="_blank" rel="noopener">주민등록 인구통계 월간현황(시군구 이상)</a> · {{ pop.source.as_of_label }} ({{ pop.source.as_of }}) · {{ SNAPSHOT_DATE }} 내려받음 · 원문 파일 <code>{{ pop.source.raw_file }}</code></td></tr>
+        <tr><th scope="row">질문 업종 수 (분자)</th><td>동네별 <code>/regions</code>의 <code>leaves</code> 개수 ({{ s.pairs|comma }}쌍)</td><td>GenRank.com API v2 · {{ w.label }} (week_start {{ w.start }}) · <code>data/raw/regions.json</code></td></tr>
+        <tr><th scope="row">함께 본 응답 원문</th><td>75개 동네 × {{ s.industries }}개 업종</td><td><a href="{{ root }}data/population.json">data/population.json</a> · <a href="{{ root }}data/week-diff.json">data/week-diff.json</a> · <a href="{{ root }}status.json">status.json</a></td></tr>
+        <tr><th scope="row">위치 찾기 좌표</th><td>75개 동네 중심 좌표 (위도·경도)</td><td>OpenStreetMap Nominatim · © OpenStreetMap contributors, ODbL 1.0 · 2026-12-27 1초에 1건씩 검색 · <code>data/raw/centers_nominatim.json</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <dl class="defs">
+      <div><dt>AI 질문 불균형 지수 <span class="dn">{{ pop.national_density }}</span></dt><dd><b>(그 동네의 GenRank.com 지역 지수 업종 수 ÷ 그 동네 주민등록 인구) × 100,000</b> — 주민 10만 명당 질문 업종 수. 예: 성북구 {{ seongbuk.count }} ÷ {{ seongbuk.population|comma }} × 100,000 = <b>{{ seongbuk.density }}개</b>, 강남구 {{ gangnam.count }} ÷ {{ gangnam.population|comma }} × 100,000 = <b>{{ gangnam.density }}개</b> ({{ (gangnam.density / seongbuk.density)|round(1) }}배).</dd></div>
+      <div><dt>전국 기준선 <span class="dn">{{ pop.national_density }}</span></dt><dd>전체 질문 쌍 {{ s.pairs|comma }} ÷ 전국 주민등록 인구 {{ pop.national_pop|comma }}명 × 100,000 = {{ pop.national_density }}개. 75개 동네 가운데 {{ pop.below_national }}곳(서울 25개 구 가운데 {{ pop.seoul_below_national }}곳)이 기준선보다 낮다. 서울 기준선은 {{ pop.seoul_pairs }}쌍 ÷ 서울 25개 구 {{ pop.seoul_pop|comma }}명 × 100,000 = {{ pop.seoul_density }}개, 75개 동네 지수의 산술평균은 {{ pop.mean_density }}개다.</dd></div>
+      <div><dt>기대 대비 부족 <span class="dn">−</span></dt><dd>(그 동네 인구 × {{ pop.national_density }} ÷ 100,000) − 실제 질문 업종 수. 성북구는 기준선이면 {{ seongbuk.expected }}개여야 하는데 실제 {{ seongbuk.count }}개 — <b>{{ seongbuk.deficit }}개 부족</b>. <a href="{{ root }}#blindspots">가장 얇은 10곳</a>은 이 지수가 낮은 순이다.</dd></div>
+      <div><dt>동네 ↔ 행정구역 대응</dt><dd>분모는 GenRank 동네의 공식 행정구역 이름(<code>name_ko</code>)과 같은 시군구의 인구다. ① 서울 25개 구·광역시·도는 그 자치구·시도 인구. ② 동탄(화성시)·일산(고양시)·분당(성남시 분당구)·송도(연수구)·서면(부산진구)·둠산(대전 서구)·상무(광주 서구)는 GenRank이 밝힌 행정구역 인구를 쓴다. ③ 2026년 행정통합으로 전남광주통합특별시가 출범해 CSV에 광주광역시 시도 줄이 없다 — ‘광주광역시’ 동네는 광주 지역 5개 구(동·서·남·북·광산구) 합 {{ gwangju.population|comma }}명, 전남 목포·여수·순천은 통합시 산하 줄을 썼다.</dd></div>
+      <div><dt>동네 75곳 인구 합의 한계</dt><dd>광역시와 그 안의 구(부산↔해운대·부산진, 대구↔수성, 대전↔서구, 인천↔연수·부평, 광주↔서구)가 함께 들어 있어 인구를 단순 합하면 {{ 44022655|comma }}명으로 중복이 생긴다. 그래서 전국 기준선의 분모는 중복 없는 전국 주민등록 인구 {{ pop.national_pop|comma }}명을 썼다. 업종 페이지의 ‘안 묻는 동네 인구 합’만 단순 합이며 그렇게 밝혔다.</dd></div>
+    </dl>
+    <p class="note">인구는 주민등록 인구(거주자 + 거주불명자 + 재외국민, 외국인 제외)이고 기준일은 {{ pop.source.as_of }}으로 GenRank 측정일({{ w.start }})과 약 한 달 차이가 난다. 질문 업종 수는 업종 크기로 가중하지 않은 단순 개수다. 위치 찾기는 75개 동네 중심 좌표까지의 직선거리로 가장 가까운 곳을 고르는 것이지 행정경계 판정이 아니다.</p>
+  </section>
+
   <section class="reg-sec" id="api">
-    <h2 class="h-sec">2. 쓴 GenRank.com API v2 경로</h2>
+    <h2 class="h-sec">3. 쓴 GenRank.com API v2 경로</h2>
     <div class="tbl-wrap">
     <table class="tbl tbl-api">
       <thead><tr><th scope="col">경로</th><th scope="col">파라미터</th><th scope="col">무엇을 가져왔나</th></tr></thead>
@@ -41,7 +65,7 @@
   </section>
 
   <section class="reg-sec" id="links">
-    <h2 class="h-sec">3. GenRank.com 원문 주소 규칙 — 화면의 모든 수치에 원문 링크</h2>
+    <h2 class="h-sec">4. GenRank.com 원문 주소 규칙 — 화면의 모든 수치에 원문 링크</h2>
     <p class="sec-lede">데이터를 보여 주는 곳마다 그 데이터가 나온 GenRank.com 페이지로 가는 링크를 단다. 아래 주소 꼴은 {{ SNAPSHOT_DATE }}에 실제로 열어 확인했다. 측정 중인 (동네·업종) 쌍만 질문·지역 결과 페이지가 열리고, 없는 쌍은 404이므로 업종 지수·지역 지수·질문 제안으로 연결한다.</p>
     <div class="tbl-wrap">
     <table class="tbl">
@@ -59,7 +83,7 @@
   </section>
 
   <section class="reg-sec" id="week">
-    <h2 class="h-sec">4. 측정 주와 방법론</h2>
+    <h2 class="h-sec">5. 측정 주와 방법론</h2>
     <p class="sec-lede">GenRank.com의 주는 일요일 00:00 KST에 시작하고, 그 주의 측정이 <code>completed</code>가 되면 숫자가 확정된다. 이 화면은 <b>{{ w.label }}</b>, 곧 week_start {{ w.start }} 주를 쓴다.</p>
     <div class="tbl-wrap">
     <table class="tbl">
@@ -85,8 +109,8 @@
   </section>
 
   <section class="reg-sec" id="states">
-    <h2 class="h-sec">5. 빈 결과 · 느린 응답 · 오류를 화면에서 알리는 방법</h2>
-    <p class="sec-lede">정적 사이트라 평소에는 GenRank.com API를 부르지 않는다. 대신 빌드할 때 데이터를 점검하고(<code>docs/status.json</code>), 브라우저가 접속할 때마다 그 상태 파일을 한 번 읽어 지연·실패를 감지한다. 아래 표의 모든 상태는 화면에 실제로 문구가 뜨고 코드에 그 처리가 있다.</p>
+    <h2 class="h-sec">6. 빈 결과 · 느린 응답 · 오류를 화면에서 알리는 방법</h2>
+    <p class="sec-lede">정적 사이트라 평소에는 GenRank.com API를 부르지 않는다. 대신 빌드할 때 데이터를 점검하고(<code>docs/status.json</code>), 브라우저가 접속할 때마다 그 상태 파일을 한 번 읽어 지연·실패를 감지한다. 아래 표의 모든 상태는 <code>src/app.js</code>의 한 함수 <code>UIState.panel(kind, …)</code>로 같은 모양의 안내 상자를 그리고, 요소에 <code>data-state="empty|notfound|gps-denied|gps-unavailable|gps-timeout|gps-unsupported|gps-outside|slow|error|ok"</code>를 붙인다.</p>
     <div class="tbl-wrap">
     <table class="tbl tbl-states">
       <thead><tr><th scope="col">상황</th><th scope="col">화면에 보이는 것</th><th scope="col">어디서 처리하나</th></tr></thead>
@@ -95,10 +119,14 @@
         <tr><th scope="row">빌드 점검 실패<br>(동네·업종 수, 쌍 합계, 측정 완료, 직전 스냅샷 등)</th><td>모든 페이지 맨 위 띠가 붉게 바뀌고 “데이터 점검 실패 N건 — 실패 항목 · 화면은 마지막 스냅샷으로 표시 중”</td><td><code>scripts/build.py</code> → 모든 템플릿의 <code>#status-strip</code></td></tr>
         <tr><th scope="row">주간 수집 API 오류</th><td>수집 실패 시각·경로·오류 문구가 같은 띠에 뜬다. <code>data/snapshot/fetch_error.json</code>이 남고, 다음 빌드가 그 내용을 읽는다</td><td><code>scripts/fetch.py</code>의 429/503 Retry-After 재시도·실패 기록</td></tr>
         <tr><th scope="row">status.json 요청 실패<br>(네트워크 끊김, HTTP 4xx/5xx)</th><td>“상태 확인 실패(… ) — 화면은 저장본({{ w.label }})으로 동작합니다. [다시 확인]” 버튼</td><td><code>src/app.js</code> 상태 확인(<code>fetch</code> 실패 → <code>.catch</code>)</td></tr>
-        <tr><th scope="row">응답이 4초를 넘김</th><td>1.5초 뒤 “느린 응답 — 저장본으로 계속 표시 중”, 4초 뒤 요청을 끊고 “느린 응답(4초 초과) … [다시 확인]”</td><td><code>src/app.js</code> <code>AbortController</code> + 타이머</td></tr>
-        <tr><th scope="row">이름 검색 결과 없음</th><td>“‘ㅇㅇ’와 맞는 동네·업종이 없습니다. 이름의 일부만 넣어 보세요 — 예: ‘성북’, ‘미용’, ‘강남’.”</td><td><code>src/app.js</code> 검색(빈 결과 문구)</td></tr>
-        <tr><th scope="row">주소의 동네·업종 이름이 잘못됨<br>(<code>?region=…&amp;industry=…</code>)</th><td>“주소에 있는 동네 ‘abc’를 찾을 수 없습니다 — 75개 동네 가운데 하나를 고르거나 아래에서 이름으로 찾아보세요.”</td><td><code>src/app.js</code> URL 매개변수 검사</td></tr>
-        <tr><th scope="row">질문이 없는 (동네·업종)</th><td>‘구멍’ 도장과 “∅에는 ∅ 질문이 없습니다”, 제안 문장·질문 제안 링크</td><td>첫 화면 즉시 확인 · 동네 페이지</td></tr>
+        <tr><th scope="row">응답이 4초를 넘김</th><td>1.5초 뒤 “느린 응답 — 저장본으로 계속 표시 중”, 4초 뒤 요청을 끊고 “느린 응답(4초 초과) … [다시 확인]”</td><td><code>src/app.js</code> <code>AbortController</code> + 타이머 · <code>data-state="slow"</code></td></tr>
+        <tr><th scope="row">이름 검색 결과 없음<br>(빈 결과)</th><td>‘ㅇㅇ’와 맞는 동네·업종이 없습니다. 이름의 일부만 넣어 보세요 — 예: ‘성북’, ‘미용’, ‘강남’.</td><td><code>src/app.js</code> <code>UIState.panel("empty", …)</code> · <code>data-state="empty"</code></td></tr>
+        <tr><th scope="row">주소의 동네·업종 이름이 잘못됨<br>(<code>?region=…&amp;industry=…</code>)</th><td>“주소에 있는 동네 ‘abc’를 찾을 수 없습니다 — 75개 동네 가운데 하나를 고르거나 아래에서 이름으로 찾아보세요.”</td><td><code>src/app.js</code> <code>UIState.panel("notfound", …)</code> · <code>data-state="notfound"</code></td></tr>
+        <tr><th scope="row">위치 권한 거부<br>(GPS)</th><td>“위치 권한이 거부됐습니다 — 브라우저 주소창의 위치 권한을 허용하거나, 위 ‘내 동네’에서 직접 고르세요.”</td><td><code>src/app.js</code> · <code>data-state="gps-denied"</code></td></tr>
+        <tr><th scope="row">위치 확인 실패·시간 초과<br>(8초) · 미지원 브라우저</th><td>“위치 확인이 8초 안에 끝나지 않았습니다 …” / “지금 위치를 확인할 수 없습니다 …” / “이 브라우저는 위치 기능을 지원하지 않습니다 …”</td><td><code>src/app.js</code> · <code>data-state="gps-timeout|gps-unavailable|gps-unsupported"</code></td></tr>
+        <tr><th scope="row">위치가 75개 동네 밖</th><td>“내 위치에서 가장 가까운 75개 동네는 ○○ (약 N km) — 75개 동네 밖입니다. 위에서 동네를 직접 골라 주세요.”</td><td><code>src/app.js</code> · <code>data-state="gps-outside"</code></td></tr>
+        <tr><th scope="row">질문이 없는 (동네·업종)</th><td>‘사각지대’ 도장과 “∅에는 ∅ 질문이 없습니다”, 제안 문장·질문 제안 링크(측정 중이면 ‘측정 중’ 도장과 질문 원문 링크)</td><td>첫 화면 10초 진단 · 동네 페이지 · <code>data-state="hole|measured"</code></td></tr>
+        <tr><th scope="row">진단서 PNG 저장을 막는 브라우저</th><td>“진단서 그림을 만들지 못했습니다 — 이 브라우저에서 Canvas 저장을 막았습니다. 화면을 캡처해 주세요.”</td><td><code>src/app.js</code> <code>drawDiagnosis()</code> · <code>data-state="error"</code></td></tr>
         <tr><th scope="row">핀 저장이 막힌 브라우저<br>(사생활 보호 모드 등)</th><td>“이 브라우저에서는 저장(localStorage)이 막혀 있어 핀을 남길 수 없습니다. 주소를 복사해 두세요.”</td><td><code>src/app.js</code> <code>localStorage</code> try/catch</td></tr>
         <tr><th scope="row">없는 주소 (404)</th><td>“그런 동네는 없습니다” + 동네·업종 목록·첫 화면으로 가는 버튼</td><td><code>templates/404.html</code></td></tr>
       </tbody>
@@ -107,7 +135,7 @@
   </section>
 
   <section class="reg-sec" id="health">
-    <h2 class="h-sec">6. 데이터 건강 점검 <span class="h-n">{{ status.checks_ok }}/{{ status.checks_total }}</span></h2>
+    <h2 class="h-sec">7. 데이터 건강 점검 <span class="h-n">{{ status.checks_ok }}/{{ status.checks_total }}</span></h2>
     <p class="sec-lede">빌드할 때마다 아래 항목을 숫자로 확인한다. 하나라도 실패하면 <code>docs/status.json</code>의 <code>status</code>가 <code>error</code>가 되고 모든 페이지의 띠가 붉어진다. 점검 시각 {{ status.checked_short }} · 이번 스냅샷 {{ w.label }}({{ w.start }}) · {{ SNAPSHOT_DATE }} 받음.</p>
     <ul class="checks checks-lg">
       {% for c in status.checks %}<li class="{{ 'ok' if c.ok else 'bad' }}"><span class="chk">{{ '통과' if c.ok else '실패' }}</span><b>{{ c.label }}</b><small>{{ c.detail }}</small></li>{% endfor %}
@@ -116,9 +144,12 @@
   </section>
 
   <section class="reg-sec" id="limits">
-    <h2 class="h-sec">7. 알아 둘 것</h2>
+    <h2 class="h-sec">8. 알아 둘 것</h2>
     <ul class="rules rules-lg">
       <li><b>순위를 다시 그리지 않는다.</b> GenRank.com이 발표한 지역 순위·점수·브랜드 이름은 이 사이트에 없다. 질문이 있는지 없는지만 본다.</li>
+      <li><b>인구 기준일이 한 달 다르다.</b> GenRank.com 지역 지수는 {{ w.start }} 측정({{ w.label }}), 인구는 행정안전부 {{ pop.source.as_of_label }}({{ pop.source.as_of }}) 기준이다. 주민등록 인구는 거주자·거주불명자·재외국민을 포함하고 외국인은 뺀다. 주민 10만 명당 질문 수는 업종 규모로 가중하지 않은 단순 개수다.</li>
+      <li><b>‘광주광역시’ 인구는 5개 구 합이다.</b> 2026년 전남광주통합특별시 출범으로 광주광역시 시도 줄이 없어 동·서·남·북·광산구 인구를 합해 분모로 썼다.</li>
+      <li><b>위치 찾기는 직선거리다.</b> 75개 동네 중심 좌표(OpenStreetMap Nominatim)까지의 직선거리로 가장 가까운 동네를 고를 뿐, 행정경계 판정이나 도로 이동시간이 아니다.</li>
       <li><b>세는 대상이 다른 숫자가 하나 있다.</b> <code>/runs</code>가 알린 {{ w.label }} 지역 문항 수는 {{ w.questions_total|comma }}개, <code>/regions</code>가 나열한 쌍은 {{ s.pairs|comma }}개다. 화면의 모든 집계는 뒤의 {{ s.pairs|comma }}쌍으로 한다.</li>
       <li><b>발행 기준 미통과 {{ s.unpublished }}쌍.</b> {{ unpub_sentence }}</li>
       <li><b>구멍은 비판이 아니다.</b> ‘빠진 업종’은 GenRank.com이 아직 그 동네에 그 업종의 질문을 두지 않았다는 뜻일 뿐, 수요가 없다는 뜻도, GenRank.com이 잘못했다는 뜻도 아니다. 그래서 화면마다 질문 제안으로 가는 길을 붙였다.</li>
@@ -129,17 +160,17 @@
   </section>
 
   <section class="reg-sec" id="update">
-    <h2 class="h-sec">8. 주간 자동 갱신</h2>
+    <h2 class="h-sec">9. 주간 자동 갱신</h2>
     <p>매주 월요일 06:00 KST에 GitHub Actions(<code>.github/workflows/weekly.yml</code>, cron <code>0 21 * * 0</code>)가 <code>/runs?language=ko&amp;scope=regional</code>로 새로 완료된 주가 있는지 확인하고, 있으면 <code>scripts/fetch.py</code> → <code>scripts/build.py</code>를 차례로 돌려 <code>data/snapshot/&lt;week_start&gt;/</code>와 사이트를 다시 만들어 커밋한다. 저장소 시크릿에 <code>GENRANK_API_KEY</code>가 없으면 이 작업은 조용히 건너뛴다. 다음 갱신 예정: <b>{{ next_update.label }}</b> (측정 주 {{ next_update.week_start }}).</p>
     <p class="note">응답은 <code>ETag</code>·<code>If-None-Match</code>로 다시 받는다(바뀐 것이 없으면 304). 키는 저장소에 없다 — 스크립트는 환경변수 <code>GENRANK_API_KEY</code>에서만 읽고, 사이트는 저장본 JSON으로만 빌드된다. 지난주 스냅샷(<code>data/snapshot/{{ week_diff.prev_start if week_diff.has_prev else '—' }}</code>)을 지우지 않고 남겨 두어 매주 자동으로 비교한다.</p>
   </section>
 
   <section class="reg-sec" id="made">
-    <h2 class="h-sec">9. 만든 사람, AI, 라이선스</h2>
+    <h2 class="h-sec">10. 만든 사람, AI, 라이선스</h2>
     <ul class="rules rules-lg">
       <li><b>기획·검수·제출</b>: 하재언 (GenRank.com 개발·영상 공모전 2027 개발 트랙, 참가번호 0755)</li>
       <li><b>코드·문안 초안</b>: AI 어시스턴트 Pickle(Anthropic Claude 기반)이 작성하고 사람이 검토했다. 데이터 수집 스크립트, 정적 사이트 생성기, 문장 초안이 해당한다.</li>
-      <li><b>데이터</b>: GenRank.com API v2 응답만. 사이트 화면을 긁어오지 않았다.</li>
+      <li><b>데이터</b>: GenRank.com API v2 응답, 행정안전부 주민등록 인구통계({{ pop.source.as_of_label }}), OpenStreetMap Nominatim 좌표(© OpenStreetMap contributors, ODbL 1.0). 사이트 화면을 긁어오지 않았고, 공개 API·공개 파일만 썼다.</li>
       <li><b>글꼴</b>: Noto Serif KR · Noto Sans KR — SIL Open Font License 1.1 (<code>fonts-src/OFL-*.txt</code>). 사이트에는 쓰인 글자만 잘라낸 woff2로 싣는다.</li>
       <li><b>코드</b>: MIT (<code>LICENSE</code>). 데이터의 권리는 GenRank.com에 있고, <a href="https://www.genrank.com/terms" rel="noopener">이용약관</a> 3조에 따라 출처를 밝혀 인용한다 — <b>출처: GenRank.com</b>.</li>
     </ul>

@@ -74,7 +74,7 @@ def _chrome(d: ImageDraw.ImageDraw, week_label: str, week_start: str) -> None:
     d.rectangle([64, 86, W - 64, 88], fill=INK)
     d.rectangle([64, 548, W - 64, 550], fill=INK)
     fl = _font("sans-400", 21)
-    left = "출처: GenRank.com  ·  방법론 v7.2  ·  adqwzx.github.io/unasked-neighborhood"
+    left = "출처: GenRank.com  ·  인구: 행정안전부 2026-11-30  ·  adqwzx.github.io/unasked-neighborhood"
     d.text((64, 566), left, font=fl, fill=INK3)
 
 
@@ -94,17 +94,14 @@ def _big_number(img: Image.Image, d: ImageDraw.ImageDraw, number: str, caption: 
 def home(week_label: str, week_start: str, stats: dict) -> Image.Image:
     img, d = _new()
     _chrome(d, week_label, week_start)
-    d.text((64, 112), "GenRank.com 지역 지수 · 커버리지 도판", font=_font("sans-700", 24), fill=INK3)
-    d.text((60, 152), "묻지 않은 동네", font=_font("serif-900", 132), fill=INK)
-    ft = _fit(d, "같은 서울인데, 강남은 59개 업종을 묻고 성북은 4개만 묻는다.", "serif-700", 44, 1070)
-    lines = _wrap(d, "같은 서울인데, 강남은 59개 업종을 묻고 성북은 4개만 묻는다.", ft, 1070)
-    y = 335
-    for ln in lines[:2]:
-        d.text((64, y), ln, font=ft, fill=INK)
-        y += int(ft.size * 1.32)
-    fs = _font("sans-500", 27)
+    d.text((64, 112), "상가 계약·간판 전날 · 1인 매장 사장님 10초 진단", font=_font("sans-700", 25), fill=INK3)
+    d.text((60, 150), "묻지 않은 동네", font=_font("serif-900", 126), fill=INK)
+    ft = _fit(d, "간판 걸기 전날, 우리 동네 내 업종은 AI가 묻고 있나?", "serif-700", 44, 1070)
+    d.text((64, 318), "간판 걸기 전날, 우리 동네 내 업종은 AI가 묻고 있나?", font=ft, fill=INK)
+    fs = _font("sans-500", 26)
+    d.text((64, 392), "① 측정 중 / 사각지대 판정  ② 주민 10만 명당 AI 질문 수  ③ 질문 제안 문장", font=fs, fill=INK2)
     strip = f"{stats['regions']}개 동네  ·  {stats['industries']}개 업종  ·  {stats['pairs']:,}개 질문 쌍  ·  발행 기준 통과 {stats['published']:,}"
-    d.text((64, 498), strip, font=fs, fill=INK2)
+    d.text((64, 452), strip, font=fs, fill=INK2)
     return img
 
 

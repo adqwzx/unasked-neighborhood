@@ -26,6 +26,8 @@
       {% endif %}
       <li>{{ s.industries }}개 업종 중 <b>{{ r.count }}개</b> ({{ r.coverage_pct }}%)</li>
       <li>{{ fields|length }}개 분야 중 <b>{{ r.empty_fields }}개 분야</b>가 통째로 비어 있음</li>
+      <li>주민등록 인구 <b>{{ r.population|comma }}명</b> (행정안전부 {{ pop.source.as_of_label }}) → 주민 10만 명당 <b>{{ r.density }}개</b> · 전국 기준선 {{ pop.national_density }}개 대비 {{ r.density_ratio }}배 · 75곳 중 {{ r.density_rank_high }}위</li>
+      <li>전국 기준선이면 <b>{{ r.expected }}개</b>여야 하는데 실제 {{ r.count }}개 — <b>{{ r.deficit }}개 부족</b> (기대 대비 부족 순위 75곳 중 {{ r.deficit_rank }}위)</li>
     </ul>
     <p class="gr-link"><a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" target="_blank" rel="noopener">GenRank.com 지역 지수 원문 — genrank.com/ko-kr/r/{{ r.slug }} ↗</a></p>
   </header>
@@ -86,7 +88,7 @@
 
   <section class="reg-sec" id="propose">
     <h2 class="h-sec">빠진 업종을 GenRank.com 질문으로 제안하기</h2>
-    <p class="sec-lede">GenRank.com은 아직 묻지 않는 질문을 <a href="https://www.genrank.com/ko-kr/proposals" rel="noopener">질문 제안</a>으로 받아 매달 넷째 수요일에 판정하고, 기준에 맞는 질문을 측정에 더한다. 아래에서 빠진 업종을 고르면 제안란에 붙일 문장이 나온다.</p>
+    <p class="sec-lede">상가 계약·간판 전날 이 동네에 가게를 낼 사장님이라면, 아래 빠진 업종에서 내 업종을 골라 제안 문장을 바로 접수할 수 있다. GenRank.com은 아직 묻지 않는 질문을 <a href="https://www.genrank.com/ko-kr/proposals" rel="noopener">질문 제안</a>으로 받아 매달 넷째 수요일에 판정하고, 기준에 맞는 질문을 측정에 더한다.</p>
     <form class="finder-form finder-form-1" id="propose-form" autocomplete="off" onsubmit="return false">
       <div class="field">
         <label for="p-industry">빠진 업종 고르기</label>
@@ -141,6 +143,7 @@
   <footer class="data-note">
     <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a></p>
     <p>GenRank.com 원문 — <a href="https://www.genrank.com/ko-kr/r/{{ r.slug }}" rel="noopener">genrank.com/ko-kr/r/{{ r.slug }} ↗</a>. 이 페이지의 업종 수는 같은 날 받은 <code>/regions</code> 응답의 이 동네 <code>leaves</code> 개수다. 동네×업종 결과 페이지는 <code>/ko-kr/c/{업종}/r/{{ r.slug }}</code>, 질문 원문은 <code>/ko-kr/q/{업종}--{{ r.slug }}</code> 꼴이다(측정 중인 쌍만 열림).</p>
+    <p>인구 — 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }} · {{ r.pop_name }}{% if r.pop_method == 'sum' %} (광주 지역 5개 구 합){% endif %} {{ r.population|comma }}명 · <a href="{{ pop.source.url }}" target="_blank" rel="noopener">jumin.mois.go.kr ↗</a> · 주민 10만 명당 질문 수 = {{ r.count }} ÷ {{ r.population|comma }} × 100,000 = {{ r.density }}개 (전국 기준선 {{ pop.national_density }}개).</p>
     <p><button type="button" class="btn btn-ghost" data-print>이 동네 진단서 인쇄 / PDF 저장</button></p>
   </footer>
 </article>

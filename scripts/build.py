@@ -17,6 +17,7 @@ import jinja2  # noqa: E402
 
 import fonts  # noqa: E402
 import og  # noqa: E402
+import charts  # noqa: E402
 from model import FIELD_ORDER, build_model, week_label_of  # noqa: E402
 
 SITE_URL = "https://adqwzx.github.io/unasked-neighborhood"
@@ -123,6 +124,7 @@ def build():
     m = build_model()
     s = m["stats"]
     w = m["week"]
+    pop = m["population"]
     regions = m["regions"]
     industries = m["industries"]
     reg_by_slug = m["reg_by_slug"]
@@ -168,6 +170,8 @@ def build():
     add_check("regions", s["regions"] == 75 and regions_with_questions == 75, "동네 75곳 · 모두 질문 1개 이상", f"{s['regions']}곳 중 {regions_with_questions}곳에 질문 쌍 있음")
     add_check("industries", s["industries"] == 91, "업종 91개", f"{s['industries']}개 업종")
     add_check("pairs", s["pairs"] == s["published"] + s["unpublished"] and s["pairs"] > 0, "(동네·업종) 쌍 합계가 안 맞지 않음", f"{comma(s['pairs'])}쌍 = 발행 {comma(s['published'])} + 미통과 {s['unpublished']}")
+    pop_rows_ok = pop["applied"] == s["regions"] and all(r.get("population", 0) > 0 and r.get("center") for r in regions)
+    add_check("population", pop_rows_ok and pop["national_pop"] > 0, "인구 데이터 75곳 결합 · 좌표 75곳", f"행정안전부 주민등록 인구통계({pop['source']['as_of_label']}) {pop['applied']}곳 · 전국 {comma(pop['national_pop'])}명 · 기준선 {pop['national_density']}개/10만 명")
     add_check("runs", bool(w.get("completed_at")) and w.get("questions_total", 0) > 0, "이번 주 측정 완료", f"{w['label']} · /runs 문항 {comma(w['questions_total'])}개 · completed")
     add_check("prev_snapshot", week_diff["has_prev"], "직전 주 스냅샷과 비교", f"{week_diff.get('prev_label')} → {w['label']}" if week_diff["has_prev"] else "직전 스냅샷이 없어 비교할 수 없음")
     add_check("fetch_error", fetch_error is None, "마지막 API 수집 오류 없음", "오류 기록 없음" if fetch_error is None else f"{fetch_error.get('at', '')} · {fetch_error.get('error', '')}")
@@ -189,6 +193,7 @@ def build():
         "checks_ok": checks_ok,
         "checks_total": len(checks),
         "messages": messages,
+        "population": {"source": pop["source"]["name"], "as_of": pop["source"]["as_of"], "url": pop["source"]["url"], "applied": pop["applied"], "national_pop": pop["national_pop"]},
         "next_update": next_update,
     }
 
@@ -222,14 +227,14 @@ def build():
 
     # ---------- statements ----------
     for r in regions:
-        pop = r["popular_missing"]
+        popular = r["popular_missing"]
         base = f"{r['name']}에서는 {s['industries']}개 업종 가운데 {r['count']}개를 묻는다."
         if r["missing_count"] == 0:
             r["statement"] = f"{r['name']}{josa(r['name'], '은', '는')} {s['industries']}개 업종을 모두 묻는다."
-        elif len(pop) >= 2:
-            r["statement"] = base + f" 빠진 {r['missing_count']}개에는 {pop[0]['name']}·{pop[1]['name']}처럼 50곳 넘는 동네가 묻는 업종이 {len(pop)}개 들어 있다."
-        elif len(pop) == 1:
-            r["statement"] = base + f" 빠진 {r['missing_count']}개에는 {pop[0]['name']}처럼 50곳 넘는 동네가 묻는 업종도 들어 있다."
+        elif len(popular) >= 2:
+            r["statement"] = base + f" 빠진 {r['missing_count']}개에는 {popular[0]['name']}·{popular[1]['name']}처럼 50곳 넘는 동네가 묻는 업종이 {len(popular)}개 들어 있다."
+        elif len(popular) == 1:
+            r["statement"] = base + f" 빠진 {r['missing_count']}개에는 {popular[0]['name']}처럼 50곳 넘는 동네가 묻는 업종도 들어 있다."
         else:
             r["statement"] = base + f" 빠진 {r['missing_count']}개는 모두 50곳 미만이 묻는 업종이다."
         # leaves_view: field order, then coverage
@@ -275,6 +280,29 @@ def build():
         rn = seen_weeks[ws]
         runs_recent.append({"label": week_label_of(ws), "start": ws, "total": rn["questions_total"], "status": rn["status"]})
 
+    # ---------- week history (all saved snapshots) → SVG line / bar charts ----------
+    history = []
+    for sd in sorted(snap_root.glob("*"), key=lambda x: x.name):
+        if sd.is_dir() and (sd / "snapshot.json").exists() and sd.name < w["start"]:
+            sn = json.loads((sd / "snapshot.json").read_text(encoding="utf-8"))
+            ws = sn["week"]["week_start"]
+            history.append({"start": ws, "label": sn["week"]["week_label"], "published": sn["stats"]["published"],
+                            "unpublished": sn["stats"]["unpublished"], "pairs": sn["stats"]["pairs"],
+                            "questions_total": (seen_weeks.get(ws) or {}).get("questions_total")})
+    history.append({"start": w["start"], "label": w["label"], "published": s["published"], "unpublished": s["unpublished"],
+                    "pairs": s["pairs"], "questions_total": w["questions_total"]})
+    charts_ctx = {
+        "week_line_wide": charts.line_chart_svg(history, width=760, height=236, compact=False, title="발행 기준 통과 쌍 주간 추적"),
+        "week_line_narrow": charts.line_chart_svg(history, width=360, height=208, compact=True, title="발행 기준 통과 쌍 주간 추적"),
+        "week_bar_wide": charts.bar_pair_svg(history, width=360, height=196, compact=False),
+        "week_bar_narrow": charts.bar_pair_svg(history, width=360, height=170, compact=True),
+        "top10_wide": charts.top10_bars_svg(pop["top10_low"], pop["national_density"], width=760, height=404, compact=False),
+        "top10_narrow": charts.top10_bars_svg(pop["top10_low"], pop["national_density"], width=360, height=404, compact=True),
+        "scatter_wide": charts.scatter_svg(pop["scatter"], pop["national_density"], width=760, height=420, compact=False),
+        "scatter_narrow": charts.scatter_svg(pop["scatter"], pop["national_density"], width=360, height=340, compact=True),
+        "history": history,
+    }
+
     # unpub sentence
     u = m["summaries"]["unpub_by_industry"]
     main = [x for x in u if x["n"] > 1]
@@ -304,7 +332,8 @@ def build():
 
     asset_v = hashlib.sha1((SRC / "style.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
     base_ctx = {
-        "m": m, "s": s, "w": w, "fields": fields, "provinces": provinces, "industries": industries, "regions": regions,
+        "m": m, "s": s, "w": w, "pop": pop, "charts": charts_ctx, "fields": fields, "provinces": provinces, "industries": industries, "regions": regions,
+        "top_region": top_region, "low_region": low_region, "seongbuk": seongbuk, "gangnam": gangnam, "gwangju": m["reg_by_slug"]["gwangju"],
         "SITE_URL": SITE_URL, "SNAPSHOT_DATE": snapshot_date, "ASSET_V": asset_v,
         "status": status, "next_update": next_update, "week_diff": week_diff, "GENRANK": GENRANK,
     }
@@ -353,6 +382,11 @@ def build():
             "emptyFields": r["empty_fields"], "fieldFilled": r["field_filled"],
             "l": [[ind_index[lf["key"]], 1 if lf["published"] else 0, lf["weeks_measured"]] for lf in r["leaves"]],
             "miss": [[ind_index[i["key"]], i["name"], i["proposal_name"], i["coverage"]] for i in r["missing_sorted"][:5]],
+            "pop": r["population"], "mois": r["pop_name"], "popMethod": r["pop_method"],
+            "popParts": [[p["name"], p["population"]] for p in r["pop_parts"]] if r.get("pop_parts") else None,
+            "dens": r["density"], "densRank": r["density_rank"], "densRankHigh": r["density_rank_high"],
+            "densRatio": r["density_ratio"], "exp": r["expected"], "deficit": r["deficit"], "deficitRank": r["deficit_rank"],
+            "c": [r["center"]["lat"], r["center"]["lon"]] if r.get("center") else None,
         }
     gap_payload = {
         "root": "",
@@ -360,17 +394,22 @@ def build():
         "week": {"label": w["label"], "start": w["start"], "prevLabel": week_diff.get("prev_label"), "prevStart": week_diff.get("prev_start")},
         "stats": {"regions": s["regions"], "industries": s["industries"], "pairs": s["pairs"], "mean": s["mean"], "median": s["median"],
                   "seoulAvg": s["seoul_avg"], "seoulN": s["seoul_n"], "nonseoulAvg": s["nonseoul_avg"], "fieldsLen": len(fields)},
+        "pop": {"asOf": pop["source"]["as_of"], "asOfLabel": pop["source"]["as_of_label"], "nationalPop": pop["national_pop"],
+                "nationalDensity": pop["national_density"], "seoulPop": pop["seoul_pop"], "seoulDensity": pop["seoul_density"],
+                "meanDensity": pop["mean_density"], "belowNational": pop["below_national"], "seoulBelowNational": pop["seoul_below_national"],
+                "top10Low": [x["slug"] for x in pop["top10_low"]], "sourceName": pop["source"]["name"], "sourceUrl": pop["source"]["url"],
+                "centerSource": pop["center_source"]["name"]},
         "nextUpdate": next_update["iso"], "nextUpdateLabel": next_update["short"],
         "regions": gap_regions,
         "industries": [[i["key"], i["name"], i["proposal_name"], i["coverage"], i["field_label"], i["seoul_coverage"]] for i in industries],
         "changes": week_diff.get("changes_by_region", {}),
     }
     page = {
-        "title": "묻지 않은 동네 — 강남 59개, 성북 4개. 75개 동네 AI 질문 커버리지 지도",
-        "description": f"GenRank.com 지역 지수 {w["label"]}. {s['regions']}개 동네 × {s['industries']}개 업종, {comma(s['pairs'])}개 질문 쌍을 동네·업종별로 뒤집어 어느 동네에 어떤 업종의 질문이 없는지(구멍) 보고, GenRank.com 질문 제안 문장까지 만든다. 출처: GenRank.com",
+        "title": "묻지 않은 동네 — 간판 걸기 전날 10초 진단 · 우리 동네 내 업종 AI 질문",
+        "description": f"상가 계약·간판 전날 1인 매장 사장님이 10초 만에 우리 동네·내 업종이 GenRank.com AI 질문에 있는지(측정 중/사각지대) 진단하고, 빠진 질문 제안을 바로 접수한다. GenRank.com 지역 지수 {w["label"]}({s['regions']}개 동네 × {s['industries']}개 업종, {comma(s['pairs'])}쌍) + 행정안전부 주민등록 인구로 주민 10만 명당 질문 수(전국 기준선 {pop['national_density']}개)까지. 출처: GenRank.com · 행정안전부",
         "canonical": SITE_URL + "/",
         "og_image": SITE_URL + "/og/home.png",
-        "og_title": "묻지 않은 동네 — 강남 59개, 성북 4개",
+        "og_title": "묻지 않은 동네 — 간판 걸기 전날 10초 진단",
     }
     home_html = render("index.html", dict(base_ctx, root="", page=page, seoul_regions=seoul_regions, korea_regions=korea_regions,
                                            top_region=top_region, low_region=low_region, seongbuk=seongbuk, seongbuk_keys=seongbuk_keys,
@@ -397,6 +436,7 @@ def build():
         write(f"r/{r['slug']}/index.html", html)
 
     # ---------- industries ----------
+    simple_pop_total = sum(r["population"] for r in regions)  # 75개 동네 인구 단순 합(광역시·산하 구 겹침 포함) — 페이지에 그렇게 밝힌다
     for i in industries:
         root = "../../"
         page = {
@@ -417,7 +457,8 @@ def build():
             cov = sum(1 for r in p["regions"] if r["slug"] in covered_set)
             prov_cover.append({"name": p["name"], "covered": cov, "total": tot, "pct": round(cov / tot * 100)})
         html = render("industry.html", dict(base_ctx, root=root, page=page, i=i, cover_cells=cover_cells, cover_rows=cover_rows,
-                                            missing_list=missing_list, province_cover=prov_cover))
+                                            missing_list=missing_list, province_cover=prov_cover,
+                                            missing_pop=sum(r["population"] for r in missing_list), simple_pop_total=simple_pop_total))
         write(f"u/{i['key']}/index.html", html)
 
     # ---------- matrix ----------
@@ -536,13 +577,26 @@ def build():
         "raw_files": {p.name: {"sha256": hashlib.sha256(p.read_bytes()).hexdigest()[:16], "bytes": p.stat().st_size} for p in sorted(raw_dir.glob("*.json")) if p.name != "_etags.json"},
         "etag_fetched_at": {k: v.get("fetched_at") for k, v in etags.items() if isinstance(v, dict)},
         "health": {"status": status["status"], "checks_ok": status["checks_ok"], "checks_total": status["checks_total"]},
+        "population": {"source": pop["source"]["name"], "as_of": pop["source"]["as_of"], "url": pop["source"]["url"]},
     }
     (snap_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    # ---------- runtime status files (docs/status.json + week diff) ----------
+    # ---------- runtime status files (docs/status.json + week diff + population table) ----------
     (OUT / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "data").mkdir(parents=True, exist_ok=True)
     (OUT / "data" / "week-diff.json").write_text(json.dumps(week_diff, ensure_ascii=False, indent=1), encoding="utf-8")
+    out_pop = {
+        "source": pop["source"], "center_source": pop["center_source"], "national": pop["national"],
+        "baselines": {"national_density": pop["national_density"], "seoul_density": pop["seoul_density"],
+                      "seoul_pop": pop["seoul_pop"], "seoul_pairs": pop["seoul_pairs"], "mean_density": pop["mean_density"],
+                      "formula": "density = question_pairs / population * 100000"},
+        "week": {"week_start": w["start"], "week_label": w["label"]},
+        "rows": [{"density_rank": r["density_rank"], "slug": r["slug"], "name": r["name"], "province": r["province"],
+                  "population": r["population"], "mois_name": r["pop_name"], "question_pairs": r["count"],
+                  "density_per_100k": r["density"], "expected_at_national_density": r["expected"], "deficit": r["deficit"],
+                  "genrank_url": f"https://www.genrank.com/ko-kr/r/{r['slug']}"} for r in sorted(regions, key=lambda x: x["density_rank"])],
+    }
+    (OUT / "data" / "population.json").write_text(json.dumps(out_pop, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # ---------- report ----------
     total_bytes = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())

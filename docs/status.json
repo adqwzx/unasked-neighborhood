@@ -1,7 +1,7 @@
 {
  "status": "ok",
- "checked_at": "2026-12-27T09:03:34+09:00",
- "checked_short": "12-27 09:03 KST",
+ "checked_at": "2026-12-27T09:43:20+09:00",
+ "checked_short": "12-27 09:43 KST",
  "week_start": "2026-12-27",
  "week_label": "2026-53주",
  "snapshot_date": "2026-12-27",
@@ -25,6 +25,12 @@
    "detail": "3,591쌍 = 발행 3,590 + 미통과 1"
   },
   {
+   "id": "population",
+   "ok": true,
+   "label": "인구 데이터 75곳 결합 · 좌표 75곳",
+   "detail": "행정안전부 주민등록 인구통계(2026년 11월 말일 기준) 75곳 · 전국 51,064,455명 · 기준선 7.03개/10만 명"
+  },
+  {
    "id": "runs",
    "ok": true,
    "label": "이번 주 측정 완료",
@@ -43,9 +49,16 @@
    "detail": "오류 기록 없음"
   }
  ],
- "checks_ok": 6,
- "checks_total": 6,
+ "checks_ok": 7,
+ "checks_total": 7,
  "messages": [],
+ "population": {
+  "source": "행정안전부 주민등록 인구통계 — 행정동별 주민등록 인구 및 세대현황(월간현황, 시군구 이상)",
+  "as_of": "2026-11-30",
+  "url": "https://jumin.mois.go.kr/statMonth.do",
+  "applied": 75,
+  "national_pop": 51064455
+ },
  "next_update": {
   "week_start": "2027-01-03",
   "date": "2027-01-04",
