@@ -166,7 +166,7 @@
         {% for x in pop.top10_low %}
         <tr>
           <td class="num">{{ x.density_rank }}</td>
-          <th scope="row"><a href="{{ root }}r/{{ x.slug }}/">{{ x.list_name }}</a><span class="sub">{{ x.province }} · {{ x.mois_name }}{% if x.pop_method == 'sum' %} (5개 구 합){% endif %}</span></th>
+          <th scope="row"><a href="{{ root }}r/{{ x.slug }}/">{{ x.list_name }}</a><span class="sub">{{ x.mois_name }}{% if x.pop_method == 'sum' %} (광주 5개 구 합){% endif %}</span></th>
           <td class="num">{{ x.population|comma }}명</td>
           <td class="num">{{ x.count }}개</td>
           <td class="num"><b>{{ x.density }}</b>개</td>

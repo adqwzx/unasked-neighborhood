@@ -574,6 +574,9 @@
         var subY = ty - Math.round(tpx * 1.12) + 46;
         ctx.fillStyle = INK3; ctx.font = '500 27px ' + SANS;
         var subTxt = r.full + " · " + d.field;
+        var subPx = 27;
+        ctx.font = '500 ' + subPx + 'px ' + SANS;
+        while (subPx > 16 && ctx.measureText(subTxt).width > C_W - 152) { subPx -= 1; ctx.font = '500 ' + subPx + 'px ' + SANS; }
         ctx.fillText(subTxt, 76, subY);
 
         /* stamp */
@@ -652,12 +655,16 @@
         /* footer */
         ctx.strokeStyle = INK; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(76, 1150); ctx.lineTo(C_W - 76, 1150); ctx.stroke();
-        ctx.fillStyle = INK3; ctx.font = '400 20px ' + SANS;
-        ctx.fillText("데이터: 출처 GenRank.com — 지역 지수 " + GAP.week.label + " (" + GAP.week.start + " 측정, 방법론 v7.2)", 76, 1190);
-        ctx.fillText("인구: 행정안전부 주민등록 인구통계 " + P.asOfLabel + " (" + P.asOf + ") · 위치: © OpenStreetMap contributors (ODbL)", 76, 1222);
-        ctx.fillText("AI 추천은 품질·판매 순위가 아닙니다. · adqwzx.github.io/unasked-neighborhood", 76, 1254);
-        ctx.fillStyle = INK; ctx.font = '700 22px ' + SANS;
-        ctx.fillText("간판 걸기 전날, 우리 동네 내 업종은 AI가 묻고 있나?", 76, 1288);
+        var fitLine = function (text, y, px, weight, color) {
+          var p = px;
+          ctx.font = weight + ' ' + p + 'px ' + SANS;
+          while (p > 11 && ctx.measureText(text).width > C_W - 152) { p -= 1; ctx.font = weight + ' ' + p + 'px ' + SANS; }
+          ctx.fillStyle = color; ctx.fillText(text, 76, y);
+        };
+        fitLine("데이터: 출처 GenRank.com — 지역 지수 " + GAP.week.label + " (" + GAP.week.start + " 측정, 방법론 v7.2)", 1190, 20, '400', INK3);
+        fitLine("인구: 행정안전부 주민등록 인구통계 " + P.asOfLabel + " (" + P.asOf + ") · 위치: © OpenStreetMap contributors (ODbL)", 1222, 20, '400', INK3);
+        fitLine("AI 추천은 품질·판매 순위가 아닙니다. · adqwzx.github.io/unasked-neighborhood", 1254, 20, '400', INK3);
+        fitLine("간판 걸기 전날, 우리 동네 내 업종은 AI가 묻고 있나?", 1288, 22, '700', INK);
       } catch (e) {
         return null;
       }

@@ -83,12 +83,17 @@ def line_chart_svg(points: list[dict], *, width: int = 380, height: int = 230, c
     # dots + labels
     for i, p in enumerate(points):
         x, y = X(i), Y(float(p[value_key]))
+        anchor = "middle"
+        if n > 1 and i == 0:
+            anchor = "start"
+        elif n > 1 and i == n - 1:
+            anchor = "end"
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{5.5 if compact else 6.5}" fill="{PAPER}" stroke="{accent}" stroke-width="3"/>')
         # value above dot
-        out.append(f'<text x="{x:.1f}" y="{y - 12:.1f}" text-anchor="middle" font-family="{SERIF}" font-weight="900" font-size="{15 if compact else 18}" fill="{INK}">{_fmt(p[value_key])}</text>')
+        out.append(f'<text x="{x:.1f}" y="{y - 12:.1f}" text-anchor="{anchor}" font-family="{SERIF}" font-weight="900" font-size="{15 if compact else 18}" fill="{INK}">{_fmt(p[value_key])}</text>')
         # x label below axis
-        out.append(f'<text x="{x:.1f}" y="{height - pad_b + 18}" text-anchor="middle" font-family="{SANS}" font-weight="700" font-size="{fs}" fill="{INK}">{escape(str(p["label"]))}</text>')
-        out.append(f'<text x="{x:.1f}" y="{height - pad_b + 32}" text-anchor="middle" font-family="{SANS}" font-size="{fs_small}" fill="{INK3}">{escape(str(p.get("start", "")))}</text>')
+        out.append(f'<text x="{x:.1f}" y="{height - pad_b + 18}" text-anchor="{anchor}" font-family="{SANS}" font-weight="700" font-size="{fs}" fill="{INK}">{escape(str(p["label"]))}</text>')
+        out.append(f'<text x="{x:.1f}" y="{height - pad_b + 32}" text-anchor="{anchor}" font-family="{SANS}" font-size="{fs_small}" fill="{INK3}">{escape(str(p.get("start", "")))}</text>')
         if i > 0:
             prev = float(points[i - 1][value_key])
             d = float(p[value_key]) - prev
