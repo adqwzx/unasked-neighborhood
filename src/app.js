@@ -613,8 +613,8 @@
         ctx.textAlign = "left";
 
         // rounds
-        var ry = 690;
-        dashedLine(ctx, L0, R0, ry - 22, INK, 2);
+        var ry = 706;
+        dashedLine(ctx, L0, R0, ry - 50, INK, 2);
         for (var i = 0; i < j.rounds.length; i++) {
           var rd = j.rounds[i];
           var pt = rd.winner === "a" ? "A +" + rd.points : (rd.winner === "b" ? "B +" + rd.points : "동점 0점");
@@ -629,11 +629,11 @@
           ctx.textAlign = "right";
           ctx.fillText("B " + rb.short + " · " + fitText(ctx, rd.b, "500 28px " + SANS, 250), R0, ry + 38);
           ctx.textAlign = "left";
-          ry += 92;
+          ry += 90;
         }
         ry += 2;
         dashedLine(ctx, L0, R0, ry, INK, 2);
-        ry += 62;
+        ry += 106;
 
         // verdict
         var stamp = j.winner === "a" ? "A 승" : (j.winner === "b" ? "B 승" : "무승부");
@@ -682,14 +682,19 @@
 
         // footer
         var fy = C_H - 150;
-        dashedLine(ctx, L0, R0, fy - 22, INK, 2);
+        dashedLine(ctx, L0, R0, fy - 50, INK, 2);
         ctx.fillStyle = INK2; ctx.font = "700 24px " + SANS;
         ctx.fillText("다음 오디션 갱신 " + D.nextUpdateLabel + " · 매주 월요일 06:00 KST", L0, fy);
-        ctx.fillStyle = INK3; ctx.font = "400 21px " + SANS;
-        fitFont(ctx, "다시 뽑기: adqwzx.github.io/unasked-neighborhood/?industry=" + j.key + "&a=" + j.a + "&b=" + j.b, "400", 21, SANS, R0 - L0, 12);
-        ctx.fillText("다시 뽑기: adqwzx.github.io/unasked-neighborhood/?industry=" + j.key + "&a=" + j.a + "&b=" + j.b, L0, fy + 34);
-        ctx.fillText("데이터: 출처 GenRank.com · 인구: 행정안전부 주민등록 인구통계 " + D.pop.asOfLabel + " (" + D.pop.asOf + ") · AI 추천은 품질·판매 순위가 아닙니다.", L0, fy + 66);
-        ctx.fillText("심사위원: GenRank.com 지역 패널 " + D.models.length + "곳 가중 합산 · 방법론 v7.2", L0, fy + 98);
+        ctx.fillStyle = INK3;
+        var footLines = [
+          "다시 뽑기: adqwzx.github.io/unasked-neighborhood/?industry=" + j.key + "&a=" + j.a + "&b=" + j.b,
+          "데이터: 출처 GenRank.com · 인구: 행정안전부 주민등록 인구통계 " + D.pop.asOfLabel + " (" + D.pop.asOf + ") · AI 추천은 품질·판매 순위가 아닙니다.",
+          "심사위원: GenRank.com 지역 패널 " + D.models.length + "곳 가중 합산 · 방법론 v7.2"
+        ];
+        var footPx = 21;
+        for (var fi = 0; fi < footLines.length; fi++) footPx = Math.min(footPx, fitFont(ctx, footLines[fi], "400", 21, SANS, R0 - L0, 12));
+        ctx.font = "400 " + footPx + "px " + SANS;
+        for (var fj = 0; fj < footLines.length; fj++) ctx.fillText(footLines[fj], L0, fy + 34 + fj * 32);
       } catch (e) { return null; }
       return canvas;
     }
@@ -714,8 +719,9 @@
       ctx.fillStyle = INK2; ctx.font = "500 21px " + SANS;
       ctx.fillText(fitText(ctx, "주민 " + fmt(r.pop) + "명 · 전체 질문 업종 " + r.count + "개", "500 21px " + SANS, w - 36), x + 18, y + 206);
       ctx.fillText(fitText(ctx, "10만 명당 " + num2(r.dens) + "개 · 75곳 중 " + r.densRankHigh + "위", "500 21px " + SANS, w - 36), x + 18, y + 234);
-      ctx.fillStyle = INK3; ctx.font = "400 19px " + SANS;
-      ctx.fillText(fitText(ctx, "행정안전부 " + D.pop.asOf + " · " + r.mois, "400 19px " + SANS, w - 36), x + 18, y + 262);
+      ctx.fillStyle = INK3;
+      fitFont(ctx, "행정안전부 " + D.pop.asOf + " · " + r.mois, "400", 19, SANS, w - 36, 15);
+      ctx.fillText("행정안전부 " + D.pop.asOf + " · " + r.mois, x + 18, y + 262);
     }
     function qLine(ctx, who, q, st, proposal, x, y, maxW) {
       var txt = q ? "‘" + q.t + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳"
