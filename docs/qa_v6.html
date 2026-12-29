@@ -31,6 +31,7 @@ iframe{border:0;display:block;}
     var y = +(qs.get("y")||0);
     qa.style.display = "none";
     var f = document.createElement("iframe");
+    f.setAttribute("aria-hidden", "true");
     f.width = w; f.height = h; f.style.width = w + "px"; f.style.height = h + "px";
     stage.appendChild(f);
     await load(f, u);
@@ -67,6 +68,8 @@ iframe{border:0;display:block;}
       if (el) { el.scrollIntoView({ block: "start" }); win.scrollBy(0, y); }
     }
     await fin(600);
+    qa.style.display = "block";
+    qa.textContent = "READY " + w + "x" + h + " " + act;
     document.title = "ready";
   }
 
