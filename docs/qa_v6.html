@@ -11,6 +11,7 @@ iframe{border:0;display:block;}
 <body>
 <div id="stage"></div>
 <pre id="qa"></pre>
+<div id="mousepark" style="position:fixed;right:0;bottom:0;width:12px;height:12px;background:#ddd;"></div>
 <script>
 (function(){
   var qs = new URLSearchParams(location.search);
@@ -39,6 +40,17 @@ iframe{border:0;display:block;}
     }
     await fin(800);
     var win = f.contentWindow, doc = win.document;
+    for (var wi = 0; wi < 20; wi++) {
+      var ss = doc.getElementById("status-strip");
+      if (ss && ss.className.indexOf("status-ok") >= 0) break;
+      await fin(500);
+    }
+    var ss2 = doc.getElementById("status-strip");
+    if (ss2 && ss2.className.indexOf("status-ok") < 0) {
+      var rb = doc.getElementById("status-retry");
+      if (rb && !rb.hidden) { rb.click(); await fin(2500); }
+    }
+    await fin(300);
     var acts = act ? act.split(",") : [];
     for (var i = 0; i < acts.length; i++) {
       var a = acts[i];
