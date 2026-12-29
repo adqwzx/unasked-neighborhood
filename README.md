@@ -5,7 +5,7 @@
 - 배포: https://adqwzx.github.io/unasked-neighborhood/ · 정적 원본: `docs/index.html` (183 HTML = 홈 `/` · 동네 `/r/{slug}/` 75 · 업종 `/u/{key}/` 91 · 대표 판정서 `/m/{key}/{a}-vs-{b}/` 13 · `/matrix/` · `/methodology/` · `404.html`)
 - 데이터: **출처 GenRank.com** API v2 — 지역 지수 2026-53주(week_start 2026-12-27, 방법론 v7.2) + **행정안전부 주민등록 인구통계** 2026-11-30. 런타임 API 호출 0(정적 빌드).
 - GenRank.com 공모전 개발 트랙 참가번호 **0755** · 저장소 `adqwzx/unasked-neighborhood` · 코드 MIT
-- 시연 영상(v5 · 61초 · 1920×1080 · 공개): https://youtu.be/CTYbZn4SLzs
+- 시연 영상(v5 · 61초 · 1920×1080 · 공개): https://youtu.be/Se8AccGQnGs
 
 ## 대표 화면 — 실제 배포본 캡처 (2026-12-29)
 
@@ -250,4 +250,4 @@ genrank-unasked/
 
 ## 9. 만든 사람 · AI 사용 범위
 
-- 기획·검수·제출: **하재언** (참가번호 0755). 구현: AI 어시스턴트 Pickle(Anthropic Claude 기반) — 수집·빌드·판정 함수·템플릿·CSS·JS·영수증 Canvas·README 초안. 시연 영상: v5 「상권 오디션」 61초 시연 영상 — https://youtu.be/CTYbZn4SLzs (YouTube 공개, 1920×1080 · 13.8MB · AI 음성 나레이션).
+- 기획·검수·제출: **하재언** (참가번호 0755). 구현: AI 어시스턴트 Pickle(Anthropic Claude 기반) — 수집·빌드·판정 함수·템플릿·CSS·JS·영수증 Canvas·README 초안. 시연 영상: v5 「상권 오디션」 61초 시연 영상 — https://youtu.be/Se8AccGQnGs (YouTube 공개, 1920×1080 · 13.8MB · AI 음성 나레이션).
