@@ -1,21 +1,76 @@
 # 상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부
 
-**계약 도장을 찍기 전날 1인 매장 사장님이, "이 동네로 갈까? 옆 동네로 갈까?"를 같은 업종으로 1:1 맞대결시켜 4라운드 9점으로 판정받고, 그 결과를 감열지 영수증(PNG)으로 뽑아 드는 정적 웹 앱.** 업종·A 동네·B 동네 세 칸을 고르면 티켓 2장·4라운드 점수·붉은 승패 도장·일련번호·GenRank.com 딥링크·공유 주소·영수증 PNG가 그 자리에서 다시 계산되고, 판정서·영수증 바로 아래 **다음에 할 일**(빠진 질문 문장 복사 → GenRank.com에 질문 제안 → 다른 역전 대진 보기)이 이어진다. 결과지(리포트)·순위표·차트가 아니라 **오디션 보드 + 감열지 판정 영수증 + 매주 월요일 06:00 KST 재심**이다.
+**계약 도장을 찍기 전날 1인 매장 사장님이, 후보 동네 A와 옆 동네 B를 같은 업종으로 1:1 맞대결시켜 — 먼저 「3초 블라인드 예측」으로 "AI 질문이 더 많은 쪽"에 직감을 걸고, 고르는 순간 GenRank.com 지역 지수와 행정안전부 주민등록 인구가 4라운드 9점으로 판정을 열어 「적중 / 반전」 도장을 찍는 정적 웹 앱.** 업종·A·B를 바꾸면 티켓 2장·4라운드 점수·붉은 승패 도장·일련번호·질문 원문·영수증 PNG·딥링크가 그 자리에서 다시 계산되고, 판정서 바로 아래 「다음에 할 일」(빠진 질문 문장 복사 → GenRank.com 질문 제안)과 첫 화면 「주간 재심사 대시보드」(계약 D-Day·워치리스트·기준선 비교·.ics)가 이어진다. 결과지(리포트)·순위표·차트가 아니라 **블라인드 예측 → 오디션 보드 + 감열지 판정 영수증 → 매주 월 06:00 KST 재심**이다.
 
-- 배포: https://adqwzx.github.io/unasked-neighborhood/ · 정적 원본: `docs/index.html` (183 HTML = 홈 `/` · 동네 `/r/{slug}/` 75 · 업종 `/u/{key}/` 91 · 대표 판정서 `/m/{key}/{a}-vs-{b}/` 13 · `/matrix/` · `/methodology/` · `404.html`)
+- 배포: https://adqwzx.github.io/unasked-neighborhood/ · 정적 원본 `docs/index.html` — **200 HTML = 홈 `/` · 동네 `/r/{slug}/` 75 · 업종 `/u/{key}/` 91 · 대표 판정서 `/m/{key}/{a}-vs-{b}/` 13 · 질문 `/q/{key}--{slug}/` 17 · `/matrix/` · `/methodology/` · `404.html` · sitemap 199 URL (199/199가 홈 첫 HTML의 크롤 가능한 `<a>` 링크, 빠짐 0)**
+- 정적 주소 샘플: `/` · `/r/seoul-seongbuk/` · `/u/services-beauty-hair/` · `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/` · `/q/services-beauty-hair--seoul-yangcheon/` · `/matrix/` · `/methodology/`
 - 데이터: **출처 GenRank.com** API v2 — 지역 지수 2026-53주(week_start 2026-12-27, 방법론 v7.2) + **행정안전부 주민등록 인구통계** 2026-11-30. 런타임 API 호출 0(정적 빌드).
-- GenRank.com 공모전 개발 트랙 참가번호 **0755** · 저장소 `adqwzx/unasked-neighborhood` · 코드 MIT
-- 시연 영상(v5 · 61초 · 1920×1080 · 공개): https://youtu.be/Se8AccGQnGs
+- GenRank.com 공모전 개발 트랙 참가번호 **0755** · 저장소 `adqwzx/unasked-neighborhood` · 코드 MIT · 시연 영상(v5 · 61초 · 1920×1080 · 공개): https://youtu.be/Se8AccGQnGs
 
-## 대표 화면 — 실제 배포본 캡처 (2026-12-29)
+## v6 핵심 1 — 「3초 블라인드 예측 → 반전 판정」 (5차 독창성 "새롭다" +3.3 대응)
 
-| 데스크톱 1920×945 첫 화면 | 모바일 390×845 첫 화면 | 감열지 영수증 PNG 1080×1920 |
+첫 화면 hero 바로 아래 `#blind`가 **도구보다 먼저** 나온다. 순위표·대시보드처럼 답을 먼저 보여 주지 않고, **보기 전에 사람이 먼저 걸게 한다.**
+- 질문 — "미용실 AI 질문이 더 많은 동네는? 주민 수 차이 0.3%(1,159명)" · A 성북 420,278명 vs B 목동 419,119명, 두 버튼 `[A · 왼쪽 성북]` `[B · 오른쪽 목동]`
+- 클릭 전에는 `#blind[data-state="idle"]`로 정답 상자를 CSS로 숨기고, **클릭하는 순간 실제 GenRank.com 스냅샷 데이터로** 판정이 열린다 — A 성북을 고르면 `반전 — 내 직감이 뒤집혔다 · 내 예측 A 성북 → 도장은 B 목동 — 성북 0 : 8 목동`, B 목동을 고르면 `적중 — 내 직감이 맞혔다` (붉은 잉크 스탬프는 반전일 때만).
+- 성적은 `localStorage["sangkwon.blind.v1"]`에 쌓여 `내 직감 성적 2전 1승 1반전 · 적중률 50%`로 표시. `[다음 블라인드 대결 →]`은 역전 TOP 5 쌍(성북 vs 구미 15.9배 → 성북 vs 송도 14.4배 → 도봉 vs 춘천 12.8배 → 중랑 vs 원주 9.7배)으로 보드·판정서를 통째로 바꾼다. `[직감 결과 문구 복사]`는 `3초 블라인드 상권 대결 — 미용실 성북 vs 목동: 주민 수 차이 0.3%, 반전! 내 예측은 성북 (B 승 0 : 8)…` 문구를 클립보드로 보낸다.
+- 첫 HTML(정적)에는 기본 대진(성북 vs 목동 미용실)의 정답·수치가 그대로 들어 있어 **스크립트가 없어도 읽히고 SEO 4/4를 유지**한다. 업종·A·B 선택이 바뀌면 같은 블라인드 상자가 새 질문과 새 정답으로 다시 계산된다.
+- 블라인드 상자 아래 한 줄 — **이 서비스가 아니면 모를 발견 역전 TOP 5**: 01 성북 vs 구미 **15.9배** · 02 성북 vs 송도 14.4배 · 03 도봉 vs 춘천 12.8배 · 04 성북 vs 목동 10.0배 · 05 중랑 vs 원주 9.7배 (인구 ±5% 안에서 AI 질문 밀도 차).
+
+## v6 핵심 2 — 「내 후보 동네 주간 재심사 대시보드」 `#recheck` (사용자와 문제 "다시 찾아올 이유" +1.7 대응)
+
+첫 화면 보드 바로 아래 두 번째 섹션. 한 번 판정하고 끝나지 않는다.
+- **계약 D-Day 체크리스트** — `<input type="date" id="dday-date">`에 계약 도장 날짜를 넣으면 `계약 D-6일 (2027-01-05) · 그 전 주간 재심 1회 (다음 갱신 1월 4일(월) 06:00 KST · 매주 월 06:00 KST)`처럼 남은 날과 그 전 재심 횟수를 세고, 5단계 체크리스트(날짜 정하기 → 보드에서 견주고 워치리스트에 담기 → 빠진 질문 GenRank.com에 제안 → 다음 재심 .ics에 넣기 → 재심 뒤 뒤집힘 확인)가 `localStorage["sangkwon.checklist.v1"]`·`["sangkwon.dday.v1"]`에 저장된다.
+- **내 워치리스트 — 저장 때 판정 vs 지금 판정** — `[워치리스트에 담기]` → `localStorage["sangkwon.watch.v1"]`. 다시 열면 `저장: 2026-53주 · B 승 0:8 → 지금 B 승 0:8 · 12/30 07:55 · 판정 그대로`, 승패가 바뀌면 맨 위에 `뒤집힘 — 저장 때 … 지금 …`. 빈 상태에는 `[지금 보드 대진 담기]` 버튼.
+- **기준선 스냅샷 비교표 (2026-52주 → 2026-53주)** — 상위 8대진의 지난주 판정과 이번 주 판정을 나란히: `비뇨의학과 · 산본 vs 상무지구 | B 승 3 : 5 | A 승 4 : 0 | 뒤집힘`, 나머지 7대진 `판정 그대로`. 원본 `data/snapshot/2026-12-20/snapshot.json` → `data/snapshot/2026-12-27/snapshot.json`.
+- **원클릭 `.ics`** — `다음 갱신을 캘린더(.ics)에 넣기` → `sangkwon-audition-weekly.ics` (다음 갱신 2027-01-04 (월) 06:00 KST, 알람 15분 전, 보드 주소 포함). 매주 월 06:00 KST `.github/workflows/weekly.yml`(cron `0 21 * * 0`)이 자동 재심.
+
+## v6 핵심 3 — 디자인 시스템 명세 (5차 디자인③ +0.8 · ① +0.5 대응) — 코드 `src/style.css` (배포 `docs/assets/style.css`)
+
+| 항목 | 값 | 근거 |
 |---|---|---|
-| <img src="docs/screenshots/v5_01_home_board_desktop.png" width="560" alt="데스크톱 첫 화면: 1:1 상권 오디션 보드"> | <img src="docs/screenshots/v5_05_mobile_390.png" width="150" alt="모바일 390px 첫 화면"> | <img src="docs/screenshots/v5_06_receipt_png.png" width="230" alt="감열지 판정 영수증 PNG 1080×1920"> |
+| 글꼴 스택 | 제목 `--serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif` (900/700) · 본문 `--sans: "Noto Sans KR", -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif` (400/500/700) — 셀프호스트 woff2 5종 subset | `src/style.css` 17~26행 `@font-face`·`:root` |
+| 활자 위계 | hero `clamp(1.85rem → 3.2rem)` / 섹션 `clamp(1.32rem → 1.9rem)` / 본문 16px·행간 1.72 (`word-break: keep-all`, `tabular-nums`) / kicker 0.76rem 자간 0.12em | 28~40행, 76~86행 |
+| 색 팔레트 (대비) | `--paper #f3efe4` 종이 · `--paper-deep #e8e1cd` · `--ink #16150f` 15.9:1 · `--ink-2 #3d3a2c` 9.9:1 · `--ink-3 #6d6956` 4.8:1 · `--hair #c8c1ac` 괘선 · **`--verm #bf3625` 붉은 잉크 1색(도장·강조만)** | `:root` 28~37행 |
+| 여백·간격 토큰 | 좌우 20px(모바일 14px) · `--max 1180px` · `--read 880px` · 세로 리듬 4/8/12/14/20/40/56px · `border-radius: 0` 전면 | 33~34행, 77~81행 |
+| 괘선·테두리 | 3px 이중선(`.board`, `.blind`, `.recheck` 없음) · 2px 실선 · 1px `--hair` · 점선 감열지 줄(`1px dashed`) · `border-radius: 0` | 80~82, 188~214, 356~400행 |
+| 모바일 규칙 | `@media (max-width: 640px)`: `masthead-in` 10px 14px · `.mast-nav` 가로 스크롤(링크 44px) · `.hero-title` 1.52rem · `.board-form` 1열·select 44px · `.ticket` 세로 적층(VS 띠) · `.round-cells` 1열 · `.blind-btn` 60px · `.blind-q` 1.15rem · `.recheck-grid` 1열 · `.dday-row input[type=date]` `flex:1 1 150px` · 버튼 44px | 473~522행 |
+| 흔한 AI 디자인 배제 | **그라데이션 0 · `box-shadow` 0 · 왼쪽 색 띠(`border-left` ≥2px) 0 · 이모지 0 · 펄스/점멸 키프레임 0 · 유리/블러 0 · 같은 숫자 상자 격자 없음** — 위계는 괘선과 활자 크기·기울어진 붉은 도장 하나로만 | `scripts/verify_site.py` `design_scan` → `docs/validation.json` 전부 0 |
 
-**판정서·영수증 직후의 다음에 할 일** — `[빠진 질문 문장 복사]` · `[GenRank.com에 이 동네 질문 제안하기 →]` · `[다른 역전 대진 바로 보기 →]` (`#next-do`, `src/app.js` `Audition.boardHTML(j)` · `templates/_board.html`):
+## 대표 화면 — 실제 배포본 캡처 (2026-12-30, 원격 Chrome 1920 뷰포트 안 iframe 1280×800 · 390×844)
 
-<img src="docs/screenshots/v5_02_board_verdict_nextdo.png" width="880" alt="판정서(성북 0:8 목동) 아래 다음에 할 일 버튼">
+| 1280×800 · 블라인드 예측(첫 화면) | 1280×800 · 고르는 순간 반전 판정 |
+|---|---|
+| <img src="docs/screenshots/v6_01_blind_desktop.png" width="560" alt="데스크톱 1280×800 첫 화면: 3초 블라인드 예측 질문과 A 성북/B 목동 버튼"> | <img src="docs/screenshots/v6_02_blind_flip_desktop.png" width="560" alt="성북 클릭 후 반전 — 내 직감이 뒤집혔다 스탬프와 수치"> |
+
+| 1280×800 · 판정 영수증 + 숫자 옆 인라인 GenRank 원문 링크 | 1280×800 · 역전 TOP 5 (측정 사각지대는 이 아래) |
+|---|---|
+| <img src="docs/screenshots/v6_03_receipt_inline_desktop.png" width="560" alt="판정서 티켓·4라운드 옆 GenRank 원문 링크와 판정 도장"> | <img src="docs/screenshots/v6_04_reversal_top5_desktop.png" width="560" alt="역전 대진 TOP 5 — 구미 15.9배, 송도 14.4배 등"> |
+
+| 1280×800 · 주간 재심사 대시보드 (D-6 · 체크 2/5 · 워치리스트 · 기준선 비교) |
+|---|
+| <img src="docs/screenshots/v6_05_recheck_desktop.png" width="880" alt="계약 D-Day, 체크리스트, 워치리스트, 52주→53주 기준선 비교표"> |
+
+| 모바일 390×844 · 첫 화면 | 반전 판정 | 판정 영수증 + 인라인 링크 | 역전 TOP 5 |
+|---|---|---|---|
+| <img src="docs/screenshots/v6_m1_blind_390.png" width="170" alt="모바일 390×844 첫 화면: 블라인드 예측"> | <img src="docs/screenshots/v6_m2_blind_flip_390.png" width="170" alt="모바일 반전 판정 스탬프"> | <img src="docs/screenshots/v6_m3_receipt_390.png" width="170" alt="모바일 390 판정서: 티켓 2장과 라운드 옆 원문 링크"> | <img src="docs/screenshots/v6_m4_reversal_390.png" width="170" alt="모바일 390 역전 대진 표"> |
+
+## 숫자 옆 인라인 GenRank 원문 링크 (5차 GenRank 연결 "자료 옆 링크" +0.8 대응)
+
+정적 HTML(`templates/_board.html`)과 동적 JS(`src/app.js` `Audition.boardHTML`) **양쪽 모두** 동네·업종·질문 수·점수가 표시되는 바로 옆에 실제 작동하는 `<a class="gr-in" href="https://www.genrank.com/..." target="_blank" rel="noopener">… 원문 ↗</a>`를 단다. 하단 모음으로 미루지 않는다.
+- 홈 첫 HTML 인라인 `.gr-in` 링크 **54개** (보드 안 18개: 티켓 A·B 지역 지수, 라운드 1~4 각 칸의 질문/결과/지역 지수, 판정 숫자 출처 4개, 질문 원문 줄) + 블라인드 정답 수치 3개 + 역전 5행×3 + 사각지대 6행×3.
+- 예시 URL — `성북 지역 지수 원문 ↗` → `https://www.genrank.com/ko-kr/r/seoul-seongbuk` · `목동 지역 지수 원문 ↗` → `https://www.genrank.com/ko-kr/r/seoul-yangcheon` · `미용실 업종 지수 원문 ↗` → `https://www.genrank.com/ko-kr/c/services-beauty-hair` · `질문 원문 ↗` → `https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-yangcheon` · `모든 동네·업종 결과` `/ko-kr/c/{key}/r/{slug}` · `질문 제안` `/ko-kr/proposals`.
+- 구조 검증(`docs/validation.json`): GenRank.com 링크 **30,829개 · 고유 경로 7,369개** 불일치 0 (동네 75 · 업종 91 · (업종,동네) 3,591 · 질문 3,591).
+
+## 모바일 390px 실측 — Chrome iframe 390×844 하네스 10쪽 (2026-12-30)
+
+| 페이지 | viewport | scrollWidth | clientWidth | 가로 넘침 | 조작 컨트롤 최소 높이 |
+|---|---|---|---|---|---|
+| `/` (기본 미용실 · 성북 vs 목동) · `/#recheck` · `/#reversal` | 390 | 375 | 375 | **0** | 버튼·셀렉트·요약·링크 **44px** (체크박스 입력 18px는 44px 라벨 행 안) |
+| `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/` · `/q/services-beauty-hair--seoul-yangcheon/` | 390 | 375 | 375 | 0 | 44px |
+| `/r/seoul-seongbuk/` · `/u/services-beauty-hair/` · `/methodology/` · `/matrix/` · `404.html` | 390 | 375 | 375 | 0 | 44px |
+
+- 390×844 iframe 10쪽 모두 `scrollWidth == clientWidth == 375`, **가로 넘침 0**. 넘치는 자식은 ① 상단 메뉴 `.mast-nav` ② `/matrix/` 91×75 표 `.mx-wrap` 뿐이고 둘 다 `overflow-x:auto` 안이다. 1280×800 측정도 `scrollWidth == clientWidth == 1265`, 넘침 0.
+- `@media (max-width: 640px)` 구조는 위 디자인 시스템 표. 캡처: `docs/screenshots/v6_m1~m4`.
 
 ## 쓴 GenRank.com API v2 경로 — 전부 저장해 두고 빌드에서 다시 읽는다
 
@@ -26,29 +81,9 @@
 | `GET /api/v2/categories` | `language=ko&limit=1000` | 분류 622개 → 업종 91개 이름·분야 |
 | `GET /api/v2/models` | `language=ko&scope=regional` (+`scope=national`) | 지역 패널 6곳 이름·가중치(Naver AI Briefing 33% · GPT-6 Luna 18% · Claude Haiku 5.5 13% · Google AI Overviews 13% · Gemini 3.5 Flash-Lite 12% · Naver AI Tab 11%) |
 | `GET /api/v2/methodology` | `language=ko` | 방법론 v7.2 |
-| `GET /api/v2/categories/{key}/questions` | `language=ko&region_id={slug}` | 질문 원문 17쌍 (`data/raw/q_{key}__{slug}.json`) — 판정서에 실제 문장 인용 |
+| `GET /api/v2/categories/{key}/questions` | `language=ko&region_id={slug}` | 질문 원문 17쌍 (`data/raw/q_{key}__{slug}.json`) — 판정서에 인용, 질문 페이지 `/q/{key}--{slug}/` 17장으로 정적 생성 |
 
 **응답 저장·주간 갱신(코드 위치)** — `scripts/fetch.py`가 위 경로를 호출해 원문을 `data/raw/`(`runs_regional.json`·`regions.json`·`categories.json`·`models_*.json`·`methodology.json`·`q_*.json` 17쌍·`_etags.json`)에, 주 스냅샷을 `data/snapshot/<week_start>/`(snapshot.json·week_diff.json·meta.json)에 저장한다. 키는 환경 변수 `GENRANK_API_KEY`로만 읽고(GitHub Secrets), 저장소·화면에 `grk_` 문자열 0건. `.github/workflows/weekly.yml`이 **매주 월요일 06:00 KST(cron `0 21 * * 0`)** `/runs`로 새 측정 주를 확인 → `scripts/fetch.py` → `scripts/build.py` → 커밋·푸시.
-
-## 모바일 390px 실측 — Chrome 390×844 iframe 하네스 9쪽 (2026-12-29)
-
-| 페이지 | viewport | scrollWidth | clientWidth | 가로 넘침(스크롤 컨테이너 제외) | 조작 컨트롤 최소 높이 | 보드 시작 · 높이 / 다음에 할 일 |
-|---|---|---|---|---|---|---|
-| `/` (기본 미용실 · 성북 vs 목동) | 390 | 375 | 375 | **0** | **44px** (최대 48) | 792px · 1,880px / 2,222px |
-| `/?industry=services-health-urology&a=gg-gunpo&b=gwangju-sangmu` | 390 | 375 | 375 | 0 | 44px | 792px · 1,907px / 2,200px |
-| `/?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-yangcheon` | 390 | 375 | 375 | 0 | 44px | 792px · 1,880px / 2,222px |
-| `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/` | 390 | 375 | 375 | 0 | 44px | 468px · 1,880px / 1,898px |
-| `/r/seoul-seongbuk/` · `/u/services-beauty-hair/` · `/methodology/` · `/matrix/` · `/404.html` | 390 | 375 | 375 | 0 | 44px | – |
-
-- `scrollWidth == clientWidth == 375` 9쪽 모두, **가로 넘침 0**. 넘치는 자식 요소는 ① 상단 메뉴 `.mast-nav` ② `/matrix/`의 91×75 표 `.mx-wrap` 뿐이고 둘 다 `overflow-x:auto` 가로 스크롤 래퍼 안이다. 상단 훅 `.hero-hook` 시작 405px, 홈 보드 시작 792px(390×844 첫 화면 안), 대표 판정서 468px.
-- `@media (max-width: 640px)`: 티켓 2장 세로 적층(사이 VS 띠), 선택 상자·버튼 폭 100%, `.next-do-actions .btn` 줄바꿈. 터치 높이 44px 이상(select·btn·summary·linkbtn·sg-item·모바일 상단 메뉴 링크 — `min 44px`). 캡처: `docs/screenshots/v5_05_mobile_390.png` (390×845).
-
-## 디자인 — 흔한 AI 장식을 쓰지 않는다 (`src/style.css` 상단 주석 · `docs/validation.json` `design_scan`)
-
-- **그라데이션 0 · box-shadow 0 · 왼쪽 색 띠(`border-left` ≥2px) 0 · 이모지 0 · 펄스/점멸 애니메이션 0** — 매 빌드 `scripts/verify_site.py` `design_scan`이 CSS·전 HTML을 스캔해 0을 확인.
-- 색·활자 토큰(`src/style.css` `:root`): 종이 `--paper #f3efe4` · 먹 `--ink #16150f`(대비 15.9:1) · `--ink-2 #3d3a2c`(9.9:1) · `--ink-3 #6d6956`(4.8:1) · 괘선 `--hair #c8c1ac` · **붉은 잉크 1색 `--verm #bf3625`(도장·강조만)** · 제목 Noto Serif KR 900/700 · 본문 Noto Sans KR 400/500/700 · `border-radius: 0`.
-- 카드 격자·숫자 상자 나열 없이 **괘선(실선·점선 영수증 줄·3px 이중선)과 활자 크기 차**로만 위계를 잡는다. 판정서는 티켓 2장 ↔ VS, 4라운드 점수 줄, 큰 점수 + 기울어진 붉은 도장, `NO.` 일련번호.
-- 첫 화면에서 지도·TOP10·산점도·주간 차트를 걷어냈다. "리포트/순위표"가 아니라 **티켓·라운드·도장·영수증**이다.
 
 ## 빠른 실행 (3줄)
 ```bash
@@ -59,9 +94,12 @@ python3 -m http.server 8000 --directory docs   # → http://localhost:8000/
 
 ---
 
-## 1. 첫 화면 — 1:1 상권 오디션 보드
+## 1. 첫 화면 — 3초 블라인드 예측 → 1:1 상권 오디션 보드
 
-첫 화면(`/`) 맨 위가 곧 도구다. hero 아래 한 줄 **이번 주 재심 훅**("2026-52주 → 2026-53주 · 새로 문 연 질문 265쌍 · 발행 기준 통과 3,326 → 3,590쌍 (+264) · 판정이 뒤집힌 대진 51개 — 대표 산본 × 비뇨의학과 · 매주 월 06:00 KST 자동 재심 · 주간 피드 · 내 대진 워치리스트")이 매주 바뀌는 재방문 이유를 바로 보여 주고, 세 개의 선택 상자 **① 업종 — 차릴 가게 ② A 동네 — 계약하려는 자리 ③ B 동네 — 맞붙일 옆 동네** + `A와 B 자리 바꾸기` · `내 위치를 A로` · `역전 대진 하나 뽑기` + 판정서 도구 `영수증 이미지 저장 (PNG)` · `영수증 인쇄` · `결과 주소 복사` · `워치리스트에 담기`가 이어진다.
+첫 화면(`/`) 순서: hero(한 줄 정의 "간판 걸 동네, 같은 업종으로 1:1 맞대결") → **`#blind` 3초 블라인드 예측** → **`#board` 오디션 보드**(선택 3칸 + 판정서·다음에 할 일) → **`#recheck` 주간 재심사 대시보드** → 02 이번 주 개장·폐장 → 03 역전 대진 → 04 측정 사각지대 → 05 이번 주 판정이 뒤집힌 대진 → 06 대표 판정서 13장 → 07 동네 75·업종 91 도감 + 질문 원문 17쌍 주소 → 08 데이터·상태. hero 아래 주간 재심 훅("2026-52주 → 2026-53주 · 새로 문 연 질문 265쌍 · 발행 3,326 → 3,590쌍 (+264) · 판정이 뒤집힌 대진 51개 — 대표 산본 × 비뇨의학과 · 매주 월 06:00 KST 자동 재심 · 주간 재심사 대시보드 · 주간 피드").
+
+### 선택 상자와 도구
+① 업종 — 차릴 가게 · ② A 동네 — 계약하려는 자리 · ③ B 동네 — 맞붙일 옆 동네 + `A와 B 자리 바꾸기` · `내 위치를 A로` · `역전 대진 하나 뽑기` + 판정서 도구 `영수증 이미지 저장 (PNG)` · `영수증 인쇄` · `결과 주소 복사` · `워치리스트에 담기`.
 
 ### 판정 규칙 — 4라운드 9점 (`scripts/audition.py` `judge_core` ↔ `src/app.js` `Audition.judge`)
 
@@ -72,73 +110,71 @@ python3 -m http.server 8000 --directory docs   # → http://localhost:8000/
 | 3 전체 질문 업종 수 | 동네의 지역 지수 `leaves` 개수 | **1** | 많은 쪽 |
 | 4 이번 주 새로 열림 | 지난주 스냅샷 대비 공개 상태가 올라갔나 | **1** | 오른 쪽 (새로 열림 > 변동 없음 > 공개 중단) |
 
-동점 라운드는 양쪽 0점. 합계 9점이 높은 쪽이 승, 같으면 무승부. 합계 1점 차 이내는 `close_call`. 같은 인구 조건(±5% 안)이면 판정서에 "같은 인구 조건 — A 420,278명 vs B 419,119명 · 차이 1,159명(0.3%)" 줄이 붙는다.
-판정서 일련번호 `NO.` = `측정일 YYYYMMDD - 업종 순번(2자리) - A 동네 번호(2자리) × B 동네 번호(2자리)` (동네 번호 = 밀도 높은 순 번호 `o`). 예: 기본 대진 `NO. 20261227-03-75x48`.
+동점 라운드는 양쪽 0점. 합계 9점이 높은 쪽이 승, 같으면 무승부. 합계 1점 차 이내는 `close_call`. 같은 인구 조건(±5% 안)이면 판정서에 "같은 인구 조건 — A 420,278명 vs B 419,119명 · 차이 1,159명(0.3%)" 줄이 붙는다. 판정서 일련번호 `NO.` = `측정일 YYYYMMDD - 업종 순번(2자리) - A 동네 번호(2자리) × B 동네 번호(2자리)` (동네 번호 = 밀도 순 번호 `o`). 예: 기본 대진 `NO. 20261227-03-75x48`.
 
-### 다음에 할 일 — 판정·영수증으로 끝나지 않는다 (v5)
+### 다음에 할 일 — 판정·영수증으로 끝나지 않는다
 
-판정서·영수증(`#board-out`) 안, 질문 원문 줄 바로 아래에 `#next-do`가 **항상** 렌더된다. 안내 문장과 제안 문장(`#draft-text`)은 고른 업종·동네에 따라 다시 계산된다(A에 질문이 없으면 A 문장, B에 없으면 B 문장, 둘 다 있으면 A 문장 + "다른 업종을 제안" 안내).
+판정서·영수증(`#board-out`) 안, 질문 원문 줄 바로 아래에 `#next-do`가 **항상** 렌더된다. 안내 문장과 제안 문장(`#draft-text`)은 고른 업종·동네에 따라 다시 계산된다.
 
 | 버튼 | id | 동작 | 링크·함수 |
 |---|---|---|---|
-| `빠진 질문 문장 복사` | `#next-copy` | `성북 미용실 추천해 줘` 같은 제안 문장을 클립보드로 (`data-copy="#draft-text"`, 성공 시 "복사됨 — 붙여넣기") | `copyText()` · `flash()` |
+| `빠진 질문 문장 복사` | `#next-copy` | `성북 미용실 추천해 줘` 같은 제안 문장을 클립보드로 (`data-copy="#draft-text"`) | `copyText()` · `flash()` |
 | `GenRank.com에 이 동네 질문 제안하기 →` | `#next-propose` | GenRank.com 질문 제안 페이지 새 탭 | `https://www.genrank.com/ko-kr/proposals` |
-| `다른 역전 대진 바로 보기 →` | `#next-reversal` | 아래 03 역전 대진 5쌍으로 이동(판정서 페이지에선 `../../../#reversal`) | `{{ v.root }}#reversal` |
+| `다른 역전 대진 바로 보기 →` | `#next-reversal` | 03 역전 대진으로 이동(판정서 페이지에선 `../../../#reversal`) | `{{ v.root }}#reversal` |
 
 ### 선택이 바뀌면 그 자리에서 다시 계산되는 것
 
 | 바뀌는 것 | 코드 위치 |
 |---|---|
-| 티켓 2장(A·B 이름·질문 유무·인구·업종 수·밀도·75곳 중 순위) · 4라운드 점수 · 승패 도장(좌우 기울기) · 한 줄 이유 · 같은 인구 조건 · 질문 원문/제안 문장 · **다음에 할 일 문장·안내·버튼** · GenRank.com 딥링크 6개 · 동네/업종 카드 링크 | `Audition.boardHTML(j)` (`src/app.js`) · `templates/_board.html` macro `board` |
+| **블라인드 질문·버튼 이름·정답 상자(reset → idle), 직감 성적, 공유 문구** | `blindSync()` · `blindRevealHTML()` (`src/app.js`) · `#blind` (`templates/index.html`) |
+| 티켓 2장 · 4라운드 점수 · 승패 도장 · 한 줄 이유 · 같은 인구 조건 · 질문 원문/제안 · **다음에 할 일** · **숫자 옆 인라인 GenRank 원문 링크** | `Audition.boardHTML(j)` (`src/app.js`) · `templates/_board.html` macro `board` |
 | `#board-out` 의 `data-key` `data-a` `data-b` `data-verdict` `data-serial` | `renderBoard()` |
-| 주소 `?industry=<업종 key>&a=<A slug>&b=<B slug>` (`history.replaceState`, 새로고침·공유에도 같은 대진) | `updateUrl()` · `paramsOf()` |
-| 영수증 PNG 1080×1920 (같은 판정을 Canvas로 · 하단 "다음 할 일 — genrank.com/ko-kr/proposals 에 이 문장을 제안") | `drawReceiptCanvas(j)` · `window.AuditionCanvas.draw()` |
-| 통계·딥링크·제안 문장(성북 → `성북 미용실 추천해 줘`) | `Audition.judge(key, a, b)` · `qOf()` |
+| 주소 `?industry=<업종 key>&a=<A slug>&b=<B slug>` | `updateUrl()` · `paramsOf()` |
+| 영수증 PNG 1080×1920 | `drawReceiptCanvas(j)` |
+| 워치리스트 · 재심사 대시보드 | `watchList()` · `updateWatchUI()` · `renderWatchList()` |
 
-### Before / After 테스트 케이스 (2026-12-28~29 브라우저·Python 실측)
+### Before / After 테스트 케이스 (2026-12-28~30 브라우저·Python 실측)
 
-| 입력 (업종 · A vs B) | 판정 | 점수 | 라운드 | 일련번호 | 판정서 한 줄 |
+| 입력 (업종 · A vs B) | 판정 | 점수 | 라운드 | 일련번호 | 블라인드 결과(예측→실제) |
 |---|---|---|---|---|---|
-| 기본: 미용실 · 성북 vs 목동 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | `20261227-03-75x48` | 성북에는 미용실 공개 질문이 없고 목동에는 있습니다, … 9.54개 대 0.95개, 40개 대 4개, 주민 수 차이 1,159명(0.3%) · 다음에 할 일 = `성북 미용실 추천해 줘` (A 성북) |
-| `A와 B 자리 바꾸기` → 미용실 · 목동 vs 성북 | **A 승** | 8 : 0 | A+5, A+2, A+1, 무 | `20261227-03-48x75` | (같은 근거, 도장만 A 목동으로) URL `?industry=services-beauty-hair&a=seoul-yangcheon&b=seoul-seongbuk` · 다음에 할 일 = `성북 미용실 추천해 줘` (B 성북) |
-| `역전 대진 하나 뽑기` → 미용실 · 성북 vs 구미 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | `20261227-03-75x21` | …15.15개 대 0.95개, 61개 대 4개, 주민 수 차이 17,528명(4.2%) |
-| 비뇨의학과 · 산본 vs 상무지구 | **A 승** | 4 : 0 | 무, A+2, A+1, A+1 | `20261227-17-51x57` | 두 동네 모두 비뇨의학과 질문이 공개돼 있고, … 14.48개 대 10.96개, 36개 대 30개 (이번 주 새로 열려 51개 대진 승패가 뒤집힘) · 다음에 할 일 안내 "두 동네 모두 … 공개돼 있습니다" |
-| 미용실 · 서초 vs 강남 | **B 승** | 0 : 3 | 무, B+2, B+1, 무 | — | 두 동네 모두 … 질문 밀도 10.71개 대 6.82개, 전체 질문 업종 59개 대 29개 |
-| 치과 · 도봉 vs 신촌 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | — | 도봉에는 치과 공개 질문이 없고 신촌에는 있습니다, … 10.06개 대 1.68개, 30개 대 5개, 주민 수 차이 1,088명(0.4%) |
+| 기본: 미용실 · 성북 vs 목동 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | `20261227-03-75x48` | A 성북 예측 → **반전**, B 목동 예측 → 적중 |
+| `A와 B 자리 바꾸기` → 미용실 · 목동 vs 성북 | **A 승** | 8 : 0 | A+5, A+2, A+1, 무 | `20261227-03-48x75` | — |
+| `다음 블라인드 대결` → 미용실 · 성북 vs 구미 | **B 승** | 0 : 8 | B+5, B+2, B+1, 무 | `20261227-03-75x21` | B 구미 예측 → 적중 (15.9배) |
+| 비뇨의학과 · 산본 vs 상무지구 | **A 승** | 4 : 0 | 무, A+2, A+1, A+1 | `20261227-17-51x57` | — |
+| 미용실 · 서초 vs 강남 | **B 승** | 0 : 3 | 무, B+2, B+1, 무 | — | — |
 | A = B (같은 동네) | 판정 없음 | — | — | — | `UIState.fill(…, "empty", "A와 B에 같은 동네가 골라졌습니다.")` |
 | `?industry=zzz&a=abc&b=qqq` | 오류 안내 | — | — | — | `UIState.fill(…, "notfound", "주소에 있는 …를 찾을 수 없습니다.")` |
 
-같은 규칙이 서버 빌드(`judge_core`)와 브라우저(`Audition.judge`)에 한 벌씩 있고, 13개 대표 판정서 정적 페이지와 `docs/data/audition.json`도 같은 함수로 계산한다. 정적 빌드 `docs/data/audition.json`의 `default` 값(미용실·성북 vs 목동 → `B 승 0 : 8`)이 HTML 첫 화면(`#board-out`)에도 그대로 들어 있다.
-
 ### 결과물 — 감열지 영수증 (PNG · 인쇄)
 
-`영수증 이미지 저장 (PNG)` → Canvas 1080×1920, 파일명 `sangkwon-audition-<업종key>-<A>-vs-<B>.png` (예: `sangkwon-audition-services-beauty-hair-seoul-seongbuk-vs-seoul-yangcheon.png`, 415,008 bytes 실측 · 2026-12-29 v5). 종이 한 장에 머리글·`NO.`·티켓 2장(성북 ↔ 목동, 가운데 VS)·4라운드 줄·큰 점수 + 붉은 `B 승` 도장·한 줄 이유·같은 인구 조건·질문 원문·**다음 할 일 — genrank.com/ko-kr/proposals 에 이 문장을 제안 (A 성북) · `성북 미용실 추천해 줘`**·다음 갱신·영수증 주소가 들어간다. `영수증 인쇄`는 `@media print`로 판정서만 인쇄한다.
+`영수증 이미지 저장 (PNG)` → Canvas 1080×1920, 파일명 `sangkwon-audition-<업종key>-<A>-vs-<B>.png` (415,008 bytes 실측). 종이 한 장에 머리글·`NO.`·티켓 2장·4라운드 줄·큰 점수 + 붉은 `B 승` 도장·한 줄 이유·같은 인구 조건·질문 원문·**다음 할 일 — genrank.com/ko-kr/proposals 에 이 문장을 제안**·다음 갱신·영수증 주소. `영수증 인쇄`는 `@media print`로 판정서만 인쇄.
 
-### 재방문 루프 — 매주 월요일 06:00 KST 오디션 재심
+### 재방문 루프 — 주간 재심사 대시보드 `#recheck` + 매주 월 06:00 KST 재심
 
-1. **이번 주 개장·폐장 (02)** — 2026-52주 → 2026-53주 실제 응답 비교: 새로 문 연 질문 **265쌍**(식당 75 · 한식당 59 · 양식당 47 · 중식당 46 · 일식당 37 · 비뇨의학과 1(군포시)), 닫힌 질문 **1쌍**(포항 산후조리원 및 산후도우미), 발행 기준 통과 **3,326 → 3,590 (+264)**, `/runs` 문항 3,611 → 3,612, 측정 주차 264쌍이 3주 → 4주. **판정이 뒤집힌 대진 51개** — 모두 `산본 × 비뇨의학과`가 새로 열리며 바뀐 것(대표: 비뇨의학과 산본 vs 상무지구, 지난주 B 승 3:5 → 이번 주 A 승 4:0).
-2. **내 오디션 워치리스트 (05)** — 보드에서 `워치리스트에 담기` → `localStorage["sangkwon.watch.v1"]`에 업종·A·B와 **그때의 승패**를 저장. 다시 열면 저장 당시 판정과 지금 판정을 비교해 `판정 뒤집힘` 줄을 맨 위에 보여 준다(뒤집힘 0이면 `판정 그대로`). 영수증 보관함 겸용, 서버 전송 없음. 새로고침 후 유지 실측 확인(2026-12-28).
-3. **다음 갱신 캘린더 (.ics)** — `다음 갱신을 캘린더(.ics)에 넣기` → `sangkwon-audition-weekly.ics`(851 bytes 실측). 다음 갱신 `2027-01-04 (월) 06:00 KST`, 이 보드 주소가 들어간다.
-4. **자동 갱신** — `.github/workflows/weekly.yml` 매주 월 06:00 KST(cron `0 21 * * 0`): `/runs` 확인 → `scripts/fetch.py` → `scripts/build.py` → `data/snapshot/<주>/`·`docs/` 커밋(같은 날 `scripts/verify_site.py`로 `docs/validation.json` 갱신).
+1. **계약 D-Day 체크리스트** — 날짜 입력 → `D-n일`·그 전 재심 횟수, 5단계 체크(`sangkwon.checklist.v1`, `sangkwon.dday.v1`).
+2. **내 워치리스트 — 저장 때 판정 vs 지금 판정** — `sangkwon.watch.v1`, 저장 당시 승패·점수와 현재 비교, 뒤집힘 맨 위.
+3. **기준선 스냅샷 비교표** — 2026-52주 → 2026-53주 상위 8대진 (산본×비뇨의학과 B 승 3:5 → A 승 4:0 뒤집힘 외 7건 그대로).
+4. **다음 갱신 캘린더 (.ics)** — `sangkwon-audition-weekly.ics`, 다음 갱신 `2027-01-04 (월) 06:00 KST`.
+5. **자동 갱신** — `.github/workflows/weekly.yml` 매주 월 06:00 KST: `/runs` 확인 → `fetch.py` → `build.py` → 커밋.
 
 ---
 
 ## 2. 이 도구로만 즉시 뽑히는 발견 (전부 실제 데이터·2026-53주)
 
-### ③ 역전 대진 — 인구가 같은데 AI는 한쪽만 부른다 (홈 03)
-주민등록 인구 ±5% 안의 두 동네 가운데 **질문 밀도가 4배 이상** 차이 나는 쌍을 75개 동네 모든 쌍에서 뽑았다(상위 8쌍은 `docs/data/audition.json` `reversal_pairs_top`).
+### ③ 역전 대진 TOP 5 — 인구가 같은데 AI는 한쪽만 부른다 (홈 03, 블라인드 첫 화면에도 요약)
+주민등록 인구 ±5% 안의 두 동네 가운데 **질문 밀도가 4배 이상** 차이 나는 쌍(상위 8쌍 `docs/data/audition.json` `reversal_pairs_top`).
 
-| 순위 | 두 동네 | 밀도 차 | 인구 | 질문·밀도 |
+| 순위 | 두 동네 | 밀도 차 | 인구 | 질문·밀도(원문은 숫자 옆 인라인 링크) |
 |---|---|---|---|---|
-| 01 | 성북 vs 구미 | **15.9배** | 420,278 vs 402,750 (차 17,528명 · 4.2%) | 4개 0.95개 vs 61개 15.15개 |
-| 02 | 성북 vs 송도 | 14.4배 | 420,278 vs 410,657 (2.3%) | 4개 0.95개 vs 56개 13.64개 |
-| 03 | 도봉 vs 춘천 | 12.8배 | 297,061 vs 284,719 (4.2%) | 5개 1.68개 vs 61개 21.42개 |
-| 04 | 성북 vs 목동 | 10.0배 | 420,278 vs 419,119 (**차 1,159명 · 0.3%**) | 4개 0.95개 vs 40개 9.54개 |
-| 05 | 중랑 vs 원주 | 9.7배 | 377,237 vs 366,183 (2.9%) | 7개 1.86개 vs 66개 18.02개 |
+| 01 | 성북 vs 구미 | **15.9배** | 402,750 vs 420,278명 (차 17,528명 · 4.2%) | 구미 61개 15.15개 vs 성북 4개 0.95개 |
+| 02 | 성북 vs 송도 | 14.4배 | 410,657 vs 420,278명 (2.3%) | 송도 56개 13.64개 vs 성북 4개 0.95개 |
+| 03 | 도봉 vs 춘천 | 12.8배 | 284,719 vs 297,061명 (4.2%) | 춘천 61개 21.42개 vs 도봉 5개 1.68개 |
+| 04 | 성북 vs 목동 | 10.0배 | 419,119 vs 420,278명 (**차 1,159명 · 0.3%**) | 목동 40개 9.54개 vs 성북 4개 0.95개 |
+| 05 | 중랑 vs 원주 | 9.7배 | 366,183 vs 377,237명 (2.9%) | 원주 66개 18.02개 vs 중랑 7개 1.86개 |
 
-15.9배(구미 402,750명)와 0.95개(성북 420,278명)처럼 **인구는 4% 차이인데 AI 질문은 15.9배** 차이다. 각 쌍마다 그 쌍에서 한쪽에만 있는 대표 업종(예: 미용실 75곳 중 73곳)과 "이 대진을 보드에서 열기"(`?industry=…&a=lo&b=hi#board`) 링크, GenRank.com 지역·업종 지수 링크가 붙는다.
+계산 원문 — `data/audition.json` · `data/population.json` · `data/snapshot/2026-12-27/snapshot.json`(GenRank 응답 원문, GitHub 링크를 홈 03 노트에 인라인) · `data/raw/mois_population_2026-11.csv`(행안부 인구 원문).
 
-### ④ 이상 빈칸 — 75곳 중 대부분이 묻는데 한 동네만 없다 (홈 04)
+### ④ 측정 사각지대 — 75곳 중 73곳이 묻는데 한 동네만 없다 (홈 04)
 전국 75개 동네 중 **60곳 이상**이 묻는 업종인데 특정 동네에만 없는 경우(상위 10건 `odd_holes_top`), 그 동네와 주민 수가 가장 가까우면서 그 업종을 묻는 동네를 1:1 상대로 세웠다.
 
 | 순위 | 업종 (보급) | 없는 동네 | 가장 가까운 상대 | 인구 차 |
@@ -151,56 +187,51 @@ python3 -m http.server 8000 --directory docs   # → http://localhost:8000/
 | 06 | 미용실 (73/75) | 은평 453,455명 | 의정부 462,302명 | 8,847명 (1.9%) |
 
 ### ② 이번 주 개장·폐장 (홈 02)
-52주 → 53주 스냅샷 diff. 새로 문 연 265쌍 가운데 **비뇨의학과 1곳(군포시 산본)**이 이번 주 유일한 의료 업종 신규 개장이고, 이것이 **51개 대진의 승패를 뒤집었다**(산본이 75개 다른 동네와의 대진에서 지난주에 지던 판정이 이번 주에 이기거나 비기게 바뀜). 닫힌 1쌍은 포항 산후조리원 및 산후도우미(지난주 통과 → 이번 주 미통과). 원문: `docs/data/week-diff.json`.
+52주 → 53주 스냅샷 diff. 새로 문 연 265쌍 가운데 **비뇨의학과 1곳(군포시 산본)**이 이번 주 유일한 의료 업종 신규 개장이고, 이것이 **51개 대진의 승패를 뒤집었다**. 닫힌 1쌍은 포항 산후조리원 및 산후도우미. 원문 `docs/data/week-diff.json`.
 
-### ⑤ 대표 판정서 13장 (홈 06) — 주소가 따로 열리는 대진
-`/m/{업종key}/{a}-vs-{b}/` 정적 페이지 13장(같은 인구 역전 5 · 이상 빈칸 5 · 이번 주 반전 1 · 둘 다 있음 2). 홈 보드와 같은 `judge_core`로 계산했고, 각 페이지에 같은 업종 다른 대진 링크·GenRank.com 딥링크 6개·보드에서 불러오기(`?industry=&a=&b=#board`)가 있다. 예: `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/`, `/m/services-health-urology/gg-gunpo-vs-gwangju-sangmu/`.
-
-### ⑥ 도감 — 동네 75곳 · 업종 91개 (홈 07)
-동네를 누르면 `/r/{slug}/`(그 동네 오디션 카드·공개 질문·빠진 업종·인구·제안 문장), 업종을 누르면 `/u/{key}/`(동네별 카드). 각 줄 옆 `GenRank` 링크는 GenRank.com 원문 `/ko-kr/r/{slug}`, `/ko-kr/c/{key}`.
+### ⑤ 대표 판정서 13장 (홈 06) · 질문 페이지 17장 (홈 07 `#questions`)
+- `/m/{업종key}/{a}-vs-{b}/` 정적 판정서 13장(같은 인구 역전 5 · 이상 빈칸 5 · 이번 주 반전 1 · 둘 다 있음 2). 예: `/m/services-beauty-hair/seoul-seongbuk-vs-seoul-yangcheon/`, `/m/services-health-urology/gg-gunpo-vs-gwangju-sangmu/`.
+- `/q/{key}--{slug}/` 정적 질문 페이지 17장 — GenRank.com 질문 원문 문장(`‘목동 미용실 추천해 줘’` 등)마다 따로 열리는 주소. 동의 모델·응답 이름·발행 기준·GenRank 질문 원문 링크·"질문이 없는 동네와 1:1로 세워 보기" 보드 링크. 예: `/q/services-beauty-hair--seoul-yangcheon/`.
+- 도감: 동네 `/r/{slug}/` 75 · 업종 `/u/{key}/` 91. 각 줄 옆 `GenRank` 링크는 `/ko-kr/r/{slug}`, `/ko-kr/c/{key}`.
 
 ---
 
-## 3. GenRank.com 연결 — 모든 항목 옆 실제 딥링크
+## 3. GenRank.com 연결 — 숫자 옆 인라인 링크 + 하단 원문 모음
 
 | 링크 | 주소 | 붙는 곳 |
 |---|---|---|
-| 동네 지역 지수 | `https://www.genrank.com/ko-kr/r/{slug}` | 판정서 티켓 아래(6개 중 2), 역전·빈칸·대표 판정서 카드, 도감 75곳 |
-| 업종 지수 | `https://www.genrank.com/ko-kr/c/{key}` | 판정서, 역전·빈칸·판정서 카드, 도감 91개(+ 분야 묶음 14개) |
-| 동네별 업종 결과 | `https://www.genrank.com/ko-kr/c/{key}/r/{slug}` | 판정서의 공개 질문이 있는 동네(질문 유무와 무관하게 발행 기준 통과 쪽) |
-| 질문 원문 | `https://www.genrank.com/ko-kr/q/{key}--{slug}` | 판정서의 공개 질문이 **발행 기준 통과(state 2)** 인 동네에만 |
-| 질문 제안 | `https://www.genrank.com/ko-kr/proposals` | `#next-propose` 버튼 · 판정서 제안 칸 · 푸터 |
+| 동네 지역 지수 | `https://www.genrank.com/ko-kr/r/{slug}` | **판정서 티켓의 밀도 숫자 옆 인라인** · 라운드 2~4 각 칸 · 판정 숫자 출처 · 블라인드 정답 수치 · 역전/사각지대 각 숫자 옆 · 대표 판정서 카드 · 도감 75곳 |
+| 업종 지수 | `https://www.genrank.com/ko-kr/c/{key}` | **판정서 머리글·숫자 출처 인라인** · 블라인드·역전·사각지대 인라인 · 도감 91개(+ 분야 14개) |
+| 동네별 업종 결과 | `https://www.genrank.com/ko-kr/c/{key}/r/{slug}` | 라운드 1 칸(공개 전 쌍) · 질문 줄 · `#fo-src` |
+| 질문 원문 | `https://www.genrank.com/ko-kr/q/{key}--{slug}` | 라운드 1 칸(발행 기준 통과 동네) · 질문 줄 · 질문 페이지 17장 |
+| 질문 제안 | `https://www.genrank.com/ko-kr/proposals` | `#next-propose` 버튼 · 판정서 제안 칸 · 재심 체크리스트 3단계 · 푸터 |
 
-- **실제 열어 확인(2026-12-28, 원격 Chrome)**: `https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-yangcheon` → HTTP 200, 제목 `목동 미용실 추천해 줘 | GenRank.com`, 질문 제목·6개 AI 응답 순위 표 일치. (이 작업 환경의 curl은 GenRank의 Vercel 보안 검문에 막혀 403/429라 브라우저로 확인했다.) `/ko-kr/proposals`는 2026-12-27 v3 제작 시 실제 페이지로 확인.
-- **구조 검증(자동, `scripts/verify_site.py` → `docs/validation.json`)**: 사이트 전체에서 GenRank.com 링크 **30,398개 · 고유 경로 7,369개**를 뽑아 ① 동네 75개 ② 업종 91개(+분야 14) ③ (업종,동네) 쌍 3,591개 ④ 질문 3,591개가 모두 **스냅샷의 실제 동네·업종·쌍**과 일치함을 확인(불일치 0). 발행 기준 미통과 쌍 1개(포항 산후조리원)도 `/regions`에 존재하는 쌍이다.
-- 추정 URL로 만든 동네·업종 페이지 없음. 발행 기준 미통과 쌍은 질문 원문 링크를 걸지 않는다.
-
----
+- **실제 열어 확인(2026-12-28, 원격 Chrome)**: `https://www.genrank.com/ko-kr/q/services-beauty-hair--seoul-yangcheon` → HTTP 200, 제목 `목동 미용실 추천해 줘 | GenRank.com`. (이 작업 환경의 curl은 Vercel 보안 검문에 403/429라 브라우저로 확인.)
+- **구조 검증(자동, `scripts/verify_site.py` → `docs/validation.json`)**: GenRank.com 링크 **30,829개 · 고유 경로 7,369개** — ① 동네 75 ② 업종 91(+분야 14) ③ (업종,동네) 쌍 3,591 ④ 질문 3,591 모두 스냅샷과 일치(불일치 0). 첫 HTML 인라인 `.gr-in` 54개.
 
 ## 4. 상태 · 빈 결과 · 오류 처리 (`src/app.js`의 `UIState`, `data-state`)
 
 | 상황 | 화면에 보이는 것 | 처리 |
 |---|---|---|
-| 정상 ↔ 지연·실패 | 정상 띠 "데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 항목 8/8 통과" / 1.5초 "느리다", 4초에 끊고 "4초 넘게 응답 없음 [다시 확인]" / 실패 시 붉은 띠·"상태 확인 실패(HTTP/네트워크)" | `docs/status.json` · `AbortController`+타이머 (`data-state="ok|slow|error"`) |
-| 잘못된 URL `?industry=zzz&a=abc&b=qqq` | "주소에 있는 업종 ‘zzz’·동네 ‘abc’·동네 ‘qqq’를 찾을 수 없습니다." + [기본 대진으로 되돌리기] | `UIState.fill(notice, "notfound", …)` (`data-state="notfound"`) |
-| A = B 같은 동네 | "A와 B에 같은 동네가 골라졌습니다." | `UIState.fill(notice, "empty", …)` (`data-state="empty"`) |
+| 정상 ↔ 지연·실패 | 정상 띠 "데이터 상태 정상 · 2026-53주 스냅샷(2026-12-27 측정) · 항목 8/8 통과" / 1.5초 "느리다", 4초에 끊고 "4초 넘게 응답 없음 [다시 확인]" / 실패 시 붉은 띠 | `docs/status.json` · `AbortController`+타이머 |
+| 잘못된 URL `?industry=zzz&a=abc&b=qqq` | "주소에 있는 업종 ‘zzz’·동네 ‘abc’·동네 ‘qqq’를 찾을 수 없습니다." + 기본 대진으로 되돌리기 | `UIState.fill(notice, "notfound", …)` |
+| A = B 같은 동네 | "A와 B에 같은 동네가 골라졌습니다." | `UIState.fill(notice, "empty", …)` |
 | 검색 빈 결과·한 글자 | "‘zzzz’와 맞는 동네·업종이 없습니다…" / "한 글자로는 찾기 어렵습니다." | `UIState.panelHTML("empty", …)` |
-| GPS 권한 거부·실패·8초 초과·미지원·75곳 밖(40km) | 상황별 문구 + "위 ‘A 동네’에서 직접 고르세요" | `UIState.line(geoStatus, "gps-denied|gps-unavailable|gps-timeout|gps-unsupported|gps-outside", …)` · `navigator.geolocation` |
-| 없는 대진 주소(`?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-seongbuk`) | 빈 상태 상자 | `UIState` |
-| 404 | `docs/404.html` — 오디션 보드·대표 판정서 6개·동네/업종 도감 링크 | 정적 |
-
-브라우저 실측(2026-12-28~29): 잘못된 URL → `notfound` 상자, 검색 `zzzz` → `empty`, `미용` → 결과, 기본 → `ok`(8/8). `빠진 질문 문장 복사` 클릭 → 버튼 "복사됨 — 붙여넣기".
+| GPS 권한 거부·실패·8초 초과·미지원·75곳 밖(40km) | 상황별 문구 + "위 ‘A 동네’에서 직접 고르세요" | `UIState.line(geoStatus, "gps-denied\|…", …)` |
+| 블라인드 미선택(idle) | 정답 상자 숨김 + 안내 한 줄 "고르는 순간 실제 판정이 열린다" | `#blind[data-state="idle"]` CSS |
+| 워치리스트 저장 불가 | "이 브라우저에서는 저장(localStorage)이 막혀 있어…" | `watchListSave()` 실패 분기 |
+| 404 | `docs/404.html` | 정적 |
 
 ## 5. 자동 갱신 · 출처 · 데이터 정합성
 
 | 항목 | 내용 |
 |---|---|
-| 자동 갱신 | `.github/workflows/weekly.yml` — **매주 월 06:00 KST** (cron `0 21 * * 0`): `/runs` 확인 → `fetch.py` → `build.py` → 커밋·푸시(빌드 뒤 `verify_site.py`를 돌려 `docs/validation.json` 갱신). 시크릿 `GENRANK_API_KEY` 없으면 실패 없이 건너뜀 |
+| 자동 갱신 | `.github/workflows/weekly.yml` — **매주 월 06:00 KST** (cron `0 21 * * 0`): `/runs` 확인 → `fetch.py` → `build.py` → 커밋·푸시. 시크릿 `GENRANK_API_KEY` 없으면 실패 없이 건너뜀 |
 | GenRank.com | **출처: GenRank.com** — API v2 응답을 `data/raw/`·`data/snapshot/<week>/`·`data/raw/q_*.json`(질문 원문 17쌍)에 저장, 런타임 API 호출 0, 키는 GitHub Secrets에만 |
-| 인구 | **행정안전부 주민등록 인구통계 2026-11-30(2026년 11월 말일) 기준** · https://jumin.mois.go.kr/statMonth.do · 전국 51,064,455명 · 전국 기준선 **7.03개/10만 명** · `data/population.json` · 원문 `data/raw/mois_population_2026-11.csv` · 계산표 `docs/data/population.json` · 위치 좌표 OpenStreetMap Nominatim (ODbL) |
-| 공식 | 밀도 = (동네의 지역 지수 `leaves` 개수 ÷ 주민등록 인구) × 100,000 · 인구 차이 비율 = (큰 인구 − 작은 인구) ÷ 큰 인구 × 100 (판정서·역전·빈칸 모두 같은 분모) · 역전 쌍 조건: 인구비 ≤1.05 & 밀도비 ≥4 · 이상 빈칸 조건: 업종 보급 ≥60곳 & 그 동네에 없음 |
-| 정합성 점검 | `docs/status.json` **8/8** — 동네 75 · 업종 91 · 쌍 합계 3,591(= 발행 3,590 + 미통과 1) · 인구 75곳·좌표 75곳 · 측정 완료(2026-53주, `/runs` 문항 3,612) · 직전 스냅샷 비교(52→53주) · 수집 오류 없음 · **오디션 대표 대진 13건 4라운드 9점 계산 · 질문 원문 17쌍 · 기본 대진 성북 vs 목동 = B 승 0 : 8** |
-| 정적 검증 | `scripts/verify_site.py` → `docs/validation.json` `ok: true` — HTML 183장 · OG 182장 · sitemap 182 URL · canonical 183 · meta description 183 · 내부 링크 32,383개 누락 0 · 키 노출(`grk_`) 0 · `NaN` 0 · 미치환 템플릿 0 · GenRank 딥링크 30,398개(고유 7,369) 불일치 0 · design_scan 전부 0 |
+| 인구 | **행정안전부 주민등록 인구통계 2026-11-30 기준** · https://jumin.mois.go.kr/statMonth.do · 전국 51,064,455명 · 전국 기준선 **7.03개/10만 명** · `data/population.json` · 원문 `data/raw/mois_population_2026-11.csv` · 좌표 OpenStreetMap Nominatim (ODbL) |
+| 공식 | 밀도 = (동네의 지역 지수 `leaves` 개수 ÷ 주민등록 인구) × 100,000 · 인구 차이 비율 = (큰 인구 − 작은 인구) ÷ 큰 인구 × 100 · 역전 쌍 조건: 인구비 ≤1.05 & 밀도비 ≥4 · 이상 빈칸 조건: 업종 보급 ≥60곳 & 그 동네에 없음 |
+| 정합성 점검 | `docs/status.json` **8/8** — 동네 75 · 업종 91 · 쌍 3,591(= 발행 3,590 + 미통과 1) · 인구·좌표 75곳 · 측정 완료(2026-53주, `/runs` 3,612문항) · 직전 스냅샷 비교(52→53주) · 수집 오류 없음 · 오디션 대표 13건·질문 원문 17쌍·기본 대진 성북 vs 목동 = B 승 0 : 8 |
+| 정적 검증 | `docs/validation.json` `ok: true` — HTML 200장 · OG 199장 · sitemap 199 URL(**199/199 홈에서 링크됨, sitemap 누락 HTML 0**) · canonical 200 · meta description 200 · 내부 링크 33,063개 누락 0 · `grk_` 0 · `NaN` 0 · 미치환 템플릿 0 · GenRank 딥링크 30,829 불일치 0 · design_scan 전부 0 · 질문 페이지 17 · 인라인 `.gr-in` 54(보드 18) |
 
 ## 6. 실행 방법 · 구조
 
@@ -208,38 +239,33 @@ python3 -m http.server 8000 --directory docs   # → http://localhost:8000/
 genrank-unasked/
 ├─ scripts/
 │  ├─ fetch.py        # GenRank API v2 수집(원문 data/raw/ · 스냅샷 · 질문 원문 17쌍) — 키는 env GENRANK_API_KEY
-│  ├─ build.py        # 정적 빌더: 홈·동네 75·업종 91·매치업 13·매트릭스·방법론·404 + sitemap + OG
-│  ├─ audition.py     # 4라운드 9점 judge_core · 역전/빈칸/주간반전 · featured · 제안 문장 조사(josa)
-│  ├─ verify_site.py  # 키/NaN/템플릿/내부링크/딥링크 구조/장식 스캔 → docs/validation.json
+│  ├─ build.py        # 정적 빌더: 홈·동네 75·업종 91·매치업 13·질문 17·매트릭스·방법론·404 + sitemap + OG
+│  ├─ audition.py     # 4라운드 9점 judge_core · 역전/빈칸/주간반전 · featured
+│  ├─ verify_site.py  # 키/NaN/템플릿/내부링크/딥링크/장식 스캔 + sitemap 완전성·인라인 링크 수 → docs/validation.json
 │  ├─ build_population.py  # 행안부 CSV → data/population.json
 │  └─ model.py · charts.py · og.py · fonts.py · check_new_week.py
-├─ templates/  base.html · _board.html · index.html · matchup.html · region.html · industry.html · matrix.html · methodology.html · 404.html
-├─ src/        app.js (Audition·UIState·Canvas 영수증·워치리스트·.ics·검색) · style.css (평면 편집 디자인 · 상단 토큰 주석)
+├─ templates/  base.html · _board.html · index.html · matchup.html · question.html · region.html · industry.html · matrix.html · methodology.html · 404.html
+├─ src/        app.js (Audition·Blind·Recheck·UIState·Canvas 영수증·워치리스트·.ics·검색) · style.css (상단 토큰 주석)
 ├─ data/       snapshot/2026-12-20 · 2026-12-27/ · raw/q_*.json(17) · featured.json · population.json · raw/mois_population_2026-11.csv
-└─ docs/       빌드 산출물(GitHub Pages 루트): index.html · m/13 · r/75 · u/91 · matrix · methodology · 404 · og/182 · data/audition.json · data/week-diff.json · data/population.json · status.json · validation.json · sitemap.xml · robots.txt · assets/ · screenshots/4
+└─ docs/       빌드 산출물(GitHub Pages 루트): index.html · m/13 · q/17 · r/75 · u/91 · matrix · methodology · 404 · og/199 · data/*.json · status.json · validation.json · sitemap.xml · robots.txt · assets/ · screenshots/v6_*(9)
 ```
 
-- 빌드: `scripts/fetch.py` → `data/` → `scripts/build.py` → `docs/` (183 HTML, 19MB) → `scripts/verify_site.py` → `docs/validation.json`.
-- 검색 노출: 182 URL sitemap(`/`, `/r/75`, `/u/91`, `/m/13`, matrix, methodology), 전 페이지 canonical·OG(Twitter card 포함)·JSON-LD, `robots.txt`, OG 이미지 182장(홈·동네·업종·매치업 카드 13종).
-- JS는 `app.js?v=<해시>`로 캐시 무효화, 서버 런타임 없음(정적).
+- 빌드: `scripts/fetch.py` → `data/` → `scripts/build.py` → `docs/` (200 HTML, 18.8MB) → `scripts/verify_site.py` → `docs/validation.json`.
+- 검색 노출: 199 URL sitemap(`/`, `/r/75`, `/u/91`, `/m/13`, `/q/17`, matrix, methodology), 전 페이지 canonical·OG(Twitter card 포함)·JSON-LD, `robots.txt`, OG 199장(홈·동네·업종·매치업 13·질문 17). JS는 `app.js?v=<해시>` 캐시 무효화, 서버 런타임 없음.
 
-## 7. QA 기록 (2026-12-28~29, v5 배포 후)
+## 7. QA 기록 (2026-12-30, v6 배포 후 · 원격 Chrome)
 
 | 항목 | 결과 |
 |---|---|
-| 정적 검증 | `verify_site.py` ok — 위 §5 표 (183 HTML · 내부 링크 누락 0 · 키 0 · NaN 0 · 딥링크 불일치 0 · 장식 0) |
-| 배포 | `https://adqwzx.github.io/unasked-neighborhood/` HTTP 200 (홈 180,141 bytes), `docs/data/audition.json` 200 |
-| 첫 화면 기본 판정 | 미용실 · 성북 vs 목동 → **B 승 0 : 8**, `NO. 20261227-03-75x48`, 다음에 할 일 `성북 미용실 추천해 줘` · `#next-propose` → `https://www.genrank.com/ko-kr/proposals` · `#next-reversal` → `#reversal` |
-| 선택 변경 | 업종·A·B 변경 → 주소 `?industry=…&a=…&b=…` 갱신, 판정·티켓·딥링크·다음에 할 일 재계산. 비뇨의학과 산본 vs 상무지구 → **A 승 4 : 0**(`NO. 20261227-17-51x57`) |
-| 자리 바꾸기 | 목동 vs 성북 → **A 승 8 : 0**, `NO. 20261227-03-48x75`, 도장 A, 다음에 할 일 "B 성북에는 … 질문이 없습니다" + `성북 미용실 추천해 줘` |
-| 역전 대진 하나 뽑기 | 성북 vs 구미 → **B 승 0 : 8**, `NO. 20261227-03-75x21` |
-| 빠진 질문 문장 복사 | 클릭 → 버튼 "복사됨 — 붙여넣기" (클립보드 쓰기 성공) |
-| 영수증 PNG | 클릭 → `downloads/sangkwon-audition-services-beauty-hair-seoul-seongbuk-vs-seoul-yangcheon-3.png` (415,008 bytes, 1080×1920) 생성·확인 → `docs/screenshots/v5_06_receipt_png.png` |
-| 캘린더 .ics | 클릭 → `downloads/sangkwon-audition-weekly.ics` (851 bytes), 버튼 "내려받음 — .ics 파일 열기" |
-| 워치리스트 | 담기 → "저장: 2026-53주 · B 승 · 12/28 07:49 · 판정 그대로" / 새로고침 뒤에도 유지 |
-| 모바일 390px | README 상단 표 — 9쪽 `scrollWidth == clientWidth == 375`, 가로 넘침 0, 최소 터치 44px, 보드 시작 792px(홈)·468px(판정서), 다음에 할 일 2,222px·1,898px |
-| 오류 상태 | `?industry=zzz&a=abc&b=qqq` → `notfound` 안내, 검색 `zzzz` → `empty`, A=B → `empty` |
-| 딥링크 | `/ko-kr/q/services-beauty-hair--seoul-yangcheon` 브라우저 200·제목 일치, 구조 30,398링크 불일치 0 |
+| 정적 검증 | `verify_site.py` ok — §5 표 (200 HTML · 내부 링크 33,063 누락 0 · 키 0 · NaN 0 · 딥링크 0 · sitemap 199/199 링크 · design 0) |
+| 블라인드 | 첫 로드 `data-state="idle"`(정답 숨김) → `A 성북` 클릭 → `반전 — 내 직감이 뒤집혔다 · 내 예측 A 성북 → 도장은 B 목동 — 성북 0 : 8 목동` · 성적 `1전 0승 1반전 · 적중률 0%` → `다음 블라인드 대결` → 성북 vs 구미(15.9배) 질문으로 갱신·idle → `B 구미` 클릭 → `적중 — 내 직감이 맞혔다` · `2전 1승 1반전 · 50%` → 보드 A를 강남으로 바꾸면 새 질문·idle |
+| 주간 재심사 대시보드 | `워치리스트에 담기` → `저장: 2026-53주 · B 승 0:8 → 지금 B 승 0:8 · 12/30 07:55 · 판정 그대로` · 체크박스 2개 클릭 → `2/5 완료` · 날짜 2027-01-05 → `계약 D-6일 (2027-01-05) · 그 전 주간 재심 1회 (다음 갱신 1월 4일(월) 06:00 KST …)` · 오늘(2026-12-30) → `계약 D-DAY … 0회` |
+| 영수증 PNG | `AuditionCanvas.draw()` 1080×1920 (v5 415,008 bytes 실측 유지, 영수증 줄 구성 동일) |
+| 모바일 390px | 10쪽 `scrollWidth == clientWidth == 375`, 가로 넘침 0, 최소 터치 44px(체크박스는 44px 라벨 행 안 18px) |
+| 1280×800 | `scrollWidth == clientWidth == 1265`, 넘침 0 |
+| 인라인 링크 | 홈 `.gr-in` 54개 · 보드 18개 · 예: 성북 지역 지수 원문 ↗ `/ko-kr/r/seoul-seongbuk` 등 |
+| 질문 페이지 | `/q/services-beauty-hair--seoul-yangcheon/` HTTP 200, 제목 `‘목동 미용실 추천해 줘’ — GenRank.com 질문 원문 · 미용실 목동 \| 상권 오디션` |
+| 배포 | https://adqwzx.github.io/unasked-neighborhood/ HTTP 200, v6 `#blind`·`#recheck`·`/q/` 반영 확인 |
 
 ## 8. 데이터 출처 · 라이선스
 
@@ -250,4 +276,4 @@ genrank-unasked/
 
 ## 9. 만든 사람 · AI 사용 범위
 
-- 기획·검수·제출: **하재언** (참가번호 0755). 구현: AI 어시스턴트 Pickle(Anthropic Claude 기반) — 수집·빌드·판정 함수·템플릿·CSS·JS·영수증 Canvas·README 초안. 시연 영상: v5 「상권 오디션」 61초 시연 영상 — https://youtu.be/Se8AccGQnGs (YouTube 공개, 1920×1080 · 13.8MB · AI 음성 나레이션).
+- 기획·검수·제출: **하재언** (참가번호 0755). 구현: AI 어시스턴트 Pickle(Anthropic Claude 기반) — 수집·빌드·판정 함수·템플릿·CSS·JS·영수증 Canvas·README 초안. 시연 영상: v5 「상권 오디션」 61초 — https://youtu.be/Se8AccGQnGs (YouTube 공개, 1920×1080 · 13.8MB · AI 음성 나레이션).
