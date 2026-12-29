@@ -55,7 +55,7 @@ def main() -> int:
     gr_re = re.compile(r'https://www\.genrank\.com(/[^"\'<>\\ ]*)')
 
     for f in html_files:
-        if f.name == "qa390.html":
+        if f.name.startswith("qa"):
             continue
         t = f.read_text(encoding="utf-8")
         rel = str(f.relative_to(DOCS))
@@ -229,7 +229,7 @@ def main() -> int:
         "generated_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds"),
         "site": BASE,
         "counts": {
-            "html_files": len(html_files) - (1 if (DOCS / "qa390.html").exists() else 0),
+            "html_files": len([f for f in html_files if not f.name.startswith("qa")]),
             "og_png": len(og),
             "sitemap_urls": len(sitemap_urls),
             "internal_links_checked": link_total,

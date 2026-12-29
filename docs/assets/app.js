@@ -897,7 +897,7 @@
       else { res = "flip"; stamp = "반전 — 내 직감이 뒤집혔다"; }
       var pickTxt = pick ? "내 예측 " + (pick === "a" ? "A " + ra.short : "B " + rb.short) + " → " : "";
       var winTxt = w === "draw" ? "무승부 " + j.a_score + " : " + j.b_score : "도장은 " + (w === "a" ? "A " + ra.short : "B " + rb.short) + " — " + ra.short + " " + j.a_score + " : " + j.b_score + " " + rb.short;
-      var ratio = (j.rounds[1] && j.rounds[1].ratio) ? " · 밀도 차 <b>" + j.rounds[1].ratio + "배</b>" : "";
+      var ratio = (j.rounds[1] && j.rounds[1].ratio) ? " · 밀도 차 <b>" + num1(j.rounds[1].ratio) + "배</b>" : "";
       var html = '<p class="blind-stamp">' + esc(stamp) + "</p>" +
         '<p class="blind-win">' + esc(pickTxt + winTxt) + "</p>" +
         '<p class="blind-why">' + esc(j.why) + "</p>" +
@@ -906,9 +906,9 @@
     }
     function blindShareTextOf(j, pick) {
       var w = j.winner;
-      var resTxt = !pick ? "정답은 " + j.headline : (w === "draw" ? "무승부" : (pick === w ? "적중!" : "반전! 내 예측은 " + (pick === "a" ? j.ra.short : j.rb.short)));
+      var tail = !pick ? ("정답은 " + j.headline) : (w === "draw" ? "무승부 (" + j.headline + ")" : ((pick === w ? "적중!" : "반전! 내 예측은 " + (pick === "a" ? j.ra.short : j.rb.short)) + " (" + j.headline + ")"));
       var url = location.origin + location.pathname + paramsOf(current()) + "#blind";
-      return "3초 블라인드 상권 대결 — " + j.ind[1] + " " + j.ra.short + " vs " + j.rb.short + ": 주민 수 차이 " + num1(j.pop_pct) + "%, " + resTxt + " (" + j.headline + "). AI 질문 업종 " + j.ra.count + "개 vs " + j.rb.count + "개, 10만 명당 " + num2(j.ra.dens) + "개 vs " + num2(j.rb.dens) + "개. " + url;
+      return "3초 블라인드 상권 대결 — " + j.ind[1] + " " + j.ra.short + " vs " + j.rb.short + ": 주민 수 차이 " + num1(j.pop_pct) + "%, " + tail + ". AI 질문 업종 " + j.ra.count + "개 vs " + j.rb.count + "개, 10만 명당 " + num2(j.ra.dens) + "개 vs " + num2(j.rb.dens) + "개. " + url;
     }
     function blindSync(j) {
       if (!blindBox) return;
@@ -917,6 +917,8 @@
       var blindQ = $("#blind-title"), sub = $("#blind-sub");
       var aName = $("#blind-a-name"), bName = $("#blind-b-name"), aPop = $("#blind-a-pop"), bPop = $("#blind-b-pop");
       if (blindQ) blindQ.innerHTML = "<b>" + esc(j.ind[1]) + " AI 질문</b>이 더 많은 동네는? 주민 수 차이 <b>" + num1(j.pop_pct) + "%</b>(" + fmt(j.pop_diff) + "명)";
+      var hintEl = $("#blind-hint");
+      if (hintEl) hintEl.textContent = "A " + j.ra.short + " 아니면 B " + j.rb.short + " — AI 질문이 더 많은 쪽에 건다. 고르는 순간 실제 판정이 열린다. 맞히면 적중, 틀리면 반전.";
       if (sub) sub.textContent = "A " + j.ra.short + " " + fmt(j.ra.pop) + "명 vs B " + j.rb.short + " " + fmt(j.rb.pop) + "명 · " + j.ra.full + " / " + j.rb.full + " · " + D.week.label + " GenRank.com 지역 지수";
       if (aName) aName.textContent = j.ra.short; if (bName) bName.textContent = j.rb.short;
       if (aPop) aPop.textContent = fmt(j.ra.pop) + "명에 건다"; if (bPop) bPop.textContent = fmt(j.rb.pop) + "명에 건다";
