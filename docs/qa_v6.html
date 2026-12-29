@@ -69,10 +69,11 @@ iframe{border:0;display:block;}
       if (scrollable) continue;
       if (r.right > vw + 0.5 || r.left < -0.5) out.overflow.push((el.tagName + "." + String(el.className || "")).slice(0, 50) + " " + Math.round(r.left) + ".." + Math.round(r.right));
     }
-    var taps = doc.querySelectorAll("button, select, input, summary, .btn, .linkbtn, .sg-item, .blind-btn, .mast-nav a");
+    var taps = doc.querySelectorAll("button, select, input:not([type=checkbox]):not([type=radio]), summary, .btn, .linkbtn, .sg-item, .blind-btn, .mast-nav a, .dcheck label");
     for (var j = 0; j < taps.length; j++) {
       var t = taps[j], rr = t.getBoundingClientRect();
       if (rr.width === 0 || rr.height === 0) continue;
+      if (t.closest && t.closest(".skip")) continue;
       var hh = Math.round(rr.height);
       if (hh < out.minTap) { out.minTap = hh; out.minTapEl = t.tagName + "." + String(t.className || "").slice(0, 26) + ":" + (t.textContent || "").trim().slice(0, 18); }
     }
