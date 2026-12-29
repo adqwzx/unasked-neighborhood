@@ -1476,5 +1476,242 @@
    "published": true,
    "first": "2026-10-25"
   }
+ ],
+ "question_pages": [
+  {
+   "key": "services-beauty-hair",
+   "region": "seoul-gangnam",
+   "text": "강남 미용실 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-beauty-hair--seoul-gangnam/"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "gumi",
+   "text": "구미 미용실 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-beauty-hair--gumi/"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "seoul-yangcheon",
+   "text": "목동 미용실 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-beauty-hair--seoul-yangcheon/"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "seoul-seocho",
+   "text": "서초 미용실 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-beauty-hair--seoul-seocho/"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "incheon-songdo",
+   "text": "송도 미용실 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-beauty-hair--incheon-songdo/"
+  },
+  {
+   "key": "services-beauty-hair",
+   "region": "gg-uijeongbu",
+   "text": "의정부 미용실 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-beauty-hair--gg-uijeongbu/"
+  },
+  {
+   "key": "services-health-urology",
+   "region": "gg-gunpo",
+   "text": "산본 비뇨기과 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-urology--gg-gunpo/"
+  },
+  {
+   "key": "services-health-urology",
+   "region": "gwangju-sangmu",
+   "text": "상무지구 비뇨기과 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-urology--gwangju-sangmu/"
+  },
+  {
+   "key": "places-dining",
+   "region": "seoul-seongbuk",
+   "text": "성북 맛집 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/places-dining--seoul-seongbuk/"
+  },
+  {
+   "key": "services-health-orthopedics",
+   "region": "wonju",
+   "text": "원주 정형외과 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-orthopedics--wonju/"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "seoul-gangnam",
+   "text": "강남 치과 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-dental--seoul-gangnam/"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "seoul-yangcheon",
+   "text": "목동 치과 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-dental--seoul-yangcheon/"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "seoul-seodaemun",
+   "text": "신촌 치과 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-dental--seoul-seodaemun/"
+  },
+  {
+   "key": "services-health-dental",
+   "region": "chuncheon",
+   "text": "춘천 치과 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-dental--chuncheon/"
+  },
+  {
+   "key": "places-cafes",
+   "region": "seoul-seongbuk",
+   "text": "성북 카페 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/places-cafes--seoul-seongbuk/"
+  },
+  {
+   "key": "services-health-oriental",
+   "region": "seoul-seodaemun",
+   "text": "신촌 한의원 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-oriental--seoul-seodaemun/"
+  },
+  {
+   "key": "services-health-oriental",
+   "region": "gg-uijeongbu",
+   "text": "의정부 한의원 추천해 줘",
+   "url": "https://adqwzx.github.io/unasked-neighborhood/q/services-health-oriental--gg-uijeongbu/"
+  }
+ ],
+ "baseline_prev_to_now": [
+  {
+   "label": "비뇨의학과 · 산본 vs 상무지구",
+   "tag": "이번 주 반전",
+   "board_href": "?industry=services-health-urology&a=gg-gunpo&b=gwangju-sangmu#board",
+   "prev_headline": "B 승 3 : 5",
+   "now_headline": "A 승 4 : 0",
+   "flipped": true
+  },
+  {
+   "label": "미용실 · 성북 vs 구미",
+   "tag": "같은 인구 역전",
+   "board_href": "?industry=services-beauty-hair&a=seoul-seongbuk&b=gumi#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "미용실 · 성북 vs 송도",
+   "tag": "같은 인구 역전",
+   "board_href": "?industry=services-beauty-hair&a=seoul-seongbuk&b=incheon-songdo#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "치과 · 도봉 vs 춘천",
+   "tag": "같은 인구 역전",
+   "board_href": "?industry=services-health-dental&a=seoul-dobong&b=chuncheon#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "미용실 · 성북 vs 목동",
+   "tag": "같은 인구 역전",
+   "board_href": "?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-yangcheon#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "정형외과 · 중랑 vs 원주",
+   "tag": "같은 인구 역전",
+   "board_href": "?industry=services-health-orthopedics&a=seoul-jungnang&b=wonju#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "치과 · 도봉 vs 신촌",
+   "tag": "이상 빈칸",
+   "board_href": "?industry=services-health-dental&a=seoul-dobong&b=seoul-seodaemun#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "한의원 · 도봉 vs 신촌",
+   "tag": "이상 빈칸",
+   "board_href": "?industry=services-health-oriental&a=seoul-dobong&b=seoul-seodaemun#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "치과 · 성북 vs 목동",
+   "tag": "이상 빈칸",
+   "board_href": "?industry=services-health-dental&a=seoul-seongbuk&b=seoul-yangcheon#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "한의원 · 둔산 vs 의정부",
+   "tag": "이상 빈칸",
+   "board_href": "?industry=services-health-oriental&a=daejeon-dunsan&b=gg-uijeongbu#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "미용실 · 은평 vs 의정부",
+   "tag": "이상 빈칸",
+   "board_href": "?industry=services-beauty-hair&a=seoul-eunpyeong&b=gg-uijeongbu#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  },
+  {
+   "label": "미용실 · 서초 vs 강남",
+   "tag": "둘 다 있음",
+   "board_href": "?industry=services-beauty-hair&a=seoul-seocho&b=seoul-gangnam#board",
+   "prev_headline": "B 승 0 : 3",
+   "now_headline": "B 승 0 : 3",
+   "flipped": false
+  },
+  {
+   "label": "치과 · 도봉 vs 강남",
+   "tag": "둘 다 있음",
+   "board_href": "?industry=services-health-dental&a=seoul-dobong&b=seoul-gangnam#board",
+   "prev_headline": "B 승 0 : 8",
+   "now_headline": "B 승 0 : 8",
+   "flipped": false
+  }
+ ],
+ "blind_pairs": [
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "seoul-yangcheon"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "gumi"
+  },
+  {
+   "key": "services-beauty-hair",
+   "a": "seoul-seongbuk",
+   "b": "incheon-songdo"
+  },
+  {
+   "key": "services-health-dental",
+   "a": "seoul-dobong",
+   "b": "chuncheon"
+  },
+  {
+   "key": "services-health-orthopedics",
+   "a": "seoul-jungnang",
+   "b": "wonju"
+  }
  ]
 }

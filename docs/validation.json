@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-29T10:13:10+09:00",
+ "generated_at": "2026-12-30T07:38:09+09:00",
  "site": "https://adqwzx.github.io/unasked-neighborhood/",
  "counts": {
-  "html_files": 183,
-  "og_png": 182,
-  "sitemap_urls": 182,
-  "internal_links_checked": 32383,
+  "html_files": 200,
+  "og_png": 199,
+  "sitemap_urls": 199,
+  "internal_links_checked": 33063,
   "internal_links_missing": 0,
-  "canonical_pages": 183,
-  "meta_description_pages": 183
+  "canonical_pages": 200,
+  "meta_description_pages": 200
  },
  "status": {
   "checks_ok": 8,
@@ -28,7 +28,22 @@
   "drawReceiptCanvas": true,
   "UIState": true,
   "sangkwon.watch.v1": true,
-  "sangkwon-audition-weekly.ics": true
+  "sangkwon-audition-weekly.ics": true,
+  "sangkwon.blind.v1": true,
+  "sangkwon.dday.v1": true,
+  "sangkwon.checklist.v1": true,
+  "blindRevealHTML": true,
+  "rechecksBefore": true,
+  "data-blind-pick": true
+ },
+ "sitemap_coverage": {
+  "sitemap_urls": 199,
+  "linked_from_home": 199,
+  "missing_from_home": [],
+  "html_not_in_sitemap": [],
+  "question_pages": 17,
+  "inline_genrank_links_home": 54,
+  "inline_genrank_links_board": 18
  },
  "deeplinks": {
   "checked_at": "2026-12-28T07:53:00+09:00",
@@ -70,7 +85,7 @@
     "other": 1,
     "category_group": 14
    },
-   "links_total": 30398,
+   "links_total": 30829,
    "all_paths_match_snapshot": true,
    "published_pairs": 3590,
    "unpublished_pair": "포항시 산후조리원 및 산후도우미 (1쌍) — 쌍은 /regions에 있으나 발행 기준 미통과, 페어 링크는 그대로 둠",

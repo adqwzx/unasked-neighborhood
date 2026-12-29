@@ -412,11 +412,14 @@ def build():
         return env.get_template(name).render(**ctx)
 
     asset_v = hashlib.sha1((SRC / "style.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
+    raw_snap_gh = f"https://github.com/adqwzx/unasked-neighborhood/blob/main/data/snapshot/{w['start']}/snapshot.json"
+    raw_pop_gh = "https://github.com/adqwzx/unasked-neighborhood/blob/main/data/raw/mois_population_2026-11.csv"
     base_ctx = {
         "m": m, "s": s, "w": w, "pop": pop, "charts": charts_ctx, "fields": fields, "provinces": provinces, "industries": industries, "regions": regions,
         "top_region": top_region, "low_region": low_region, "seongbuk": seongbuk, "gangnam": gangnam, "gwangju": m["reg_by_slug"]["gwangju"],
         "SITE_URL": SITE_URL, "SNAPSHOT_DATE": snapshot_date, "ASSET_V": asset_v,
         "status": status, "next_update": next_update, "week_diff": week_diff, "GENRANK": GENRANK,
+        "raw_snap_gh": raw_snap_gh, "raw_pop_gh": raw_pop_gh,
     }
     written: list[str] = []
     texts: list[str] = []
@@ -521,9 +524,61 @@ def build():
     for f in actx["weekly_flips_top"][:3]:
         flip_cards.append({**f, "board_href": f"?industry={f['key']}&a={f['a']}&b={f['b']}#board"})
 
+    # ---------- v6: 기준선 스냅샷 비교 (지난주 판정 → 이번 주 판정) · 블라인드 예측 쌍 · 질문 원문 페이지 ----------
+    baseline_rows = []
+    if prev_snap:
+        jp_prev = actx["_judge_pair"]
+        for f in feat_cards:
+            pj = jp_prev(f["key"], f["a"], f["b"], use_prev=True)
+            nj = f["j"]
+            flipped = (pj["winner"] != nj["winner"]) or (pj["a_score"] != nj["a_score"]) or (pj["b_score"] != nj["b_score"])
+            baseline_rows.append({
+                "label": f"{f['ind_name']} · {f['a_short']} vs {f['b_short']}", "tag": f["tag"],
+                "board_href": f"?industry={f['key']}&a={f['a']}&b={f['b']}#board",
+                "prev_headline": pj["headline"], "now_headline": nj["headline"], "flipped": flipped,
+            })
+        baseline_rows.sort(key=lambda r0: (0 if r0["flipped"] else 1))
+    baseline_top = baseline_rows[:8]
+
+    blind_pairs = [{"key": DEFAULT["key"], "a": DEFAULT["a"], "b": DEFAULT["b"]}]
+    for x in actx["reversal_top"][:5]:
+        if x.get("industry_key"):
+            blind_pairs.append({"key": x["industry_key"], "a": x["lo"], "b": x["hi"]})
+    _seen_bp = set()
+    blind_pairs = [x for x in blind_pairs if not ((x["key"], x["a"], x["b"]) in _seen_bp or _seen_bp.add((x["key"], x["a"], x["b"])))]
+    board_payload["blindPairs"] = blind_pairs
+
+    reg_keys = {r["slug"]: {lf["key"] for lf in r["leaves"]} for r in regions}
+    q_cards = []
+    for (key, slug), qv in sorted(qtext.items(), key=lambda kv: (ind_by_key[kv[0][0]]["name"], reg_by_slug[kv[0][1]]["short"])):
+        r = reg_by_slug[slug]
+        ind = ind_by_key[key]
+        cands = [o for o in regions if o["slug"] != slug and key not in reg_keys[o["slug"]]]
+        other = min(cands, key=lambda o: abs(o["population"] - r["population"])) if cands else None
+        qc = {
+            "key": key, "slug": slug, "text": qv["text"], "models": qv["models"], "entities": qv["entities"],
+            "published": qv["published"], "first": qv.get("first"),
+            "ind_name": ind["name"], "region_short": r["short"], "region_full": r["full_title"], "region_pop": r["population"],
+            "path": f"q/{key}--{slug}/",
+            "gr_q": f"{GENRANK}/q/{key}--{slug}", "gr_r": f"{GENRANK}/r/{slug}", "gr_c": f"{GENRANK}/c/{key}",
+            "other": False,
+        }
+        if other:
+            od = abs(r["population"] - other["population"])
+            qc.update({
+                "other": True, "other_short": other["short"], "other_slug": other["slug"], "other_pop": other["population"],
+                "other_diff": od, "other_pct": round(od / max(r["population"], other["population"]) * 100, 1),
+                "other_same": od / max(r["population"], other["population"]) <= 0.05,
+                "board_href": f"?industry={key}&a={slug}&b={other['slug']}#board",
+            })
+        else:
+            fb = DEFAULT["a"] if slug != DEFAULT["a"] else DEFAULT["b"]
+            qc["board_href"] = f"?industry={key}&a={slug}&b={fb}#board"
+        q_cards.append(qc)
+
     page = {
         "title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부",
-        "description": f"간판 걸 동네를 정하기 전날, 후보 동네 A와 옆 동네 B를 같은 업종으로 1:1 맞붙인다. GenRank.com 지역 지수 {w['label']} + 행정안전부 주민등록 인구로 4라운드 9점 판정 → 감열지 영수증. 인구가 같은데 10배 차이나는 역전 대진, 75곳 중 73곳이 묻는데 한 동네만 빠진 이상 빈칸까지. 출처: GenRank.com · 행정안전부",
+        "description": f"3초 블라인드 예측 → 반전 판정: 간판 걸 동네를 정하기 전날, 후보 동네 A와 옆 동네 B를 같은 업종으로 1:1 맞붙인다. 먼저 AI 질문이 더 많은 쪽을 골라 직감을 걸면 GenRank.com 지역 지수 {w['label']} + 행정안전부 주민등록 인구가 4라운드 9점으로 판정하고 적중·반전 도장을 찍는다 → 감열지 영수증. 인구가 같은데 15.9배 차이나는 역전 대진, 75곳 중 73곳이 묻는데 한 동네만 빠진 측정 사각지대, 매주 월 06:00 KST 주간 재심사 대시보드까지. 출처: GenRank.com · 행정안전부",
         "canonical": SITE_URL + "/",
         "og_image": SITE_URL + "/og/home.png",
         "og_title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부",
@@ -532,7 +587,8 @@ def build():
                                            board_json=json.dumps(board_payload, ensure_ascii=False, separators=(",", ":")),
                                            reversal_cards=reversal_cards, holes_cards=holes_cards, flip_cards=flip_cards,
                                            feat_cards=feat_cards, actx={k: v for k, v in actx.items() if not k.startswith("_")},
-                                           qtext_n=len(qtext), unpub_sentence=unpub_sentence))
+                                           qtext_n=len(qtext), unpub_sentence=unpub_sentence,
+                                           baseline_rows=baseline_top, q_cards=q_cards))
     write("index.html", home_html)
 
     # ---------- matchup pages /m/{key}/{a}-vs-{b}/ ----------
@@ -643,6 +699,19 @@ def build():
                                                                     completed_kst=completed_kst, actx={k: v for k, v in actx.items() if not k.startswith("_")},
                                                                     qtext_n=len(qtext), feat_cards=feat_cards)))
 
+    # ---------- question pages /q/{key}--{slug}/ (17쌍 질문 원문) ----------
+    for qc in q_cards:
+        root = "../../"
+        page = {
+            "title": f"‘{qc['text']}’ — GenRank.com 질문 원문 · {qc['ind_name']} {qc['region_short']} | 상권 오디션",
+            "description": f"{qc['region_full']}의 {qc['ind_name']} 질문 ‘{qc['text']}’ — 동의 모델 {qc['models']}곳, 응답 이름 {qc['entities']}곳, 발행 기준 {'통과' if qc['published'] else '미통과'}. GenRank.com 원문 링크와 1:1 오디션 대진. GenRank.com 지역 지수 {w['label']} · 출처: GenRank.com",
+            "canonical": f"{SITE_URL}/q/{qc['key']}--{qc['slug']}/",
+            "og_image": f"{SITE_URL}/og/q-{qc['key']}--{qc['slug']}.png",
+            "og_type": "article",
+            "og_title": f"‘{qc['text']}’ — {qc['ind_name']} · {qc['region_short']}",
+        }
+        write(f"q/{qc['key']}--{qc['slug']}/index.html", render("question.html", dict(base_ctx, root=root, page=page, qc=qc)))
+
     # ---------- 404 ----------
     page = {
         "title": "404 — 그런 페이지는 없습니다 | 상권 오디션",
@@ -658,6 +727,7 @@ def build():
     urls += [f"{SITE_URL}/m/{f['key']}/{f['a']}-vs-{f['b']}/" for f in feat_cards]
     urls += [f"{SITE_URL}/r/{r['slug']}/" for r in regions]
     urls += [f"{SITE_URL}/u/{i['key']}/" for i in industries]
+    urls += [f"{SITE_URL}/q/{qc['key']}--{qc['slug']}/" for qc in q_cards]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         sm.append(f"<url><loc>{u}</loc><lastmod>{snapshot_date}</lastmod></url>")
@@ -686,6 +756,9 @@ def build():
         for f in feat_cards:
             og.save(og.matchup(f["ind_name"], f["a_short"], f["b_short"], f["j"]["headline"], f["tag"], w["label"], w["start"]),
                     og_dir / f"m-{f['key']}-{f['a']}-vs-{f['b']}.png")
+        for qc in q_cards:
+            og.save(og.question(qc["text"], qc["region_short"], qc["ind_name"], qc["models"], qc["entities"], w["label"], w["start"]),
+                    og_dir / f"q-{qc['key']}--{qc['slug']}.png")
         print(f"[og] {len(list(og_dir.glob('*.png')))} cards")
     else:
         print("[fonts+og] fonts-src variable fonts missing — kept existing docs/assets/fonts and docs/og (see README)")
@@ -751,6 +824,9 @@ def build():
                       "why": f["j"]["why"], "rounds": f["j"]["rounds"], "static_url": f"{SITE_URL}{f['path']}",
                       "board_url": f"{SITE_URL}/?industry={f['key']}&a={f['a']}&b={f['b']}#board"} for f in feat_cards],
         "question_texts": [{"key": k, "region": r, **v} for (k, r), v in sorted(qtext.items())],
+        "question_pages": [{"key": qc["key"], "region": qc["slug"], "text": qc["text"], "url": f"{SITE_URL}/q/{qc['key']}--{qc['slug']}/"} for qc in q_cards],
+        "baseline_prev_to_now": baseline_rows,
+        "blind_pairs": blind_pairs,
     }
     (OUT / "data" / "audition.json").write_text(json.dumps(out_aud, ensure_ascii=False, indent=1), encoding="utf-8")
 

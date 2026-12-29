@@ -273,33 +273,37 @@
       var root = D.root || "";
       var prop = ind[2], nm = ind[1];
       var h = [];
-      h.push('<div class="board-top"><p class="board-kicker">1:1 상권 오디션 판정서 <span>GenRank.com 지역 지수 ' + esc(D.week.label) + " · " + esc(D.week.start) + ' 측정</span></p><p class="board-serial">NO. ' + esc(j.serial) + "</p></div>");
+      h.push('<div class="board-top"><p class="board-kicker">1:1 상권 오디션 판정서 <span>GenRank.com 지역 지수 ' + esc(D.week.label) + " · " + esc(D.week.start) + ' 측정</span> <a class="gr-in" href="' + L.gr_ind + '" target="_blank" rel="noopener">' + esc(nm) + ' 업종 지수 원문 ↗</a></p><p class="board-serial">NO. ' + esc(j.serial) + "</p></div>");
       h.push('<div class="ticket">');
-      h.push(ticketSide("a", "A · 내가 계약하려는 동네", ra, j.state_a));
+      h.push(ticketSide("a", "A · 내가 계약하려는 동네", ra, j.state_a, L.gr_a));
       h.push('<p class="ticket-vs" aria-hidden="true">VS</p>');
-      h.push(ticketSide("b", "B · 맞붙일 옆 동네", rb, j.state_b));
+      h.push(ticketSide("b", "B · 맞붙일 옆 동네", rb, j.state_b, L.gr_b));
       h.push("</div>");
       h.push('<ol class="rounds" aria-label="라운드별 판정">');
       for (var i = 0; i < j.rounds.length; i++) {
         var rd = j.rounds[i];
         var pt = rd.winner === "a" ? "A +" + rd.points : (rd.winner === "b" ? "B +" + rd.points : "동점 0점");
+        var lka = cellLink(rd, "a", j, L), lkb = cellLink(rd, "b", j, L);
         h.push('<li class="round round-win-' + rd.winner + '">' +
           '<div class="round-head"><span class="round-no">' + rd.no + '</span><span class="round-name">' + esc(rd.label) + " <small>" + esc(rd.sub) + " · " + rd.points + '점</small></span><span class="round-pt">' + pt + "</span></div>" +
-          '<div class="round-cells"><p class="rc rc-a"><span class="rc-tag">A ' + esc(ra.short) + '</span><span class="rc-val">' + esc(rd.a) + '</span></p>' +
-          '<p class="rc rc-b"><span class="rc-tag">B ' + esc(rb.short) + '</span><span class="rc-val">' + esc(rd.b) + "</span></p></div></li>");
+          '<div class="round-cells"><p class="rc rc-a"><span class="rc-tag">A ' + esc(ra.short) + '</span><span class="rc-val">' + esc(rd.a) + '</span><a class="gr-in" href="' + lka.href + '" target="_blank" rel="noopener">' + esc(lka.label) + '</a></p>' +
+          '<p class="rc rc-b"><span class="rc-tag">B ' + esc(rb.short) + '</span><span class="rc-val">' + esc(rd.b) + '</span><a class="gr-in" href="' + lkb.href + '" target="_blank" rel="noopener">' + esc(lkb.label) + "</a></p></div></li>");
       }
       h.push("</ol>");
       var stamp = j.winner === "a" ? "A 승" : (j.winner === "b" ? "B 승" : "무승부");
       var lead = j.winner === "a" ? ("도장은 A " + ra.short + "에. ") : (j.winner === "b" ? ("도장은 B " + rb.short + "에. ") : "아직 도장을 찍지 마세요. ");
+      var srcLine = '<p class="judge-src">숫자 출처 — <a class="gr-in" href="' + L.gr_a + '" target="_blank" rel="noopener">A ' + esc(ra.short) + ' 지역 지수 원문 ↗</a> · <a class="gr-in" href="' + L.gr_b + '" target="_blank" rel="noopener">B ' + esc(rb.short) + ' 지역 지수 원문 ↗</a> · <a class="gr-in" href="' + L.gr_ind + '" target="_blank" rel="noopener">' + esc(nm) + ' 업종 지수 원문 ↗</a>' + (j.state_a === 2 ? ' · <a class="gr-in" href="' + L.gr_qa + '" target="_blank" rel="noopener">A 질문 원문 ↗</a>' : "") + (j.state_b === 2 ? ' · <a class="gr-in" href="' + L.gr_qb + '" target="_blank" rel="noopener">B 질문 원문 ↗</a>' : "") + "</p>";
       h.push('<div class="judgement judgement-' + j.winner + '">' +
         '<p class="judge-stamp judge-stamp-' + j.winner + '">' + stamp + "</p>" +
         '<div class="judge-main"><p class="judge-score"><b>' + esc(ra.short) + " " + j.a_score + "</b><span> : </span><b>" + j.b_score + " " + esc(rb.short) + "</b></p>" +
         '<p class="judge-line">' + esc(lead + j.why) + "</p>" +
         (j.same_pop ? '<p class="judge-pop">같은 인구 조건 — A ' + fmt(ra.pop) + "명 vs B " + fmt(rb.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)</p>" : "") +
-        "</div></div>");
+        srcLine + "</div></div>");
       h.push('<div class="receipt-lines"><p class="rl-h">질문 원문 · 발행 기준</p>');
-      h.push(receiptLine("A " + ra.short, qa, j.state_a, ra.short + " " + prop + " 추천해 줘"));
-      h.push(receiptLine("B " + rb.short, qb, j.state_b, rb.short + " " + prop + " 추천해 줘"));
+      var XA = { card: root + "q/" + key + "--" + a + "/", grq: L.gr_qa, grcr: L.gr_cra, gr: L.gr_a, short: ra.short };
+      var XB = { card: root + "q/" + key + "--" + b + "/", grq: L.gr_qb, grcr: L.gr_crb, gr: L.gr_b, short: rb.short };
+      h.push(receiptLine("A " + ra.short, qa, j.state_a, ra.short + " " + prop + " 추천해 줘", XA));
+      h.push(receiptLine("B " + rb.short, qb, j.state_b, rb.short + " " + prop + " 추천해 줘", XB));
       h.push("</div>");
       var ndSentence, ndNote;
       if (j.state_a === 0) {
@@ -330,21 +334,32 @@
       return h.join("");
     }
 
-    function ticketSide(side, tag, r, st) {
+    function cellLink(rd, side, j, L) {
+      var st = side === "a" ? j.state_a : j.state_b;
+      var r = side === "a" ? j.ra : j.rb;
+      if (rd.id === "q") {
+        if (st === 2) return { href: side === "a" ? L.gr_qa : L.gr_qb, label: "질문 원문 ↗" };
+        if (st === 1) return { href: side === "a" ? L.gr_cra : L.gr_crb, label: "결과 원문 ↗" };
+        return { href: side === "a" ? L.gr_a : L.gr_b, label: r.short + " 지수 원문 ↗" };
+      }
+      return { href: side === "a" ? L.gr_a : L.gr_b, label: r.short + " 지수 원문 ↗" };
+    }
+    function ticketSide(side, tag, r, st, grHref) {
       return '<div class="ticket-side ticket-' + side + '">' +
         '<p class="ticket-tag">' + esc(tag) + "</p>" +
         '<p class="ticket-name">' + esc(r.short) + "</p>" +
         '<p class="ticket-full">' + esc(r.full) + "</p>" +
         '<p class="ticket-state ticket-state-' + st + '">' + STATE_TICKET[st] + "</p>" +
         '<p class="ticket-line">주민 ' + fmt(r.pop) + "명 · 전체 질문 업종 " + r.count + "개</p>" +
-        '<p class="ticket-line">주민 10만 명당 ' + num2(r.dens) + "개 · 75곳 중 " + r.densRankHigh + "위</p>" +
+        '<p class="ticket-line">주민 10만 명당 ' + num2(r.dens) + "개 · 75곳 중 " + r.densRankHigh + '위 <a class="gr-in" href="' + grHref + '" target="_blank" rel="noopener">' + esc(r.short) + ' 지역 지수 원문 ↗</a></p>' +
         '<p class="ticket-line ticket-mut">행정안전부 ' + esc(D.pop.asOf) + " · " + esc(r.mois) + "</p></div>";
     }
-    function receiptLine(k, q, st, proposal) {
+    function receiptLine(k, q, st, proposal, X) {
       var v;
-      if (q) v = "‘" + esc(q.t) + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳";
-      else if (st === 0) v = "공개 질문 없음 — 질문 제안 문장 ‘" + esc(proposal) + "’";
-      else v = st === 1 ? "공개 전(발행 기준 미통과)" : "공개 질문 있음 — 질문 원문 링크에서 확인";
+      if (q) v = "‘" + esc(q.t) + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳 <a class=\"gr-in\" href=\"" + X.card + ">" + esc(X.short) + " 질문 카드</a> · <a class=\"gr-in\" href=\"" + X.grq + '" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>';
+      else if (st === 0) v = "공개 질문 없음 — 질문 제안 문장 ‘" + esc(proposal) + "’ <a class=\"gr-in\" href=\"" + X.gr + '" target="_blank" rel="noopener">' + esc(X.short) + ' 지역 지수 원문 ↗</a>';
+      else if (st === 1) v = "공개 전(발행 기준 미통과) <a class=\"gr-in\" href=\"" + X.grcr + '" target="_blank" rel="noopener">결과 원문 ↗</a>';
+      else v = '공개 질문 있음 — <a class="gr-in" href="' + X.grq + '" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>';
       return '<p class="rl"><span class="rl-k">' + esc(k) + '</span><span class="rl-v">' + v + "</span></p>";
     }
 
@@ -387,6 +402,7 @@
       boardOut.setAttribute("data-b", c.b);
       boardOut.setAttribute("data-serial", j.serial);
       updateWatchUI();
+      blindSync(j);
       if (window.__lastView) window.__lastView = j;
     }
 
@@ -468,7 +484,7 @@
       var host = $("#watch-list"); if (!host) return;
       var list = watchList();
       if (!list.length) {
-        host.innerHTML = '<p class="watch-empty" id="watch-empty">아직 담긴 대진이 없습니다. 보드에서 마음에 드는 대진을 고르고 [워치리스트에 담기]를 누르면 여기에 쌓입니다(서버 전송 없음 · localStorage).</p>';
+        host.innerHTML = '<p class="watch-empty" id="watch-empty">아직 담긴 대진이 없습니다. 보드에서 마음에 드는 대진을 고르고 [워치리스트에 담기]를 누르면 여기에 쌓입니다(서버 전송 없음 · localStorage). <button type="button" class="btn btn-ghost" data-watch-add>지금 보드 대진 담기</button></p>';
         return;
       }
       var h = [];
@@ -482,7 +498,7 @@
           '<p class="watch-head"><b>' + esc(cur.ind[1]) + " · " + esc(cur.ra.short) + " vs " + esc(cur.rb.short) + "</b>" +
           '<span class="watch-stamp watch-' + cur.winner + '">' + esc(cur.short) + " " + cur.a_score + ":" + cur.b_score + "</span></p>" +
           '<p class="watch-line">' + esc(cur.why) + "</p>" +
-          '<p class="watch-meta">저장: ' + esc(w.week || "?") + " · " + esc(w.short || "") + (w.at ? " · " + esc(w.at) : "") +
+          '<p class="watch-meta">저장: ' + esc(w.week || "?") + " · " + esc(w.short || "") + (w.sa !== undefined ? " " + w.sa + ":" + w.sb : "") + " → 지금 " + esc(cur.short) + " " + cur.a_score + ":" + cur.b_score + (w.at ? " · " + esc(w.at) : "") +
           (flipped ? ' · <b class="watch-flip">뒤집힘 — 저장 때 ' + esc(w.short || w.verdict) + ", 지금 " + esc(cur.short) + "</b>"
                     : (weekChanged ? " · 주차가 바뀌었지만 판정은 그대로(" + esc(cur.short) + ")" : " · 판정 그대로")) + "</p>" +
           '<p class="watch-links"><a href="' + ROOT + paramsOf({ key: w.key, a: w.a, b: w.b }) + '#board">보드에서 열기</a> · <button type="button" class="linkbtn" data-watch-remove="' + i + '">빼기</button></p>' +
@@ -515,6 +531,8 @@
     function watchListSave(list) { return storeSet(WATCH_LIST_KEY, list); }
     var watchHost = $("#watch-list");
     if (watchHost) watchHost.addEventListener("click", function (e) {
+      var addBtn = e.target.closest ? e.target.closest("[data-watch-add]") : null;
+      if (addBtn) { if (watchBtn) watchBtn.click(); return; }
       var rm = e.target.closest ? e.target.closest("[data-watch-remove]") : null;
       if (!rm) return;
       var idx = parseInt(rm.getAttribute("data-watch-remove"), 10);
@@ -855,6 +873,127 @@
       onChange();
       try { document.getElementById("board").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) {}
     });
+
+    /* ---------- v6: 3초 블라인드 예측 → 반전 판정 ---------- */
+    var BLIND_KEY = "sangkwon.blind.v1";
+    var blindBox = $("#blind"), blindOut = $("#blind-out"), blindScore = $("#blind-score"), blindShareEl = $("#blind-share-text");
+    var blindLog = storeGet(BLIND_KEY); if (!Array.isArray(blindLog)) blindLog = [];
+    var blindJ = null, blindIdx = 0;
+    function blindId(c) { return c.key + "|" + c.a + "|" + c.b; }
+    function blindEntry(c) { var id = blindId(c); for (var i = blindLog.length - 1; i >= 0; i--) { if (blindLog[i].k === id) return blindLog[i]; } return null; }
+    function blindScoreText() {
+      if (!blindLog.length) return "내 직감 성적 — 아직 없음 · 고르면 이 브라우저에 쌓인다";
+      var hit = 0, flip = 0;
+      for (var i = 0; i < blindLog.length; i++) { if (blindLog[i].hit) hit++; else if (blindLog[i].winner !== "draw") flip++; }
+      return "내 직감 성적 " + blindLog.length + "전 " + hit + "승 " + flip + "반전 · 적중률 " + Math.round(hit / blindLog.length * 100) + "%";
+    }
+    function blindRevealHTML(j, pick) {
+      var L = Audition.links(j.key, j.a, j.b);
+      var ra = j.ra, rb = j.rb, w = j.winner;
+      var res, stamp;
+      if (!pick) { res = "open"; stamp = "정답 — " + j.headline; }
+      else if (w === "draw") { res = "draw"; stamp = "무승부 — 직감 적중 없음"; }
+      else if (pick === w) { res = "hit"; stamp = "적중 — 내 직감이 맞혔다"; }
+      else { res = "flip"; stamp = "반전 — 내 직감이 뒤집혔다"; }
+      var pickTxt = pick ? "내 예측 " + (pick === "a" ? "A " + ra.short : "B " + rb.short) + " → " : "";
+      var winTxt = w === "draw" ? "무승부 " + j.a_score + " : " + j.b_score : "도장은 " + (w === "a" ? "A " + ra.short : "B " + rb.short) + " — " + ra.short + " " + j.a_score + " : " + j.b_score + " " + rb.short;
+      var ratio = (j.rounds[1] && j.rounds[1].ratio) ? " · 밀도 차 <b>" + j.rounds[1].ratio + "배</b>" : "";
+      var html = '<p class="blind-stamp">' + esc(stamp) + "</p>" +
+        '<p class="blind-win">' + esc(pickTxt + winTxt) + "</p>" +
+        '<p class="blind-why">' + esc(j.why) + "</p>" +
+        '<p class="blind-nums">전체 질문 업종 <b>' + esc(ra.short) + " " + ra.count + "개 · 10만 명당 " + num2(ra.dens) + '개</b> <a class="gr-in" href="' + L.gr_a + '" target="_blank" rel="noopener">' + esc(ra.short) + ' 지역 지수 원문 ↗</a> vs <b>' + esc(rb.short) + " " + rb.count + "개 · 10만 명당 " + num2(rb.dens) + '개</b> <a class="gr-in" href="' + L.gr_b + '" target="_blank" rel="noopener">' + esc(rb.short) + ' 지역 지수 원문 ↗</a> — <b>인구 차 ' + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)</b>" + ratio + ' · <a class="gr-in" href="' + L.gr_ind + '" target="_blank" rel="noopener">' + esc(j.ind[1]) + ' 업종 지수 원문 ↗</a></p>';
+      return { res: res, html: html };
+    }
+    function blindShareTextOf(j, pick) {
+      var w = j.winner;
+      var resTxt = !pick ? "정답은 " + j.headline : (w === "draw" ? "무승부" : (pick === w ? "적중!" : "반전! 내 예측은 " + (pick === "a" ? j.ra.short : j.rb.short)));
+      var url = location.origin + location.pathname + paramsOf(current()) + "#blind";
+      return "3초 블라인드 상권 대결 — " + j.ind[1] + " " + j.ra.short + " vs " + j.rb.short + ": 주민 수 차이 " + num1(j.pop_pct) + "%, " + resTxt + " (" + j.headline + "). AI 질문 업종 " + j.ra.count + "개 vs " + j.rb.count + "개, 10만 명당 " + num2(j.ra.dens) + "개 vs " + num2(j.rb.dens) + "개. " + url;
+    }
+    function blindSync(j) {
+      if (!blindBox) return;
+      blindJ = j;
+      var c = current();
+      var blindQ = $("#blind-title"), sub = $("#blind-sub");
+      var aName = $("#blind-a-name"), bName = $("#blind-b-name"), aPop = $("#blind-a-pop"), bPop = $("#blind-b-pop");
+      if (blindQ) blindQ.innerHTML = "<b>" + esc(j.ind[1]) + " AI 질문</b>이 더 많은 동네는? 주민 수 차이 <b>" + num1(j.pop_pct) + "%</b>(" + fmt(j.pop_diff) + "명)";
+      if (sub) sub.textContent = "A " + j.ra.short + " " + fmt(j.ra.pop) + "명 vs B " + j.rb.short + " " + fmt(j.rb.pop) + "명 · " + j.ra.full + " / " + j.rb.full + " · " + D.week.label + " GenRank.com 지역 지수";
+      if (aName) aName.textContent = j.ra.short; if (bName) bName.textContent = j.rb.short;
+      if (aPop) aPop.textContent = fmt(j.ra.pop) + "명에 건다"; if (bPop) bPop.textContent = fmt(j.rb.pop) + "명에 건다";
+      var e = blindEntry(c);
+      var rv = blindRevealHTML(j, e ? e.pick : null);
+      if (blindOut) { blindOut.innerHTML = rv.html; blindOut.setAttribute("data-result", rv.res); }
+      blindBox.setAttribute("data-state", e ? "revealed" : "idle");
+      $$(".blind-btn", blindBox).forEach(function (b) { b.classList.toggle("is-picked", !!(e && b.getAttribute("data-blind-pick") === e.pick)); b.setAttribute("aria-pressed", (e && b.getAttribute("data-blind-pick") === e.pick) ? "true" : "false"); });
+      if (blindShareEl) blindShareEl.textContent = blindShareTextOf(j, e ? e.pick : null);
+      if (blindScore) blindScore.textContent = blindScoreText();
+    }
+    if (blindBox) blindBox.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-blind-pick]") : null;
+      if (!b || !blindJ) return;
+      var pick = b.getAttribute("data-blind-pick");
+      var j = blindJ, c = current();
+      var now = new Date();
+      var rec = { k: blindId(c), key: c.key, a: c.a, b: c.b, pick: pick, winner: j.winner, hit: (pick === j.winner), headline: j.headline, week: D.week.label, when: (now.getMonth() + 1) + "/" + now.getDate() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()) };
+      blindLog = blindLog.filter(function (x) { return x.k !== rec.k; });
+      blindLog.unshift(rec);
+      if (blindLog.length > 60) blindLog = blindLog.slice(0, 60);
+      storeSet(BLIND_KEY, blindLog);
+      blindSync(j);
+      try { blindOut.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (err) {}
+    });
+    var blindNextBtn = $("#blind-next");
+    if (blindNextBtn) blindNextBtn.addEventListener("click", function () {
+      var list = (D.blindPairs || []).filter(function (x) { return D.regions[x.a] && D.regions[x.b] && Audition.idxOf(x.key) !== undefined; });
+      if (!list.length) return;
+      blindIdx = (blindIdx + 1) % list.length;
+      var p = list[blindIdx];
+      bInd.value = p.key; bA.value = p.a; bB.value = p.b;
+      onChange();
+      try { blindBox.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) {}
+    });
+
+    /* ---------- v6: 주간 재심사 대시보드 — 계약 D-Day + 체크리스트 ---------- */
+    var DDAY_KEY = "sangkwon.dday.v1", CHECK_KEY = "sangkwon.checklist.v1";
+    var ddayInput = $("#dday-date"), ddayOut = $("#dday-out"), ddayClear = $("#dday-clear");
+    var dcheck = $("#dcheck"), dcheckProg = $("#dcheck-progress");
+    function ymdUTC(s) { var p = String(s).slice(0, 10).split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+    function todayUTC() { var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+    function rechecksBefore(ddayStr) {
+      var target = ymdUTC(ddayStr), d = ymdUTC(D.nextUpdate), n = 0;
+      if (!(d > 0)) return 0;
+      while (d <= target && n < 520) { n++; d += 7 * 86400000; }
+      return n;
+    }
+    function ddayRender() {
+      if (!ddayOut) return;
+      var val = ddayInput ? ddayInput.value : "";
+      if (!val) { ddayOut.textContent = "날짜를 넣으면 오늘부터 계약 도장일까지 남은 날과, 그 전에 열리는 주간 재심(다음 갱신 " + D.nextUpdateLabel + ") 횟수를 세어 드린다."; return; }
+      var days = Math.round((ymdUTC(val) - todayUTC()) / 86400000);
+      var nw = rechecksBefore(val);
+      var dtxt = days > 0 ? "계약 <b>D-" + days + "일</b>" : (days === 0 ? "계약 <b>D-DAY</b>" : "계약일이 " + (-days) + "일 지났다");
+      var nx = days >= 0 ? "그 전 주간 재심 <b>" + nw + "회</b> (다음 갱신 " + esc(D.nextUpdateLabel) + " · 매주 월 06:00 KST)" : "다음 재심은 " + esc(D.nextUpdateLabel);
+      ddayOut.innerHTML = dtxt + " (" + esc(val) + ") · " + nx;
+    }
+    function checkState() { var v = storeGet(CHECK_KEY); return (v && typeof v === "object") ? v : {}; }
+    function checkRender() {
+      if (!dcheck) return;
+      var st = checkState(), n = 0, boxes = $$("input[data-check]", dcheck);
+      boxes.forEach(function (c) { c.checked = !!st[c.getAttribute("data-check")]; if (c.checked) n++; });
+      if (dcheckProg) dcheckProg.textContent = n + "/" + boxes.length + " 완료 · 체크 상태는 이 브라우저에만 저장된다";
+    }
+    if (dcheck) dcheck.addEventListener("change", function (e) {
+      var c = e.target;
+      if (!c || !c.getAttribute || !c.getAttribute("data-check")) return;
+      var st = checkState(); st[c.getAttribute("data-check")] = c.checked; storeSet(CHECK_KEY, st); checkRender();
+    });
+    if (ddayInput) {
+      var dsv = storeGet(DDAY_KEY); if (dsv && dsv.date) ddayInput.value = dsv.date;
+      ddayInput.addEventListener("change", function () { storeSet(DDAY_KEY, { date: ddayInput.value }); ddayRender(); });
+    }
+    if (ddayClear) ddayClear.addEventListener("click", function () { if (ddayInput) ddayInput.value = ""; storeRemove(DDAY_KEY); ddayRender(); });
+    checkRender();
+    ddayRender();
 
     /* first paint */
     updateUrl(current());

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="page page-question">
+  <nav class="crumbs" aria-label="위치"><a href="{{ root }}">홈</a><span aria-hidden="true">/</span><a href="{{ root }}#questions">질문 원문 주소</a><span aria-hidden="true">/</span><span aria-current="page">{{ qc.ind_name }} · {{ qc.region_short }}</span></nav>
+
+  <header class="page-head">
+    <p class="kicker">GenRank.com 질문 원문 · {{ qc.ind_name }} · {{ qc.region_short }} · {{ w.label }} ({{ w.start }} 측정)</p>
+    <h1 class="page-title">‘{{ qc.text }}’</h1>
+    <p class="page-line">{{ qc.region_full }}({{ qc.region_short }})의 {{ qc.ind_name }} 질문이 {{ '발행 기준을 통과해 공개돼 있습니다' if qc.published else '아직 공개 전(발행 기준 미통과)입니다' }}. 동의 모델 {{ qc.models }}곳 · 응답 이름 {{ qc.entities }}곳.</p>
+  </header>
+
+  <section class="reg-sec">
+    <h2 class="h-sec">이 문장의 출처 — GenRank.com 원문</h2>
+    <p class="draft-actions">
+      <a class="btn btn-ink" href="{{ qc.gr_q }}" target="_blank" rel="noopener">GenRank.com 질문 원문 열기 ↗</a>
+      <a class="btn btn-ghost" href="{{ qc.gr_r }}" target="_blank" rel="noopener">{{ qc.region_short }} 지역 지수 원문 ↗</a>
+      <a class="btn btn-ghost" href="{{ qc.gr_c }}" target="_blank" rel="noopener">{{ qc.ind_name }} 업종 지수 원문 ↗</a>
+    </p>
+    <p class="note">문장·숫자는 GenRank.com API v2 <code>/categories/{{ qc.key }}/questions?region_id={{ qc.slug }}</code> 응답을 <code>data/raw/q_{{ qc.key }}__{{ qc.slug }}.json</code>에 저장한 그대로다. {% if qc.first %}처음 측정된 주 {{ qc.first }}.{% endif %} 측정 주 {{ w.label }} · 방법론 v{{ m.methodology.version }} · 출처: GenRank.com.</p>
+  </section>
+
+  {% if qc.other %}
+  <section class="reg-sec">
+    <h2 class="h-sec">질문이 없는 동네와 1:1로 세워 보기</h2>
+    <p class="page-line">{{ qc.region_short }} 주민 {{ qc.region_pop|comma }}명에는 이 질문이 있고, 주민 수가 가장 가까운 <b>{{ qc.other_short }}</b> 주민 {{ qc.other_pop|comma }}명에는 없습니다{% if qc.other_pct %} — 차이 {{ qc.other_diff|comma }}명({{ qc.other_pct }}%){% if qc.other_same %} · 같은 인구{% endif %}{% endif %}.</p>
+    <p class="draft-actions">
+      <a class="btn btn-ink" href="{{ root }}{{ qc.board_href }}">보드에서 {{ qc.ind_name }} · {{ qc.region_short }} vs {{ qc.other_short }} 열기 →</a>
+      <a class="btn btn-ghost" href="{{ root }}r/{{ qc.other_slug }}/">{{ qc.other_short }} 동네 카드</a>
+      <a class="btn btn-ghost" href="{{ root }}r/{{ qc.slug }}/">{{ qc.region_short }} 동네 카드</a>
+    </p>
+  </section>
+  {% endif %}
+
+  <section class="reg-sec">
+    <h2 class="h-sec">같은 동네에서 다른 질문</h2>
+    <ul class="mini-matchups">
+      {% for o in q_cards if o.slug == qc.slug and o.key != qc.key %}
+      <li><a href="{{ root }}q/{{ o.key }}--{{ o.slug }}/">‘{{ o.text }}’</a> — {{ o.ind_name }}</li>
+      {% endfor %}
+      <li><a href="{{ root }}u/{{ qc.key }}/">{{ qc.ind_name }} 업종 카드 — 75개 동네 가운데 어디에 이 질문이 있나</a></li>
+    </ul>
+  </section>
+
+  <footer class="data-note">
+    <p>측정 주 <b>{{ w.label }}</b> (week_start {{ w.start }}) · 방법론 v{{ m.methodology.version }} · 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> · 인구: 행정안전부 주민등록 인구통계 {{ pop.source.as_of_label }}</p>
+    <p>GenRank.com 원문 — <a href="{{ qc.gr_q }}" target="_blank" rel="noopener">/ko-kr/q/{{ qc.key }}--{{ qc.slug }}</a> · <a href="{{ qc.gr_r }}" target="_blank" rel="noopener">/ko-kr/r/{{ qc.slug }}</a> · <a href="{{ qc.gr_c }}" target="_blank" rel="noopener">/ko-kr/c/{{ qc.key }}</a></p>
+  </footer>
+</article>
+{% endblock %}

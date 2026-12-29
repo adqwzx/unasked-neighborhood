@@ -1,6 +1,6 @@
 {% macro board(v, pop) %}
 <div class="board-top">
-  <p class="board-kicker">1:1 상권 오디션 판정서 <span>GenRank.com 지역 지수 {{ v.week_label }} · {{ v.week_start }} 측정</span></p>
+  <p class="board-kicker">1:1 상권 오디션 판정서 <span>GenRank.com 지역 지수 {{ v.week_label }} · {{ v.week_start }} 측정</span> <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a></p>
   <p class="board-serial">NO. {{ v.serial }}</p>
 </div>
 <div class="ticket">
@@ -10,7 +10,7 @@
     <p class="ticket-full">{{ v.ra.full_title }}</p>
     <p class="ticket-state ticket-state-{{ v.j.state_a }}">{% if v.j.state_a == 2 %}공개 질문 있음{% elif v.j.state_a == 1 %}공개 전 · 발행 기준 미통과{% else %}공개 질문 없음{% endif %}</p>
     <p class="ticket-line">주민 {{ v.ra.population|comma }}명 · 전체 질문 업종 {{ v.ra.count }}개</p>
-    <p class="ticket-line">주민 10만 명당 {{ '%.2f'|format(v.ra.density) }}개 · 75곳 중 {{ v.ra.density_rank_high }}위</p>
+    <p class="ticket-line">주민 10만 명당 {{ '%.2f'|format(v.ra.density) }}개 · 75곳 중 {{ v.ra.density_rank_high }}위 <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지역 지수 원문 ↗</a></p>
     <p class="ticket-line ticket-mut">행정안전부 {{ pop.source.as_of }} · {{ v.ra.pop_name }}</p>
   </div>
   <p class="ticket-vs" aria-hidden="true">VS</p>
@@ -20,7 +20,7 @@
     <p class="ticket-full">{{ v.rb.full_title }}</p>
     <p class="ticket-state ticket-state-{{ v.j.state_b }}">{% if v.j.state_b == 2 %}공개 질문 있음{% elif v.j.state_b == 1 %}공개 전 · 발행 기준 미통과{% else %}공개 질문 없음{% endif %}</p>
     <p class="ticket-line">주민 {{ v.rb.population|comma }}명 · 전체 질문 업종 {{ v.rb.count }}개</p>
-    <p class="ticket-line">주민 10만 명당 {{ '%.2f'|format(v.rb.density) }}개 · 75곳 중 {{ v.rb.density_rank_high }}위</p>
+    <p class="ticket-line">주민 10만 명당 {{ '%.2f'|format(v.rb.density) }}개 · 75곳 중 {{ v.rb.density_rank_high }}위 <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">{{ v.rb.short }} 지역 지수 원문 ↗</a></p>
     <p class="ticket-line ticket-mut">행정안전부 {{ pop.source.as_of }} · {{ v.rb.pop_name }}</p>
   </div>
 </div>
@@ -29,8 +29,8 @@
   <li class="round round-win-{{ rd.winner }}">
     <div class="round-head"><span class="round-no">{{ rd.no }}</span><span class="round-name">{{ rd.label }} <small>{{ rd.sub }} · {{ rd.points }}점</small></span><span class="round-pt">{% if rd.winner == 'a' %}A +{{ rd.points }}{% elif rd.winner == 'b' %}B +{{ rd.points }}{% else %}동점 0점{% endif %}</span></div>
     <div class="round-cells">
-      <p class="rc rc-a"><span class="rc-tag">A {{ v.ra.short }}</span><span class="rc-val">{{ rd.a }}</span></p>
-      <p class="rc rc-b"><span class="rc-tag">B {{ v.rb.short }}</span><span class="rc-val">{{ rd.b }}</span></p>
+      <p class="rc rc-a"><span class="rc-tag">A {{ v.ra.short }}</span><span class="rc-val">{{ rd.a }}</span>{% if rd.id == 'q' %}{% if v.j.state_a == 2 %}<a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">질문 원문 ↗</a>{% elif v.j.state_a == 1 %}<a class="gr-in" href="{{ v.gr_cra }}" target="_blank" rel="noopener">결과 원문 ↗</a>{% else %}<a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지수 원문 ↗</a>{% endif %}{% else %}<a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지수 원문 ↗</a>{% endif %}</p>
+      <p class="rc rc-b"><span class="rc-tag">B {{ v.rb.short }}</span><span class="rc-val">{{ rd.b }}</span>{% if rd.id == 'q' %}{% if v.j.state_b == 2 %}<a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">질문 원문 ↗</a>{% elif v.j.state_b == 1 %}<a class="gr-in" href="{{ v.gr_crb }}" target="_blank" rel="noopener">결과 원문 ↗</a>{% else %}<a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">{{ v.rb.short }} 지수 원문 ↗</a>{% endif %}{% else %}<a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">{{ v.rb.short }} 지수 원문 ↗</a>{% endif %}</p>
     </div>
   </li>
   {% endfor %}
@@ -41,12 +41,13 @@
     <p class="judge-score"><b>{{ v.ra.short }} {{ v.j.a_score }}</b><span> : </span><b>{{ v.j.b_score }} {{ v.rb.short }}</b></p>
     <p class="judge-line">{% if v.j.winner == 'a' %}도장은 A {{ v.ra.short }}에. {% elif v.j.winner == 'b' %}도장은 B {{ v.rb.short }}에. {% else %}아직 도장을 찍지 마세요. {% endif %}{{ v.j.why }}</p>
     {% if v.j.same_pop %}<p class="judge-pop">같은 인구 조건 — A {{ v.ra.population|comma }}명 vs B {{ v.rb.population|comma }}명 · 차이 {{ v.j.pop_diff|comma }}명({{ v.j.pop_pct }}%)</p>{% endif %}
+    <p class="judge-src">숫자 출처 — <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">A {{ v.ra.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">B {{ v.rb.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a>{% if v.j.state_a == 2 %} · <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">A 질문 원문 ↗</a>{% endif %}{% if v.j.state_b == 2 %} · <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">B 질문 원문 ↗</a>{% endif %}</p>
   </div>
 </div>
 <div class="receipt-lines">
   <p class="rl-h">질문 원문 · 발행 기준</p>
-  <p class="rl"><span class="rl-k">A {{ v.ra.short }}</span><span class="rl-v">{% if v.qa %}‘{{ v.qa.text }}’ · 동의 모델 {{ v.qa.models }}곳 · 응답 이름 {{ v.qa.entities }}곳{% elif v.j.state_a == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_a }}’{% elif v.j.state_a == 1 %}공개 전(발행 기준 미통과){% else %}공개 질문 있음 — 질문 원문 링크에서 확인{% endif %}</span></p>
-  <p class="rl"><span class="rl-k">B {{ v.rb.short }}</span><span class="rl-v">{% if v.qb %}‘{{ v.qb.text }}’ · 동의 모델 {{ v.qb.models }}곳 · 응답 이름 {{ v.qb.entities }}곳{% elif v.j.state_b == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_b }}’{% elif v.j.state_b == 1 %}공개 전(발행 기준 미통과){% else %}공개 질문 있음 — 질문 원문 링크에서 확인{% endif %}</span></p>
+  <p class="rl"><span class="rl-k">A {{ v.ra.short }}</span><span class="rl-v">{% if v.qa %}‘{{ v.qa.text }}’ · 동의 모델 {{ v.qa.models }}곳 · 응답 이름 {{ v.qa.entities }}곳 <a class="gr-in" href="{{ v.root }}q/{{ v.key }}--{{ v.a }}/">{{ v.ra.short }} 질문 카드</a> · <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% elif v.j.state_a == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_a }}’ <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지역 지수 원문 ↗</a>{% elif v.j.state_a == 1 %}공개 전(발행 기준 미통과) <a class="gr-in" href="{{ v.gr_cra }}" target="_blank" rel="noopener">결과 원문 ↗</a>{% else %}공개 질문 있음 — <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% endif %}</span></p>
+  <p class="rl"><span class="rl-k">B {{ v.rb.short }}</span><span class="rl-v">{% if v.qb %}‘{{ v.qb.text }}’ · 동의 모델 {{ v.qb.models }}곳 · 응답 이름 {{ v.qb.entities }}곳 <a class="gr-in" href="{{ v.root }}q/{{ v.key }}--{{ v.b }}/">{{ v.rb.short }} 질문 카드</a> · <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% elif v.j.state_b == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_b }}’ <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">{{ v.rb.short }} 지역 지수 원문 ↗</a>{% elif v.j.state_b == 1 %}공개 전(발행 기준 미통과) <a class="gr-in" href="{{ v.gr_crb }}" target="_blank" rel="noopener">결과 원문 ↗</a>{% else %}공개 질문 있음 — <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% endif %}</span></p>
 </div>
 {% if v.j.state_a == 0 %}
 {% set nd_sentence = v.proposal_a %}

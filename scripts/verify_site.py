@@ -157,7 +157,46 @@ def main() -> int:
 
     # JS sanity: required function names present
     js = (DOCS / "assets" / "app.js").read_text(encoding="utf-8")
-    js_marks = {k: (k in js) for k in ["Audition", "judge", "drawReceiptCanvas", "UIState", "sangkwon.watch.v1", "sangkwon-audition-weekly.ics"]}
+    js_marks = {k: (k in js) for k in ["Audition", "judge", "drawReceiptCanvas", "UIState", "sangkwon.watch.v1", "sangkwon-audition-weekly.ics",
+                                       "sangkwon.blind.v1", "sangkwon.dday.v1", "sangkwon.checklist.v1", "blindRevealHTML", "rechecksBefore", "data-blind-pick"]}
+
+    # ---------- v6: 검색 노출③ sitemap 완전성 · 첫 HTML 에서 크롤 가능한 링크 · 숫자 옆 인라인 GenRank 링크 ----------
+    home_html = (DOCS / "index.html").read_text(encoding="utf-8")
+    home_hrefs = set(re.findall(r'href="([^"]+)"', home_html))
+    sitemap_linked = 0
+    sitemap_missing_home = []
+    for u in sitemap_urls:
+        rel = u[len(BASE):] if u.startswith(BASE) else None
+        if rel is None:
+            sitemap_missing_home.append(u)
+        elif rel == "" or rel in home_hrefs:
+            sitemap_linked += 1
+        else:
+            sitemap_missing_home.append(rel)
+    sm_set = set(sitemap_urls)
+    html_not_in_sitemap = []
+    for f in html_files:
+        rel = str(f.relative_to(DOCS))
+        if rel == "404.html" or rel.startswith("qa"):
+            continue
+        if f.name != "index.html":
+            html_not_in_sitemap.append(rel)
+            continue
+        page_url = BASE + rel[:-len("index.html")]
+        if page_url not in sm_set:
+            html_not_in_sitemap.append(rel)
+    inline_home = len(re.findall(r'class="gr-in"', home_html))
+    inline_board = len(re.findall(r'class="gr-in"', home_html.split('id="board-out"')[1].split('class="board-tools"')[0])) if 'id="board-out"' in home_html else 0
+    q_pages = sorted((DOCS / "q").glob("*/index.html")) if (DOCS / "q").exists() else []
+    sitemap_cov = {
+        "sitemap_urls": len(sitemap_urls),
+        "linked_from_home": sitemap_linked,
+        "missing_from_home": sitemap_missing_home[:8],
+        "html_not_in_sitemap": html_not_in_sitemap[:8],
+        "question_pages": len(q_pages),
+        "inline_genrank_links_home": inline_home,
+        "inline_genrank_links_board": inline_board,
+    }
 
     # live check record (2026-12-28, remote browser; workspace curl is blocked by Vercel checkpoint 403/429)
     live = {
@@ -201,11 +240,12 @@ def main() -> int:
         "status": {"checks_ok": status_ok, "checks_total": len(status["checks"]), "status": status["status"]},
         "design_scan": design,
         "js_marks": js_marks,
+        "sitemap_coverage": sitemap_cov,
         "deeplinks": live,
         "errors": {k: {"count": len(v), "samples": v[:8]} for k, v in errs.items()},
         "ok": (not any(errs.values()) and status_ok == len(status["checks"]) and design["gradients"] == 0
                and design["box_shadows"] == 0 and design["left_accent_strips"] == 0
-               and all(js_marks.values())),
+               and all(js_marks.values()) and not sitemap_missing_home and not html_not_in_sitemap),
     }
     (DOCS / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: report[k] for k in ["counts", "status", "design_scan", "deeplinks", "ok"]}, ensure_ascii=False)[:1600])

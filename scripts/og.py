@@ -159,6 +159,21 @@ def matchup(name: str, a_short: str, b_short: str, headline: str, tag: str, week
     return img
 
 
+def question(text: str, region_short: str, ind_name: str, models: int, entities: int, week_label: str, week_start: str) -> Image.Image:
+    """질문 원문 카드 — /q/{key}--{slug}/"""
+    img, d = _new()
+    _chrome(d, week_label, week_start)
+    d.text((64, 112), f"질문 원문 · {ind_name} · {region_short}", font=_font("sans-700", 26), fill=INK3)
+    lines = _wrap(d, f"‘{text}’", _font("serif-900", 64), 1070)[:3]
+    y = 168
+    for ln in lines:
+        ft = _fit(d, ln, "serif-900", 64, 1070, 36)
+        d.text((60, y), ln, font=ft, fill=INK)
+        y += 82
+    d.text((64, 478), f"동의 모델 {models}곳 · 응답 이름 {entities}곳 · GenRank.com 질문 원문 + 1:1 오디션 대진", font=_font("sans-500", 25), fill=INK2)
+    return img
+
+
 def matrix_card(week_label: str, week_start: str, stats: dict, n_fields: int) -> Image.Image:
     img, d = _new()
     _chrome(d, week_label, week_start)
