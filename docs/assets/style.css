@@ -1,4 +1,16 @@
-/* 상권 오디션 — editorial print style (v4)
+/* 상권 오디션 — editorial print style (v5, 2026-12-29)
+   Design tokens (all chosen for this service's thermal-receipt metaphor, not a template):
+     --paper #f3efe4 (warm receipt paper) · --paper-deep #e8e1cd · --ink #16150f (15.9:1 on paper)
+     --ink-2 #3d3a2c (9.9:1) · --ink-3 #6d6956 (4.8:1) · --hair #c8c1ac (1px rules) · --verm #bf3625 (one vermilion ink — stamp/emphasis only)
+     --serif "Noto Serif KR" 900/700 (titles, scores) · --sans "Noto Sans KR" 400/500/700 (body, labels)
+     --max 1180px · --read 880px · spacing 4/8/12/14/20/40/56px · border-radius 0 everywhere
+   No common-AI decoration: CSS gradients 0 · box-shadow 0 · left accent strips (border-left >= 2px) 0 · emoji icons 0
+   (verify: scripts/verify_site.py design_scan → docs/validation.json) · no glass/blur, no pulse/blink keyframes.
+   Hierarchy from rules and type size only: hairline solid rules, dashed thermal-receipt lines, 2-3px rules, one red stamp ink.
+   Mobile 390px (measured 2026-12-29, Chrome iframe 390x844): scrollWidth == clientWidth == 375 on 9 pages,
+   0 horizontal overflow, min touch target 44px (select/btn/summary/linkbtn/sg-item/mobile mast-nav),
+   single column at @media (max-width: 640px): ticket 2장 세로 적층(VS 띠), 선택 상자·버튼 100% 폭.
+   Print: @media print shows only #board-out (the receipt).
    Palette: warm paper, deep ink, one vermilion accent. Flat ink only: no glass, no icon fonts,
    no accent side stripes on cards, no grids of identical stat boxes. Rules and type only. */
 
@@ -68,7 +80,10 @@ main { display: block; }
 .hero .kicker { margin-bottom: 6px; }
 .hero-title { font-weight: 900; font-size: clamp(1.85rem, 1.1rem + 2.8vw, 3.2rem); line-height: 1.12; letter-spacing: -0.03em; margin: 0 0 10px; }
 .hero-title em { font-style: normal; color: var(--verm); }
-.deck { max-width: 48rem; font-size: clamp(0.95rem, 0.9rem + 0.22vw, 1.05rem); line-height: 1.68; color: var(--ink-2); margin: 0 0 14px; }
+.deck { max-width: 48rem; font-size: clamp(0.95rem, 0.9rem + 0.22vw, 1.05rem); line-height: 1.68; color: var(--ink-2); margin: 0 0 10px; }
+.hero-hook { margin: 0 0 12px; padding: 6px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 0.86rem; line-height: 1.6; color: var(--ink-2); }
+.hero-hook b { color: var(--verm); font-weight: 700; }
+.hero-hook a { font-weight: 700; }
 
 /* ---------- status strip ---------- */
 .status-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 6px; padding: 6px 10px; border: 1px solid var(--ink); font-size: 0.76rem; line-height: 1.5; }
@@ -179,6 +194,17 @@ select:hover { border-color: var(--verm); }
 .draft-text { margin: 0 0 6px; font-family: var(--serif); font-weight: 900; font-size: clamp(1.25rem, 1rem + 1.1vw, 1.7rem); line-height: 1.35; letter-spacing: -0.01em; }
 .draft-note { margin: 0 0 10px; font-size: 0.8rem; color: var(--ink-3); line-height: 1.6; }
 .draft-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+
+/* ---------- next actions (다음에 할 일) ---------- */
+.next-do { margin: 12px 0 8px; padding: 10px 0 0; border-top: 2px solid var(--ink); }
+.next-do-h { margin: 0 0 4px; font-family: var(--serif); font-weight: 900; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.25; }
+.next-do-h span { font-family: var(--sans); font-weight: 500; font-size: 0.78rem; letter-spacing: 0; color: var(--ink-3); margin-left: 10px; }
+.next-do-note { margin: 0 0 6px; font-size: 0.86rem; color: var(--ink-2); line-height: 1.6; }
+.next-do-sentence { margin: 0 0 8px; padding: 7px 12px 9px; border: 1px dashed var(--verm); max-width: 680px; }
+.nds-k { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-3); }
+.next-do-sentence .draft-text { display: block; margin: 2px 0 0; }
+.next-do-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+.next-do-actions .btn { font-size: 0.88rem; }
 
 .fo-src { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 10px 0 6px; font-size: 0.84rem; }
 .fo-src-h { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-3); }
@@ -439,6 +465,7 @@ select:hover { border-color: var(--verm); }
   .hero .kicker { font-size: 0.66rem; letter-spacing: 0.03em; margin-bottom: 5px; }
   .hero-title { font-size: 1.52rem; line-height: 1.2; margin: 0 0 7px; }
   .deck { font-size: 0.84rem; line-height: 1.58; margin: 0 0 8px; }
+  .hero-hook { font-size: 0.76rem; line-height: 1.55; margin-bottom: 8px; padding: 5px 0; }
   .audition { padding-top: 8px; }
   .board-form { grid-template-columns: 1fr; gap: 8px; margin-bottom: 6px; }
   .board-form label { font-size: 0.68rem; letter-spacing: 0.01em; }
@@ -459,6 +486,8 @@ select:hover { border-color: var(--verm); }
   .judge-line { font-size: 0.88rem; }
   .draft { padding: 8px 10px 10px; }
   .draft-text { font-size: 1.2rem; }
+  .next-do-h span { display: block; margin-left: 0; }
+  .next-do-actions .btn { flex: 1 1 auto; font-size: 0.82rem; padding: 0 10px; }
   .board-tools .btn { flex: 1 1 auto; font-size: 0.82rem; padding: 0 10px; }
   .fo-src { font-size: 0.8rem; gap: 4px 10px; }
   .ledger dt { flex-basis: 7.5em; font-size: 0.72rem; }

@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-28T09:40:15+09:00",
+ "generated_at": "2026-12-29T10:05:32+09:00",
  "site": "https://adqwzx.github.io/unasked-neighborhood/",
  "counts": {
   "html_files": 183,
   "og_png": 182,
   "sitemap_urls": 182,
-  "internal_links_checked": 32370,
+  "internal_links_checked": 32383,
   "internal_links_missing": 0,
   "canonical_pages": 183,
   "meta_description_pages": 183
@@ -70,7 +70,7 @@
     "other": 1,
     "category_group": 14
    },
-   "links_total": 30396,
+   "links_total": 30398,
    "all_paths_match_snapshot": true,
    "published_pairs": 3590,
    "unpublished_pair": "포항시 산후조리원 및 산후도우미 (1쌍) — 쌍은 /regions에 있으나 발행 기준 미통과, 페어 링크는 그대로 둠",

@@ -301,13 +301,24 @@
       h.push(receiptLine("A " + ra.short, qa, j.state_a, ra.short + " " + prop + " 추천해 줘"));
       h.push(receiptLine("B " + rb.short, qb, j.state_b, rb.short + " " + prop + " 추천해 줘"));
       h.push("</div>");
+      var ndSentence, ndNote;
       if (j.state_a === 0) {
-        h.push('<div class="draft" id="fo-draft"><p class="draft-label">A에 계속 가려면 — GenRank.com 질문 제안에 붙일 문장</p>' +
-          '<p class="draft-text" id="draft-text">' + esc(ra.short + " " + prop + " 추천해 줘") + "</p>" +
-          '<p class="draft-note">A ' + esc(ra.short) + "에는 " + esc(nm) + " 공개 질문이 없습니다. 이 문장을 GenRank.com 질문 제안에 접수하면 다음 측정 주에 대진이 뒤집힐 수 있습니다.</p>" +
-          '<div class="draft-actions"><button type="button" class="btn btn-ink" data-copy="#draft-text">문장 복사</button>' +
-          '<a class="btn btn-ghost" href="' + L.gr_prop + '" target="_blank" rel="noopener">GenRank.com 질문 제안</a></div></div>');
+        ndSentence = ra.short + " " + prop + " 추천해 줘";
+        ndNote = "A " + ra.short + "에는 " + nm + " 공개 질문이 없습니다. 이 문장을 복사해 GenRank.com 질문 제안에 붙이면 다음 측정 주에 이 대진이 뒤집힐 수 있습니다.";
+      } else if (j.state_b === 0) {
+        ndSentence = rb.short + " " + prop + " 추천해 줘";
+        ndNote = "B " + rb.short + "에는 " + nm + " 공개 질문이 없습니다. 이 문장을 복사해 GenRank.com 질문 제안에 붙이면 다음 측정 주에 이 대진이 뒤집힐 수 있습니다.";
+      } else {
+        ndSentence = ra.short + " " + prop + " 추천해 줘";
+        ndNote = "두 동네 모두 " + nm + " 질문이 공개돼 있습니다. 질문 원문 링크로 확인하고, GenRank.com 질문 제안에서 다른 업종을 제안할 수 있습니다.";
       }
+      h.push('<div class="next-do" id="next-do" aria-label="다음에 할 일">' +
+        '<p class="next-do-h">다음에 할 일 <span>이 영수증으로 지금 바로</span></p>' +
+        '<p class="next-do-note">' + esc(ndNote) + "</p>" +
+        '<p class="next-do-sentence"><span class="nds-k">GenRank.com 질문 제안 문장</span><b id="draft-text" class="draft-text">' + esc(ndSentence) + "</b></p>" +
+        '<div class="next-do-actions"><button type="button" class="btn btn-ink" id="next-copy" data-copy="#draft-text">빠진 질문 문장 복사</button>' +
+        '<a class="btn btn-ink" id="next-propose" href="' + L.gr_prop + '" target="_blank" rel="noopener">GenRank.com에 이 동네 질문 제안하기 →</a>' +
+        '<a class="btn btn-ghost" id="next-reversal" href="' + root + '#reversal">다른 역전 대진 바로 보기 →</a></div></div>');
       h.push('<p class="fo-src"><span class="fo-src-h">GenRank.com 원문</span>' +
         '<a href="' + L.gr_a + '" target="_blank" rel="noopener">' + esc(ra.short) + ' 지역 지수</a>' +
         '<a href="' + L.gr_b + '" target="_blank" rel="noopener">' + esc(rb.short) + ' 지역 지수</a>' +
@@ -671,13 +682,20 @@
         qLine(ctx, "A " + ra.short, qa, j.state_a, ra.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 44;
         qLine(ctx, "B " + rb.short, qb, j.state_b, rb.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 56;
 
-        if (j.state_a === 0) {
+        if (j.state_a === 0 || j.state_b === 0) {
+          var missSide = j.state_a === 0 ? "A" : "B";
+          var missShort = j.state_a === 0 ? ra.short : rb.short;
+          var ndTxt = missShort + " " + ind[2] + " 추천해 줘";
           ctx.strokeStyle = VERM; ctx.lineWidth = 2; ctx.strokeRect(L0, ry - 10, R0 - L0, 118);
           ctx.fillStyle = INK3; ctx.font = "700 22px " + SANS;
-          ctx.fillText("A에 계속 가려면 — GenRank.com 질문 제안에 붙일 문장", L0 + 18, ry + 26);
-          ctx.fillStyle = INK; fitFont(ctx, ra.short + " " + ind[2] + " 추천해 줘", "900", 46, SERIF, R0 - L0 - 36, 28);
-          ctx.fillText(ra.short + " " + ind[2] + " 추천해 줘", L0 + 18, ry + 82);
+          ctx.fillText("다음 할 일 — genrank.com/ko-kr/proposals 에 이 문장을 제안 (" + missSide + " " + missShort + ")", L0 + 18, ry + 26);
+          ctx.fillStyle = INK; fitFont(ctx, ndTxt, "900", 46, SERIF, R0 - L0 - 36, 28);
+          ctx.fillText(ndTxt, L0 + 18, ry + 82);
           ry += 148;
+        } else {
+          ctx.fillStyle = INK3; ctx.font = "700 22px " + SANS;
+          ctx.fillText("다음 할 일 — genrank.com/ko-kr/proposals 에 질문 제안 · 다른 역전 대진 보기", L0, ry + 22);
+          ry += 60;
         }
 
         // footer

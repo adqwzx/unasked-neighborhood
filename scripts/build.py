@@ -180,7 +180,17 @@ def build():
     provinces = m["provinces"]
     kst = timezone(timedelta(hours=9))
     now_kst = datetime.now(kst)
+    # 스냅샷 '받은 날' = data/raw/_etags.json 에 기록된 실제 API 응답 수신 시각 중 가장 늦은 날짜(없으면 오늘).
     snapshot_date = now_kst.strftime("%Y-%m-%d")
+    _etags_path = ROOT / "data" / "raw" / "_etags.json"
+    if _etags_path.exists():
+        try:
+            _et = json.loads(_etags_path.read_text(encoding="utf-8"))
+            _dates = [str(v.get("fetched_at", ""))[:10] for v in _et.values() if isinstance(v, dict) and v.get("fetched_at")]
+            if _dates:
+                snapshot_date = max(_dates)
+        except Exception:
+            pass
 
     # ---------- 지난 주 스냅샷과 비교 + 다음 갱신 + 데이터 점검 ----------
     snap_root = ROOT / "data" / "snapshot"
