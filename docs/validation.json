@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T07:57:51+09:00",
+ "generated_at": "2026-12-31T07:54:57+09:00",
  "site": "https://adqwzx.github.io/unasked-neighborhood/",
  "counts": {
   "html_files": 200,
@@ -78,8 +78,8 @@
    "unique_deeplink_paths": 7369,
    "by_kind": {
     "hub": 6,
-    "region": 75,
     "category": 91,
+    "region": 75,
     "question": 3591,
     "category_region": 3591,
     "other": 1,

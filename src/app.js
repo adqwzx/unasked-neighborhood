@@ -116,6 +116,23 @@
     run();
   })();
 
+  /* ---------- v7: 접힌 2차 섹션(#blind · #recheck) — 해시로 들어오면 펼친다 ---------- */
+  (function hashFold() {
+    function openFold() {
+      var id = (location.hash || "").slice(1);
+      if (!id) return;
+      var el = document.getElementById(id);
+      if (!el) return;
+      var d = el.tagName === "DETAILS" ? el : (el.closest ? el.closest("details") : null);
+      if (d && !d.open) {
+        d.open = true;
+        try { el.scrollIntoView({ behavior: "auto", block: "start" }); } catch (e) {}
+      }
+    }
+    window.addEventListener("hashchange", openFold);
+    openFold();
+  })();
+
   /* ---------- copy / print ---------- */
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -274,6 +291,15 @@
       var prop = ind[2], nm = ind[1];
       var h = [];
       h.push('<div class="board-top"><p class="board-kicker">1:1 상권 오디션 판정서 <span>GenRank.com 지역 지수 ' + esc(D.week.label) + " · " + esc(D.week.start) + ' 측정</span> <a class="gr-in" href="' + L.gr_ind + '" target="_blank" rel="noopener">' + esc(nm) + ' 업종 지수 원문 ↗</a></p><p class="board-serial">NO. ' + esc(j.serial) + "</p></div>");
+      var stamp = j.winner === "a" ? "A 승" : (j.winner === "b" ? "B 승" : "무승부");
+      var lead = j.winner === "a" ? ("도장은 A " + ra.short + "에. ") : (j.winner === "b" ? ("도장은 B " + rb.short + "에. ") : "아직 도장을 찍지 마세요. ");
+      var srcLine = '<p class="judge-src">숫자 출처 — <a class="gr-in" href="' + L.gr_a + '" target="_blank" rel="noopener">A ' + esc(ra.short) + ' 지역 지수 원문 ↗</a> · <a class="gr-in" href="' + L.gr_b + '" target="_blank" rel="noopener">B ' + esc(rb.short) + ' 지역 지수 원문 ↗</a> · <a class="gr-in" href="' + L.gr_ind + '" target="_blank" rel="noopener">' + esc(nm) + ' 업종 지수 원문 ↗</a>' + (j.state_a === 2 ? ' · <a class="gr-in" href="' + L.gr_qa + '" target="_blank" rel="noopener">A 질문 원문 ↗</a>' : "") + (j.state_b === 2 ? ' · <a class="gr-in" href="' + L.gr_qb + '" target="_blank" rel="noopener">B 질문 원문 ↗</a>' : "") + "</p>";
+      h.push('<div class="judgement judgement-' + j.winner + '">' +
+        '<p class="judge-stamp judge-stamp-' + j.winner + '">' + stamp + "</p>" +
+        '<div class="judge-main"><p class="judge-score"><b>' + esc(ra.short) + " " + j.a_score + "</b><span> : </span><b>" + j.b_score + " " + esc(rb.short) + "</b></p>" +
+        '<p class="judge-line">' + esc(lead + j.why) + "</p>" +
+        (j.same_pop ? '<p class="judge-pop">같은 인구 조건 — A ' + fmt(ra.pop) + "명 vs B " + fmt(rb.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)</p>" : "") +
+        srcLine + "</div></div>");
       h.push('<div class="ticket">');
       h.push(ticketSide("a", "A · 내가 계약하려는 동네", ra, j.state_a, L.gr_a));
       h.push('<p class="ticket-vs" aria-hidden="true">VS</p>');
@@ -290,15 +316,6 @@
           '<p class="rc rc-b"><span class="rc-tag">B ' + esc(rb.short) + '</span><span class="rc-val">' + esc(rd.b) + '</span><a class="gr-in" href="' + lkb.href + '" target="_blank" rel="noopener">' + esc(lkb.label) + "</a></p></div></li>");
       }
       h.push("</ol>");
-      var stamp = j.winner === "a" ? "A 승" : (j.winner === "b" ? "B 승" : "무승부");
-      var lead = j.winner === "a" ? ("도장은 A " + ra.short + "에. ") : (j.winner === "b" ? ("도장은 B " + rb.short + "에. ") : "아직 도장을 찍지 마세요. ");
-      var srcLine = '<p class="judge-src">숫자 출처 — <a class="gr-in" href="' + L.gr_a + '" target="_blank" rel="noopener">A ' + esc(ra.short) + ' 지역 지수 원문 ↗</a> · <a class="gr-in" href="' + L.gr_b + '" target="_blank" rel="noopener">B ' + esc(rb.short) + ' 지역 지수 원문 ↗</a> · <a class="gr-in" href="' + L.gr_ind + '" target="_blank" rel="noopener">' + esc(nm) + ' 업종 지수 원문 ↗</a>' + (j.state_a === 2 ? ' · <a class="gr-in" href="' + L.gr_qa + '" target="_blank" rel="noopener">A 질문 원문 ↗</a>' : "") + (j.state_b === 2 ? ' · <a class="gr-in" href="' + L.gr_qb + '" target="_blank" rel="noopener">B 질문 원문 ↗</a>' : "") + "</p>";
-      h.push('<div class="judgement judgement-' + j.winner + '">' +
-        '<p class="judge-stamp judge-stamp-' + j.winner + '">' + stamp + "</p>" +
-        '<div class="judge-main"><p class="judge-score"><b>' + esc(ra.short) + " " + j.a_score + "</b><span> : </span><b>" + j.b_score + " " + esc(rb.short) + "</b></p>" +
-        '<p class="judge-line">' + esc(lead + j.why) + "</p>" +
-        (j.same_pop ? '<p class="judge-pop">같은 인구 조건 — A ' + fmt(ra.pop) + "명 vs B " + fmt(rb.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)</p>" : "") +
-        srcLine + "</div></div>");
       h.push('<div class="receipt-lines"><p class="rl-h">질문 원문 · 발행 기준</p>');
       var XA = { card: root + "q/" + key + "--" + a + "/", grq: L.gr_qa, grcr: L.gr_cra, gr: L.gr_a, short: ra.short };
       var XB = { card: root + "q/" + key + "--" + b + "/", grq: L.gr_qb, grcr: L.gr_crb, gr: L.gr_b, short: rb.short };
@@ -926,6 +943,8 @@
       var rv = blindRevealHTML(j, e ? e.pick : null);
       if (blindOut) { blindOut.innerHTML = rv.html; blindOut.setAttribute("data-result", rv.res); }
       blindBox.setAttribute("data-state", e ? "revealed" : "idle");
+      var blindSum = $("#blind-sum");
+      if (blindSum) blindSum.textContent = j.ind[1] + " AI 질문이 더 많은 동네는? — " + j.ra.short + " vs " + j.rb.short + (e ? (j.winner === "draw" ? " · 결과: 무승부 " + j.headline : (e.hit ? " · 내 직감 적중 — " : " · 내 직감 반전 — ") + j.headline) : " · 먼저 직감으로 고르고 판정을 연다");
       $$(".blind-btn", blindBox).forEach(function (b) { b.classList.toggle("is-picked", !!(e && b.getAttribute("data-blind-pick") === e.pick)); b.setAttribute("aria-pressed", (e && b.getAttribute("data-blind-pick") === e.pick) ? "true" : "false"); });
       if (blindShareEl) blindShareEl.textContent = blindShareTextOf(j, e ? e.pick : null);
       if (blindScore) blindScore.textContent = blindScoreText();

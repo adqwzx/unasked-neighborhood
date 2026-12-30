@@ -5,36 +5,10 @@
 <article class="home">
 
 <section class="hero" id="top">
-  <p class="kicker">상가 계약 도장 전날 · 1인 매장 사장님 · 3초 블라인드 예측 → 반전 판정 · GenRank.com 지역 지수 {{ w.label }} · {{ w.start }} 측정</p>
+  <p class="kicker">상가 계약 도장 전날 · 1인 매장 사장님 · GenRank.com 지역 지수 {{ w.label }} · {{ w.start }} 측정</p>
   <h1 class="hero-title">간판 걸 동네, 같은 업종으로 <em>1:1 맞대결</em></h1>
-  <p class="deck">계약 도장을 찍기 전날, 후보 동네 <b>A</b>와 옆 동네 <b>B</b>를 같은 업종으로 세운다. 먼저 <b>3초 블라인드 예측</b>으로 어느 쪽에 AI 질문이 더 많을지 직감을 걸고, 고르는 순간 GenRank.com 지역 지수와 행정안전부 주민등록 인구가 <b>4라운드 9점</b>으로 판정을 연다 — 적중이면 스탬프, 반전이면 뒤집힌 판정 영수증이 나온다. 빠진 질문은 그 자리에서 GenRank.com에 제안한다.</p>
-  {% if week_diff.has_prev %}
-  <p class="hero-hook"><b>이번 주 재심</b> {{ week_diff.prev_label }} → {{ w.label }} · 새로 문 연 질문 <b>{{ week_diff.newly_published_n }}쌍</b> · 발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍{% if week_diff.published_delta >= 0 %} (+{{ week_diff.published_delta }}){% endif %}{% if flip_cards %} · 판정이 뒤집힌 대진 <b>{{ actx.weekly_flips_total }}개</b> — 대표 {{ flip_cards[0].a_short }} × {{ flip_cards[0].industry_name }}{% endif %} · 매주 월 06:00 KST 자동 재심 · <a href="#recheck">주간 재심사 대시보드</a> · <a href="#feed">주간 피드</a></p>
-  {% endif %}
-
-  <section class="blind" id="blind" data-state="revealed" aria-labelledby="blind-title">
-    <p class="blind-kicker">3초 블라인드 예측 <span>계약 전날 직감 시험 — 맞히면 적중, 틀리면 반전</span></p>
-    <h2 class="blind-q" id="blind-title"><b id="blind-q-lead">{{ v.ind.name }} AI 질문</b>이 더 많은 동네는? 주민 수 차이 <b id="blind-q-pct">{{ v.j.pop_pct }}%</b>({{ v.j.pop_diff|comma }}명)</h2>
-    <p class="blind-sub" id="blind-sub">A {{ v.ra.short }} {{ v.ra.population|comma }}명 vs B {{ v.rb.short }} {{ v.rb.population|comma }}명 · {{ v.ra.full_title }} / {{ v.rb.full_title }} · {{ w.label }} GenRank.com 지역 지수</p>
-    <div class="blind-choices" role="group" aria-label="직감으로 한쪽을 고르세요">
-      <button type="button" class="blind-btn" data-blind-pick="a"><span class="bb-tag">A · 왼쪽</span><b id="blind-a-name">{{ v.ra.short }}</b><small id="blind-a-pop">{{ v.ra.population|comma }}명에 건다</small></button>
-      <button type="button" class="blind-btn" data-blind-pick="b"><span class="bb-tag">B · 오른쪽</span><b id="blind-b-name">{{ v.rb.short }}</b><small id="blind-b-pop">{{ v.rb.population|comma }}명에 건다</small></button>
-    </div>
-    <p class="blind-hint" id="blind-hint">A {{ v.ra.short }} 아니면 B {{ v.rb.short }} — AI 질문이 더 많은 쪽에 건다. 고르는 순간 실제 판정이 열린다. 맞히면 적중, 틀리면 반전.</p>
-    <div class="blind-out" id="blind-out" data-result="open" aria-live="polite">
-      <p class="blind-stamp" id="blind-stamp">정답 — {{ v.j.headline }}</p>
-      <p class="blind-win" id="blind-win">도장은 {% if v.j.winner == 'a' %}A {{ v.ra.short }}{% elif v.j.winner == 'b' %}B {{ v.rb.short }}{% else %}어느 쪽도 아님 (무승부){% endif %} — {{ v.ra.short }} {{ v.j.a_score }} : {{ v.j.b_score }} {{ v.rb.short }}</p>
-      <p class="blind-why" id="blind-why">{{ v.j.why }}</p>
-      <p class="blind-nums" id="blind-nums">전체 질문 업종 <b>{{ v.ra.short }} {{ v.ra.count }}개 · 10만 명당 {{ '%.2f'|format(v.ra.density) }}개</b> <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지역 지수 원문 ↗</a> vs <b>{{ v.rb.short }} {{ v.rb.count }}개 · 10만 명당 {{ '%.2f'|format(v.rb.density) }}개</b> <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">{{ v.rb.short }} 지역 지수 원문 ↗</a> — 밀도 차 <b>{{ v.j.rounds[1].ratio }}배</b> · <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a></p>
-    </div>
-    <div class="blind-tools">
-      <button type="button" class="btn btn-ghost" id="blind-next">다음 블라인드 대결 →</button>
-      <button type="button" class="btn btn-ghost" id="blind-share" data-copy="#blind-share-text">직감 결과 문구 복사</button>
-      <span class="blind-score" id="blind-score" aria-live="polite">내 직감 성적 — 아직 없음 · 고르면 이 브라우저에 쌓인다</span>
-    </div>
-    <p class="visually-hidden" id="blind-share-text">3초 블라인드 상권 대결 — {{ v.ind.name }} {{ v.ra.short }} vs {{ v.rb.short }}: 주민 수 차이 {{ v.j.pop_pct }}%, 정답 {{ v.j.headline }}. AI 질문 {{ v.ra.count }}개 vs {{ v.rb.count }}개.</p>
-    <p class="blind-top5"><b>이 서비스가 아니면 모를 발견 — 역전 TOP 5</b> {% for x in reversal_cards %}<a href="#reversal">{{ '%02d' % x.rank }} {{ x.lo_short }} vs {{ x.hi_short }} <b>{{ x.ratio }}배</b></a>{% if not loop.last %} · {% endif %}{% endfor %} — 인구 ±5% 안에서 AI 질문 밀도 차. <a href="#reversal">표 전체 보기</a></p>
-  </section>
+  <p class="deck">계약 도장을 찍기 전날, 후보 동네 <b>A</b>와 옆 동네 <b>B</b>를 같은 업종으로 세우면 GenRank.com 지역 지수와 행정안전부 주민등록 인구가 <b>4라운드 9점</b>으로 승부를 가린다. 업종과 두 동네를 고르면 아래 판정서가 그 자리에서 다시 계산된다.</p>
+  <p class="rev-strip"><span class="rs-k">이 서비스가 아니면 모를 발견 — 역전 TOP 5</span>{% for x in reversal_cards %}<a href="#reversal"><span class="rs-no">{{ '%02d' % x.rank }}</span>{{ x.lo_short }} vs {{ x.hi_short }} <b>{{ x.ratio }}배</b></a>{% endfor %}<a class="rs-all" href="#reversal">표 전체 →</a></p>
 
   <section class="audition" id="board" aria-labelledby="board-title">
     <h2 class="visually-hidden" id="board-title">1:1 상권 오디션 보드 — 업종, A 동네, B 동네를 고르면 판정이 바뀐다</h2>
@@ -94,9 +68,42 @@
   </section>
 </section>
 
-<section class="section" id="recheck">
-  <div class="sec-head"><span class="sec-no">R</span><h2 class="sec-title">내 후보 동네 주간 재심사 대시보드 — 매주 월 06:00 KST 다시 도장 찍기</h2></div>
-  <p class="sec-lede">한 번 판정하고 끝나지 않는다. 후보 두 동네를 <b>[워치리스트에 담기]</b>로 저장하면 이 대시보드가 매주 월요일 06:00 KST 새 측정 주와 저장 당시의 판정을 나란히 놓고 <b>점수·승패 변동</b>을 보여 준다. 계약 도장 날짜를 넣으면 그 전에 열리는 재심 횟수를 세고, 한 번 누르면 캘린더(.ics)에 재심 일정이 들어간다.</p>
+<section class="section" aria-label="3초 블라인드 예측">
+  <details class="fold blind" id="blind" data-state="revealed" aria-labelledby="blind-title">
+    <summary class="fold-s"><span class="fold-k">3초 블라인드 예측</span><span class="fold-t" id="blind-sum">두 동네 중 AI 질문이 더 많은 쪽은? — 먼저 직감으로 고르고 판정을 연다</span></summary>
+    <div class="fold-in">
+      <p class="blind-kicker">3초 블라인드 예측 <span>계약 전날 직감 시험 — 맞히면 적중, 틀리면 반전</span></p>
+      <h2 class="blind-q" id="blind-title"><b id="blind-q-lead">{{ v.ind.name }} AI 질문</b>이 더 많은 동네는? 주민 수 차이 <b id="blind-q-pct">{{ v.j.pop_pct }}%</b>({{ v.j.pop_diff|comma }}명)</h2>
+      <p class="blind-sub" id="blind-sub">A {{ v.ra.short }} {{ v.ra.population|comma }}명 vs B {{ v.rb.short }} {{ v.rb.population|comma }}명 · {{ v.ra.full_title }} / {{ v.rb.full_title }} · {{ w.label }} GenRank.com 지역 지수</p>
+      <div class="blind-choices" role="group" aria-label="직감으로 한쪽을 고르세요">
+        <button type="button" class="blind-btn" data-blind-pick="a"><span class="bb-tag">A · 왼쪽</span><b id="blind-a-name">{{ v.ra.short }}</b><small id="blind-a-pop">{{ v.ra.population|comma }}명에 건다</small></button>
+        <button type="button" class="blind-btn" data-blind-pick="b"><span class="bb-tag">B · 오른쪽</span><b id="blind-b-name">{{ v.rb.short }}</b><small id="blind-b-pop">{{ v.rb.population|comma }}명에 건다</small></button>
+      </div>
+      <p class="blind-hint" id="blind-hint">A {{ v.ra.short }} 아니면 B {{ v.rb.short }} — AI 질문이 더 많은 쪽에 건다. 고르는 순간 실제 판정이 열린다. 맞히면 적중, 틀리면 반전.</p>
+      <div class="blind-out" id="blind-out" data-result="open" aria-live="polite">
+        <p class="blind-stamp" id="blind-stamp">정답 — {{ v.j.headline }}</p>
+        <p class="blind-win" id="blind-win">도장은 {% if v.j.winner == 'a' %}A {{ v.ra.short }}{% elif v.j.winner == 'b' %}B {{ v.rb.short }}{% else %}어느 쪽도 아님 (무승부){% endif %} — {{ v.ra.short }} {{ v.j.a_score }} : {{ v.j.b_score }} {{ v.rb.short }}</p>
+        <p class="blind-why" id="blind-why">{{ v.j.why }}</p>
+        <p class="blind-nums" id="blind-nums">전체 질문 업종 <b>{{ v.ra.short }} {{ v.ra.count }}개 · 10만 명당 {{ '%.2f'|format(v.ra.density) }}개</b> <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지역 지수 원문 ↗</a> vs <b>{{ v.rb.short }} {{ v.rb.count }}개 · 10만 명당 {{ '%.2f'|format(v.rb.density) }}개</b> <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">{{ v.rb.short }} 지역 지수 원문 ↗</a> — 밀도 차 <b>{{ v.j.rounds[1].ratio }}배</b> · <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a></p>
+      </div>
+      <div class="blind-tools">
+        <button type="button" class="btn btn-ghost" id="blind-next">다음 블라인드 대결 →</button>
+        <button type="button" class="btn btn-ghost" id="blind-share" data-copy="#blind-share-text">직감 결과 문구 복사</button>
+        <span class="blind-score" id="blind-score" aria-live="polite">내 직감 성적 — 아직 없음 · 고르면 이 브라우저에 쌓인다</span>
+      </div>
+      <p class="visually-hidden" id="blind-share-text">3초 블라인드 상권 대결 — {{ v.ind.name }} {{ v.ra.short }} vs {{ v.rb.short }}: 주민 수 차이 {{ v.j.pop_pct }}%, 정답 {{ v.j.headline }}. AI 질문 {{ v.ra.count }}개 vs {{ v.rb.count }}개.</p>
+    </div>
+  </details>
+</section>
+
+<section class="section" aria-label="주간 재심사 대시보드">
+  <details class="fold fold-recheck" id="recheck">
+    <summary class="fold-s"><span class="sec-no">R</span><span class="fold-k">주간 재심사 대시보드</span><span class="fold-t">{% if week_diff.has_prev %}이번 주 재심 {{ week_diff.prev_label }} → {{ w.label }} · 새로 문 연 질문 <b>{{ week_diff.newly_published_n }}쌍</b> · 발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍{% if week_diff.published_delta >= 0 %} (+{{ week_diff.published_delta }}){% endif %}{% if flip_cards %} · 판정이 뒤집힌 대진 <b>{{ actx.weekly_flips_total }}개</b>{% endif %} · {% endif %}계약 D-Day 체크리스트 · 워치리스트 · 다음 갱신 .ics — 매주 월 06:00 KST 자동 재심</span></summary>
+    <div class="fold-in">
+      {% if week_diff.has_prev %}
+      <p class="hero-hook"><b>이번 주 재심</b> {{ week_diff.prev_label }} → {{ w.label }} · 새로 문 연 질문 <b>{{ week_diff.newly_published_n }}쌍</b> · 발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍{% if week_diff.published_delta >= 0 %} (+{{ week_diff.published_delta }}){% endif %}{% if flip_cards %} · 판정이 뒤집힌 대진 <b>{{ actx.weekly_flips_total }}개</b> — 대표 {{ flip_cards[0].a_short }} × {{ flip_cards[0].industry_name }}{% endif %} · 매주 월 06:00 KST 자동 재심 · <a href="#feed">주간 피드</a></p>
+      {% endif %}
+      <p class="sec-lede">한 번 판정하고 끝나지 않는다. 후보 두 동네를 <b>[워치리스트에 담기]</b>로 저장하면 이 대시보드가 매주 월요일 06:00 KST 새 측정 주와 저장 당시의 판정을 나란히 놓고 <b>점수·승패 변동</b>을 보여 준다. 계약 도장 날짜를 넣으면 그 전에 열리는 재심 횟수를 세고, 한 번 누르면 캘린더(.ics)에 재심 일정이 들어간다.</p>
   <div class="recheck-grid">
     <div class="rc-block">
       <h3 class="h-sub">계약 D-Day 체크리스트</h3>
@@ -145,6 +152,8 @@
   </div>
   <p class="note">비교 원본: <code>data/snapshot/{{ week_diff.prev_start }}/snapshot.json</code> → <code>data/snapshot/{{ w.start }}/snapshot.json</code>. 워치리스트에 담은 대진은 다시 열 때마다 저장 당시의 승패·점수와 지금 판정을 자동으로 비교한다.</p>
   {% endif %}
+    </div>
+  </details>
 </section>
 
 <section class="section" id="feed">
@@ -171,9 +180,24 @@
   <ol class="rev-list">
     {% for x in reversal_cards %}
     <li class="rev-row">
-      <p class="rev-head"><span class="rev-no">{{ '%02d' % x.rank }}</span> <b>{{ x.lo_short }}</b> vs <b>{{ x.hi_short }}</b> — 질문 밀도 <em>{{ x.ratio }}배</em></p>
-      <p class="rev-num"><b>{{ x.hi_short }}</b> 주민 {{ x.hi_pop|comma }}명 · 질문 {{ x.hi_count }}개 · 10만 명당 {{ x.hi_density }}개 <a class="gr-in" href="{{ x.hi_gr }}" target="_blank" rel="noopener">{{ x.hi_short }} 지수 원문 ↗</a> / <b>{{ x.lo_short }}</b> 주민 {{ x.lo_pop|comma }}명 · 질문 {{ x.lo_count }}개 · 10만 명당 {{ x.lo_density }}개 <a class="gr-in" href="{{ x.lo_gr }}" target="_blank" rel="noopener">{{ x.lo_short }} 지수 원문 ↗</a> · 인구 차 {{ x.pop_diff|comma }}명({{ x.pop_pct }}%)</p>
-      <p class="rev-line">이 쌍에서 한쪽에만 있는 대표 업종 — <b>{{ x.industry_name }}</b>(75곳 중 {{ x.industry_coverage }}곳) <a class="gr-in" href="{{ x.ind_gr }}" target="_blank" rel="noopener">{{ x.industry_name }} 업종 지수 원문 ↗</a>. <a href="{{ root }}{{ x.board_href }}">이 대진을 보드에서 열기</a> · <a href="{{ root }}#blind">3초 블라인드로 풀기</a></p>
+      <div class="rev-top">
+        <span class="rev-no">{{ '%02d' % x.rank }}</span>
+        <h3 class="rev-pair"><b>{{ x.lo_short }}</b><span class="rev-vs">vs</span><b>{{ x.hi_short }}</b></h3>
+        <p class="rev-ratio">질문 밀도 <em>{{ x.ratio }}</em>배</p>
+      </div>
+      <div class="rev-cmp">
+        <div class="rc2 rc2-hi">
+          <p class="rc2-h"><b>{{ x.hi_short }}</b><span>주민 {{ x.hi_pop|comma }}명</span></p>
+          <p class="rc2-bar"><i style="width:100%"></i></p>
+          <p class="rc2-v">질문 업종 <b>{{ x.hi_count }}개</b> · 10만 명당 <b>{{ x.hi_density }}개</b> <a class="gr-in" href="{{ x.hi_gr }}" target="_blank" rel="noopener">{{ x.hi_short }} 지수 원문 ↗</a></p>
+        </div>
+        <div class="rc2 rc2-lo">
+          <p class="rc2-h"><b>{{ x.lo_short }}</b><span>주민 {{ x.lo_pop|comma }}명</span></p>
+          <p class="rc2-bar"><i style="width:{{ '%.0f'|format(x.lo_density / x.hi_density * 100) }}%"></i></p>
+          <p class="rc2-v">질문 업종 <b>{{ x.lo_count }}개</b> · 10만 명당 <b>{{ x.lo_density }}개</b> <a class="gr-in" href="{{ x.lo_gr }}" target="_blank" rel="noopener">{{ x.lo_short }} 지수 원문 ↗</a></p>
+        </div>
+      </div>
+      <p class="rev-line">주민 차 {{ x.pop_diff|comma }}명({{ x.pop_pct }}%) · 한쪽에만 있는 대표 업종 <b>{{ x.industry_name }}</b>(75곳 중 {{ x.industry_coverage }}곳) <a class="gr-in" href="{{ x.ind_gr }}" target="_blank" rel="noopener">{{ x.industry_name }} 업종 지수 원문 ↗</a> · <a href="{{ root }}{{ x.board_href }}">이 대진을 보드에서 열기</a> · <a href="{{ root }}#blind">3초 블라인드로 풀기</a></p>
     </li>
     {% endfor %}
   </ol>

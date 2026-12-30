@@ -3,6 +3,15 @@
   <p class="board-kicker">1:1 상권 오디션 판정서 <span>GenRank.com 지역 지수 {{ v.week_label }} · {{ v.week_start }} 측정</span> <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a></p>
   <p class="board-serial">NO. {{ v.serial }}</p>
 </div>
+<div class="judgement judgement-{{ v.j.winner }}">
+  <p class="judge-stamp judge-stamp-{{ v.j.winner }}">{% if v.j.winner == 'a' %}A 승{% elif v.j.winner == 'b' %}B 승{% else %}무승부{% endif %}</p>
+  <div class="judge-main">
+    <p class="judge-score"><b>{{ v.ra.short }} {{ v.j.a_score }}</b><span> : </span><b>{{ v.j.b_score }} {{ v.rb.short }}</b></p>
+    <p class="judge-line">{% if v.j.winner == 'a' %}도장은 A {{ v.ra.short }}에. {% elif v.j.winner == 'b' %}도장은 B {{ v.rb.short }}에. {% else %}아직 도장을 찍지 마세요. {% endif %}{{ v.j.why }}</p>
+    {% if v.j.same_pop %}<p class="judge-pop">같은 인구 조건 — A {{ v.ra.population|comma }}명 vs B {{ v.rb.population|comma }}명 · 차이 {{ v.j.pop_diff|comma }}명({{ v.j.pop_pct }}%)</p>{% endif %}
+    <p class="judge-src">숫자 출처 — <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">A {{ v.ra.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">B {{ v.rb.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a>{% if v.j.state_a == 2 %} · <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">A 질문 원문 ↗</a>{% endif %}{% if v.j.state_b == 2 %} · <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">B 질문 원문 ↗</a>{% endif %}</p>
+  </div>
+</div>
 <div class="ticket">
   <div class="ticket-side ticket-a">
     <p class="ticket-tag">A · 내가 계약하려는 동네</p>
@@ -35,15 +44,6 @@
   </li>
   {% endfor %}
 </ol>
-<div class="judgement judgement-{{ v.j.winner }}">
-  <p class="judge-stamp judge-stamp-{{ v.j.winner }}">{% if v.j.winner == 'a' %}A 승{% elif v.j.winner == 'b' %}B 승{% else %}무승부{% endif %}</p>
-  <div class="judge-main">
-    <p class="judge-score"><b>{{ v.ra.short }} {{ v.j.a_score }}</b><span> : </span><b>{{ v.j.b_score }} {{ v.rb.short }}</b></p>
-    <p class="judge-line">{% if v.j.winner == 'a' %}도장은 A {{ v.ra.short }}에. {% elif v.j.winner == 'b' %}도장은 B {{ v.rb.short }}에. {% else %}아직 도장을 찍지 마세요. {% endif %}{{ v.j.why }}</p>
-    {% if v.j.same_pop %}<p class="judge-pop">같은 인구 조건 — A {{ v.ra.population|comma }}명 vs B {{ v.rb.population|comma }}명 · 차이 {{ v.j.pop_diff|comma }}명({{ v.j.pop_pct }}%)</p>{% endif %}
-    <p class="judge-src">숫자 출처 — <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">A {{ v.ra.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">B {{ v.rb.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a>{% if v.j.state_a == 2 %} · <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">A 질문 원문 ↗</a>{% endif %}{% if v.j.state_b == 2 %} · <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">B 질문 원문 ↗</a>{% endif %}</p>
-  </div>
-</div>
 <div class="receipt-lines">
   <p class="rl-h">질문 원문 · 발행 기준</p>
   <p class="rl"><span class="rl-k">A {{ v.ra.short }}</span><span class="rl-v">{% if v.qa %}‘{{ v.qa.text }}’ · 동의 모델 {{ v.qa.models }}곳 · 응답 이름 {{ v.qa.entities }}곳 <a class="gr-in" href="{{ v.root }}q/{{ v.key }}--{{ v.a }}/">{{ v.ra.short }} 질문 카드</a> · <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% elif v.j.state_a == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_a }}’ <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지역 지수 원문 ↗</a>{% elif v.j.state_a == 1 %}공개 전(발행 기준 미통과) <a class="gr-in" href="{{ v.gr_cra }}" target="_blank" rel="noopener">결과 원문 ↗</a>{% else %}공개 질문 있음 — <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% endif %}</span></p>
