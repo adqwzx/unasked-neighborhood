@@ -151,6 +151,7 @@ select:hover { border-color: var(--verm); }
 .board-serial { margin: 0; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--ink-3); }
 
 .ticket { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); border: 2px solid var(--ink); }
+.judgement + .ticket { margin-top: 12px; }
 .ticket-side { padding: 14px 18px 14px; min-width: 0; }
 .ticket-tag { margin: 0 0 2px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-3); }
 .ticket-name { margin: 0; font-family: var(--serif); font-weight: 900; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.2rem); line-height: 1.05; letter-spacing: -0.03em; }
