@@ -866,11 +866,11 @@
           ctx.textAlign = "right";
           ctx.fillText("B " + rb.short + " · " + fitText(ctx, rd.b, "500 28px " + SANS, 250), R0, ry + 38);
           ctx.textAlign = "left";
-          ry += 90;
+          ry += 86;
         }
         ry += 2;
         dashedLine(ctx, L0, R0, ry, INK, 2);
-        ry += 106;
+        ry += 98;
 
         // verdict
         var stamp = j.winner === "a" ? "A 승" : (j.winner === "b" ? "B 승" : "무승부");
@@ -886,7 +886,7 @@
         ctx.textAlign = "center"; ctx.font = "900 42px " + SERIF; ctx.fillText(stamp, 0, 15);
         ctx.restore();
         ctx.textAlign = "left";
-        ry += 52;
+        ry += 48;
         var lead = j.winner === "a" ? ("도장은 A " + ra.short + "에. ") : (j.winner === "b" ? ("도장은 B " + rb.short + "에. ") : "아직 도장을 찍지 마세요. ");
         ctx.fillStyle = INK; ctx.font = "500 27px " + SANS;
         var wl = wrapLines(ctx, lead + j.why, R0 - L0 - 10);
@@ -910,23 +910,64 @@
         dashedLine(ctx, L0, R0, ry, INK, 2);
         ry += 36;
 
-        // v8: 이 동네를 고르기 전 반드시 물어볼 3가지 (공인중개사 · 건물주 · 상권 실사)
+        // v8: 이 동네를 고르기 전 반드시 물어볼 3가지 — 현장 질문 3개 + 한 줄 근거 (겹침 없이 자동 맞춤)
         var kit = Audition.fieldKit(j);
+        var Wr = j.winner === "a" ? ra : rb, Lr = j.winner === "a" ? rb : ra;
+        var swr = j.winner === "a" ? j.state_a : j.state_b;
+        var cRatioR = num1(Math.max(ra.count, rb.count) / Math.max(1, Math.min(ra.count, rb.count)));
+        var rtxtR = j.rounds[1].ratio ? (num1(j.rounds[1].ratio) + "배") : "—";
+        var evShort = [
+          "근거 — 10만 명당 질문 밀도 " + num2(Wr.dens) + "개 vs " + num2(Lr.dens) + "개 (" + rtxtR + ") · " + ind[1] + " 질문 " + (swr === 2 ? "있음" : (swr === 1 ? "공개 전" : "없음")),
+          "근거 — 주민 " + fmt(Wr.pop) + "명 vs " + fmt(Lr.pop) + "명" + (j.same_pop ? (" · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)") : ""),
+          "근거 — 전체 질문 업종 " + Wr.count + "개 vs " + Lr.count + "개 (" + cRatioR + "배)"
+        ];
         ctx.fillStyle = INK; ctx.font = "900 30px " + SERIF;
         ctx.fillText(kit.title, L0, ry); ry += 34;
-        for (var ki = 0; ki < kit.items.length; ki++) {
-          var it = kit.items[ki];
-          ctx.fillStyle = VERM; ctx.font = "700 21px " + SANS;
-          ctx.fillText(it.no + " · " + it.who, L0, ry);
-          ctx.fillStyle = INK; ctx.font = "500 22px " + SANS;
-          var qls = wrapLines(ctx, it.q, R0 - L0 - 8);
-          for (var qi = 0; qi < qls.length && qi < 2; qi++) { ry += 27; ctx.fillText(qls[qi], L0, ry); }
-          ry += 12;
+        var limitY = C_H - 212; /* 1836 — QA 기준(lastY+10 < 1848) 안쪽, 푸터 점선(1866)과 30px 이상 간격 */
+        var plan = null, pick = null;
+        var tries = [];
+        for (var ti = 0; ti < 6; ti++) { tries.push({ f: 1 - ti * 0.05, ev: true }); }
+        for (var tj = 0; tj < 4; tj++) { tries.push({ f: 1 - tj * 0.05, ev: false }); }
+        for (var tt = 0; tt < tries.length && !plan; tt++) {
+          var tf = tries[tt].f, withEv = tries[tt].ev;
+          var qPx = Math.round(22 * tf), ePx = Math.round(17 * tf), lPx = Math.round(21 * tf);
+          var qTop = Math.round(26 * tf), qStep = Math.round(26 * tf), eTop = Math.round(22 * tf), eStep = Math.round(20 * tf), labGap = Math.round(30 * tf);
+          var ytest = ry, items = [];
+          for (var ki = 0; ki < kit.items.length; ki++) {
+            var it = kit.items[ki];
+            ctx.font = "500 " + qPx + "px " + SANS;
+            var qls = wrapLines(ctx, it.q, R0 - L0 - 8);
+            var els = [];
+            if (withEv) { ctx.font = "500 " + ePx + "px " + SANS; els = wrapLines(ctx, evShort[ki], R0 - L0 - 8); }
+            ytest += qTop + (qls.length - 1) * qStep;
+            if (els.length) ytest += eTop + (els.length - 1) * eStep;
+            ytest += labGap;
+            items.push({ it: it, qls: qls, els: els });
+          }
+          ytest -= labGap;
+          if (ytest <= limitY) { plan = items; pick = { q: qPx, e: ePx, l: lPx, qt: qTop, qs: qStep, et: eTop, es: eStep, lg: labGap, end: ytest }; }
+        }
+        if (plan) {
+          for (var pi = 0; pi < plan.length; pi++) {
+            var pl = plan[pi];
+            ctx.fillStyle = VERM; ctx.font = "700 " + pick.l + "px " + SANS;
+            ctx.fillText(pl.it.no + " · " + pl.it.who, L0, ry);
+            ry += pick.qt;
+            ctx.fillStyle = INK; ctx.font = "500 " + pick.q + "px " + SANS;
+            for (var qi = 0; qi < pl.qls.length; qi++) { ctx.fillText(pl.qls[qi], L0, ry); if (qi < pl.qls.length - 1) ry += pick.qs; }
+            if (pl.els.length) {
+              ry += pick.et;
+              ctx.fillStyle = INK3; ctx.font = "500 " + pick.e + "px " + SANS;
+              for (var ei = 0; ei < pl.els.length; ei++) { ctx.fillText(pl.els[ei], L0, ry); if (ei < pl.els.length - 1) ry += pick.es; }
+            }
+            ry += pick.lg;
+          }
+          ry -= pick.lg;
         }
         receiptLastY = ry;
 
         // footer
-        var fy = C_H - 150;
+        var fy = C_H - 132;
         dashedLine(ctx, L0, R0, fy - 50, INK, 2);
         ctx.fillStyle = INK2; ctx.font = "700 24px " + SANS;
         ctx.fillText("다음 오디션 갱신 " + D.nextUpdateLabel + " · 매주 월요일 06:00 KST", L0, fy);
