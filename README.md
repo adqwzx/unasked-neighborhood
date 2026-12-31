@@ -96,7 +96,7 @@ python3 -m http.server 8000 --directory docs   # → http://localhost:8000/
 | `/` | 1280 | 1265 | 1265 | 0 | 데스크톱(포인터) — 44px 규칙은 `@media (max-width: 640px)` |
 
 - 390×844 iframe 하네스 12쪽(홈 · `#reversal` · `#recheck` · 매치업 · 질문 · 동네 · 업종 · 방법론 · 매트릭스 · 404 + 홈의 접힌 두 섹션을 모두 펼친 상태) 모두 `scrollWidth == clientWidth == 375`, **가로 넘침 0**. 넘치는 자식은 ① 상단 메뉴 `.mast-nav` ② `/matrix/` 91×75 표 `.mx-wrap` 뿐이고 둘 다 `overflow-x:auto` 안이다.
-- 1280×800 첫 스크롤: hero 훅 → `.rev-strip` 359–398px → 선택 3칸 → `judgement` **615–784px**(`B 승` 도장 · `성북 0 : 8 목동` · 한 줄 이유 · 같은 인구 조건 · 숫자 출처 4링크) → `ticket` 784px부터. viewport 800px 안에 판정 도장·점수까지 들어온다.
+- 1280×800 첫 스크롤: hero 훅 → `.rev-strip`(한 줄) → 선택 3칸 → `judgement`(`B 승` 도장 · `성북 0 : 8 목동` · 한 줄 이유 · 같은 인구 조건 · 숫자 출처 4링크) → `ticket` 시작. 하네스 실측 판정 블록 하단 **784px** (viewport 800px) — 첫 스크롤 안에 판정 도장·점수까지 들어온다.
 - 캡처: `docs/screenshots/v7_*.png` 12장 (1280×800 7장 · 390×844 5장).
 
 ---
@@ -263,7 +263,7 @@ genrank-unasked/
 | 항목 | 결과 |
 |---|---|
 | 정적 검증 | `verify_site.py` ok — §5 표 (200 HTML · 내부 링크 33,063 누락 0 · 키 0 · NaN 0 · 딥링크 0 · sitemap 199/199 링크 · design 0 · 인라인 `.gr-in` 54/보드 18) |
-| 첫 화면·순서 | 1280×800: 선택 3칸 → `judgement` 615–784px(도장·점수·이유·출처) → `ticket` 784px~ → `rounds` → `receipt-lines` → `next-do`. `#blind`·`#recheck`는 첫 HTML에 `details` **닫힘**(`open` 없음) 상태 |
+| 첫 화면·순서 | 1280×800: 선택 3칸 → `judgement`(하단 784px · 도장·점수·이유·출처) → `ticket` → `rounds` → `receipt-lines` → `next-do`. `#blind`·`#recheck`는 첫 HTML에 `details` **닫힘**(`open` 없음) 상태 |
 | 해시 진입 | `#blind`로 열면 `details.open=true`, 정답 상자 숨김(idle) · `#recheck`로 열면 `details.open=true` · `hashFold()`가 `hashchange`에도 반응 |
 | 블라인드 | 초기 `data-state="idle"` → `A 성북` 클릭 → `반전 — 내 직감이 뒤집혔다 · 내 예측 A 성북 → 도장은 B 목동 — 성북 0 : 8 목동` · `1전 0승 1반전 · 적중률 0%` → `다음 블라인드 대결` → 성북 vs 구미 · idle → `B 구미` 클릭 → `적중 — 내 직감이 맞혔다` · `2전 1승 1반전 · 50%` → A를 강남으로 바꾸면 `정답 — B 승 0 : 3` · idle. summary(`#blind-sum`)도 함께 갱신 |
 | 주간 재심사 대시보드 | 펼침 → `워치리스트에 담기` → `저장: 2026-53주 · B 승 0:8 → 지금 B 승 0:8 · 판정 그대로` · 체크 2개 → `2/5 완료` · 계약일 2027-01-05 → `계약 D-5일 (2027-01-05) · 그 전 주간 재심 1회 (다음 갱신 1월 4일(월) 06:00 KST · 매주 월 06:00 KST)` · 2026-12-31 → `계약 D-DAY (2026-12-31) · 그 전 주간 재심 0회` |
