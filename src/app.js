@@ -298,9 +298,10 @@
       var sw = w === "a" ? j.state_a : j.state_b, sl = w === "a" ? j.state_b : j.state_a;
       var countHi = ra.count >= rb.count ? ra : rb, countLo = ra.count >= rb.count ? rb : ra;
       var densHi = ra.dens >= rb.dens ? ra : rb, densLo = ra.dens >= rb.dens ? rb : ra;
-      var cRatio = round1(Math.max(ra.count, rb.count) / Math.max(1, Math.min(ra.count, rb.count)));
-      var dRatio = j.rounds[1].ratio;
-      if (!dRatio) dRatio = Math.min(ra.dens, rb.dens) > 0 ? round1(Math.max(ra.dens, rb.dens) / Math.min(ra.dens, rb.dens)) : 0;
+      var cRatio = num1(Math.max(ra.count, rb.count) / Math.max(1, Math.min(ra.count, rb.count)));
+      var dRatioNum = j.rounds[1].ratio;
+      if (!dRatioNum) dRatioNum = Math.min(ra.dens, rb.dens) > 0 ? Math.max(ra.dens, rb.dens) / Math.min(ra.dens, rb.dens) : 0;
+      var dRatio = num1(dRatioNum);
       var same = !!j.same_pop;
       var tone, headline;
       if (same) {
@@ -363,8 +364,8 @@
       var sw = w === "a" ? j.state_a : j.state_b, sl = w === "a" ? j.state_b : j.state_a;
       var dw = w === "a" ? j.delta_a : j.delta_b, dl = w === "a" ? j.delta_b : j.delta_a;
       var ratio = j.rounds[1].ratio;
-      var rtxt = ratio ? (ratio + "배") : "—";
-      var cRatio = round1(Math.max(ra.count, rb.count) / Math.max(1, Math.min(ra.count, rb.count)));
+      var rtxt = ratio ? (num1(ratio) + "배") : "—";
+      var cRatio = num1(Math.max(ra.count, rb.count) / Math.max(1, Math.min(ra.count, rb.count)));
       var ev1;
       if (sw === 2 && sl === 0) ev1 = W.short + "에는 " + ind[1] + " 공개 질문이 있고 " + L.short + "에는 없습니다";
       else if (sw === 2 && sl === 1) ev1 = W.short + "의 " + ind[1] + " 질문은 발행 기준을 통과했고 " + L.short + "는 공개 전입니다";

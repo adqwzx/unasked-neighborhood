@@ -8,7 +8,7 @@
   <p class="kicker">상가 계약 도장 전날 · 1인 매장 사장님 · GenRank.com 지역 지수 {{ w.label }} · {{ w.start }} 측정</p>
   <h1 class="hero-title">간판 걸 동네, 같은 업종으로 <em>1:1 맞대결</em></h1>
   <p class="deck">계약 도장을 찍기 전날, 후보 동네 <b>A</b>와 옆 동네 <b>B</b>를 같은 업종으로 세워 GenRank.com 지역 지수와 행정안전부 주민등록 인구로 <b>4라운드 9점</b> 판정을 받는다. 판정서는 감열지 영수증으로 뽑히고, 이어서 <b>‘이 동네를 고르기 전 반드시 물어볼 3가지’</b> 현장 질문표와 부족한 질문의 GenRank.com 제안까지 한 화면에서 끝난다.</p>
-  <p class="rev-strip find-strip"><span class="rs-k">이 서비스가 아니면 모를 발견 TOP 3</span>{% for f in findings %}<a href="#{{ f.id }}"><span class="rs-no">{{ f.no }}</span>{{ f.strip }}</a>{% endfor %}<a class="rs-all" href="#findings">근거 전체 →</a></p>
+  <p class="rev-strip find-strip"><span class="rs-k">발견 TOP 3</span>{% for f in findings %}<a href="#{{ f.id }}"><span class="rs-no">{{ f.no }}</span>{{ f.strip }}</a>{% endfor %}<a class="rs-all" href="#findings">근거 →</a></p>
 
   <section class="audition" id="board" aria-labelledby="board-title">
     <h2 class="visually-hidden" id="board-title">1:1 상권 오디션 보드 — 업종, A 동네, B 동네를 고르면 판정이 바뀐다</h2>

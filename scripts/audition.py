@@ -507,7 +507,7 @@ def build_findings(m: dict, actx: dict, site_url: str, genrank: str) -> list[dic
     only_txt = " · ".join(f"{i['name']}({i['coverage']}/75)" for i in only)
     f1 = {
         "id": "find-1", "no": "01",
-        "strip": f"같은 서울·주민 {closest['pop_diff']:,}명 차이 — {lo['short']} {closest['lo_count']}개 ↔ {hi['short']} {closest['hi_count']}개 ({closest['ratio']}배)",
+        "strip": f"같은 서울 {lo['short']} {closest['lo_count']} ↔ {hi['short']} {closest['hi_count']} ({closest['ratio']}배)",
         "head": f"같은 서울, 주민 {closest['pop_diff']:,}명({closest['pop_pct']}%) 차이인데 AI가 묻는 업종은 {closest['ratio']}배",
         "num": f"{lo['short']} {closest['lo_pop']:,}명 · 질문 업종 {closest['lo_count']}개 · 10만 명당 {closest['lo_density']}개 ↔ {hi['short']} {closest['hi_pop']:,}명 · 질문 업종 {closest['hi_count']}개 · 10만 명당 {closest['hi_density']}개",
         "why": f"{only_txt}가 {lo['short']}에는 없고 {hi['short']}에는 있다." if only else f"{hi['short']}에만 있는 업종이 {closest['hi_count'] - closest['lo_count']}개 더 있다.",
@@ -533,7 +533,7 @@ def build_findings(m: dict, actx: dict, site_url: str, genrank: str) -> list[dic
     gg_density = round(gg_sum / max(1, sum(r["population"] for r in gyeonggi)) * 100000, 2)
     f2 = {
         "id": "find-2", "no": "02",
-        "strip": f"서울 25개 구 {seoul_avg}개 ↔ 경기도 18개 시 {gg_avg}개 ({ratio_sg}배)",
+        "strip": f"서울 {seoul_avg} ↔ 경기도 {gg_avg} ({ratio_sg}배)",
         "head": f"AI 업종 질문은 서울보다 경기도가 {ratio_sg}배 많다 — 서울 25개 구 {seoul_avg}개 vs 경기도 18개 시 {gg_avg}개",
         "num": f"서울 25개 구 {seoul_sum}쌍 · 구당 평균 {seoul_avg}개 ↔ 경기도 18개 시 {gg_sum}쌍 · 시당 평균 {gg_avg}개 · 서울 25개 구 가운데 {seoul_below}곳이 경기도 평균보다 적다",
         "why": f"인구가 적어서가 아니다 — 주민 10만 명당으로 나눠도 경기도 {gg_density}개가 서울 {seoul_density}개보다 많다.",
@@ -558,7 +558,7 @@ def build_findings(m: dict, actx: dict, site_url: str, genrank: str) -> list[dic
     seoul_only = sorted({r["short"] for r in hair_miss + dent_miss if r["province"] == "서울특별시"})
     f3 = {
         "id": "find-3", "no": "03",
-        "strip": f"75곳 중 {hair_cov}곳이 묻는 미용실 — 안 묻는 {len(hair_miss)}곳이 모두 서울({'·'.join(r['short'] for r in hair_miss)})",
+        "strip": f"미용실 {hair_cov}/75 — 안 묻는 곳 모두 서울",
         "head": f"미용실·치과 질문이 없는 동네는 전국 75곳 중 서울 {len(seoul_only)}개 구뿐",
         "num": f"미용실 {hair_cov}/75 — 안 묻는 곳 {'·'.join(r['short'] for r in hair_miss)} / 치과 {dent_cov}/75 — {'·'.join(r['short'] for r in dent_miss)} / 정형외과·피부과 72/75 — {'·'.join(r['short'] for r in ortho_miss)}",
         "why": f"서울 25개 구 가운데 성북은 미용실·치과·정형외과·피부과 4개 업종이 모두 빠져 있다. 경기도·지방 소도시에는 있는 질문이 서울 세 구에서만 빠진 셈이다.",

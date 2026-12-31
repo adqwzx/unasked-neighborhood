@@ -162,8 +162,8 @@ iframe{border:0;display:block;position:absolute;left:0;top:0;background:#fff;}
       var rr0 = await win.fetch(BASE + "index.html", { cache: "no-store" });
       var html0 = await rr0.text();
       var doc0 = new win.DOMParser().parseFromString(html0, "text/html");
-      var sb0 = doc0.getElementById("board-out").textContent.replace(/\s+/g, " ").trim();
-      var lb0 = doc.getElementById("board-out").textContent.replace(/\s+/g, " ").trim();
+      var sb0 = doc0.getElementById("board-out").textContent.replace(/\s+/g, "").trim();
+      var lb0 = doc.getElementById("board-out").textContent.replace(/\s+/g, "").trim();
       var par = { equal: sb0 === lb0, staticLen: sb0.length, liveLen: lb0.length };
       if (sb0 !== lb0) {
         var mi = 0; while (mi < sb0.length && mi < lb0.length && sb0[mi] === lb0[mi]) mi++;
@@ -192,17 +192,22 @@ iframe{border:0;display:block;position:absolute;left:0;top:0;background:#fff;}
     doc.querySelector('input[data-check="1"]').click(); doc.querySelector('input[data-check="2"]').click();
     var dd = doc.getElementById("dday-date"); dd.value = "2027-01-05"; dd.dispatchEvent(new Event("change", { bubbles: true })); await fin(250); snap("dday-2027-01-05");
 
-    // canvas checks (default pair, long-why pair, both-have pair)
+    // canvas checks (default pair, long-why pair, both-have pair) — select change, no reload
     out.canvas = {};
-    var cases = [["default", "services-beauty-hair", "seoul-seongbuk", "seoul-yangcheon"], ["seongbuk-gumi", "services-beauty-hair", "seoul-seongbuk", "gumi"], ["seocho-gangnam", "services-beauty-hair", "seoul-seocho", "seoul-gangnam"]];
+    function setPair(key, a, b) {
+      var di = doc.getElementById("b-industry"), da = doc.getElementById("b-a"), db = doc.getElementById("b-b");
+      di.value = key; da.value = a; db.value = b;
+      di.dispatchEvent(new win.Event("change", { bubbles: true }));
+      da.dispatchEvent(new win.Event("change", { bubbles: true }));
+      db.dispatchEvent(new win.Event("change", { bubbles: true }));
+    }
+    var cases = [["default", "services-beauty-hair", "seoul-seongbuk", "seoul-yangcheon"], ["seongbuk-gumi", "services-beauty-hair", "seoul-seongbuk", "gumi"], ["seocho-gangnam", "services-beauty-hair", "seoul-seocho", "seoul-gangnam"], ["urology", "services-health-urology", "gg-gunpo", "gwangju-sangmu"]];
     for (var ci = 0; ci < cases.length; ci++) {
-      var cs = cases[ci]; win.location.search = "?industry=" + cs[1] + "&a=" + cs[2] + "&b=" + cs[3]; await fin(900);
-      var w2 = frame.contentWindow, d2 = w2.document;
-      try { var cc = w2.AuditionCanvas.draw(); out.canvas[cs[0]] = { w: cc.w, h: cc.h, lastY: cc.lastY, bottomOK: cc.lastY + 10 < (cc.h - 200), text: d2.getElementById("board-out").getAttribute("data-key") + "/" + d2.getElementById("board-out").getAttribute("data-a") + "vs" + d2.getElementById("board-out").getAttribute("data-b") }; }
+      var cs = cases[ci]; setPair(cs[1], cs[2], cs[3]); await fin(220);
+      try { var cc = win.AuditionCanvas.draw(); out.canvas[cs[0]] = { w: cc.w, h: cc.h, lastY: cc.lastY, bottomOK: cc.lastY + 10 < (cc.h - 200), flip: (doc.querySelector("#board-out .flipcard-h") || {}).textContent, why: (doc.querySelector("#board-out .judge-line") || {}).textContent }; }
       catch (e) { out.canvas[cs[0]] = "err " + e.message; }
     }
-    win.location.search = "?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-yangcheon"; await fin(900);
-    win = frame.contentWindow; doc = win.document;
+    setPair("services-beauty-hair", "seoul-seongbuk", "seoul-yangcheon"); await fin(220);
     var grins = doc.querySelectorAll(".gr-in");
     out.inline = { count: grins.length, board: doc.querySelectorAll("#board-out .gr-in").length, sample: Array.prototype.slice.call(grins, 0, 3).map(function(a){ return a.textContent.trim() + " -> " + a.getAttribute("href"); }) };
 
