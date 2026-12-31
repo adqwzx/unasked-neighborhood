@@ -153,9 +153,14 @@ def board_view(key: str, a_slug: str, b_slug: str, j: dict, *, reg_by_slug: dict
     """템플릿(#board-out)과 JS가 같은 모양으로 그리도록 판정 결과를 한 dict에 담는다."""
     ra, rb_ = reg_by_slug[a_slug], reg_by_slug[b_slug]
     ind = ind_by_key[key]
+    flip = audition.pair_flip(j, ra, rb_, ind, ind_by_key)
+    kit = audition.field_kit(j, ra, rb_, ind)
+    ftext = audition.field_text_of(j, ra, rb_, ind, kit, {"label": week["label"], "start": week["start"]},
+                                   "2026-11-30", SITE_URL)
     return {"key": key, "a": a_slug, "b": b_slug, "ind": ind, "ra": ra, "rb": rb_, "j": j,
             "qa": qtext.get((key, a_slug)), "qb": qtext.get((key, b_slug)), "root": root, "gr": genrank,
             "week_label": week["label"], "week_start": week["start"],
+            "flip": flip, "fieldkit": kit, "field_text": ftext,
             "proposal_a": f"{ra['short']} {ind['proposal_name']} 추천해 줘",
             "proposal_b": f"{rb_['short']} {ind['proposal_name']} 추천해 줘",
             "gr_a": f"{genrank}/r/{a_slug}", "gr_b": f"{genrank}/r/{b_slug}",
@@ -576,9 +581,12 @@ def build():
             qc["board_href"] = f"?industry={key}&a={slug}&b={fb}#board"
         q_cards.append(qc)
 
+    # ---------- v8: 이 서비스가 아니면 모를 발견 TOP 3 (실측 스냅샷에서 계산) ----------
+    findings = audition.build_findings(m, actx, SITE_URL, GENRANK)
+
     page = {
-        "title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부",
-        "description": f"간판 걸 동네를 정하기 전날, 후보 동네 A와 옆 동네 B를 같은 업종으로 1:1 맞붙여 GenRank.com 지역 지수 {w['label']} + 행정안전부 주민등록 인구로 4라운드 9점 판정한다. 업종·두 동네를 고르면 도장·점수와 감열지 영수증이 바로 나오고, 인구가 같은데 15.9배 차이나는 역전 대진, 75곳 중 73곳이 묻는데 한 동네만 빠진 측정 사각지대, 3초 블라인드 예측, 매주 월 06:00 KST 주간 재심사 대시보드까지. 출처: GenRank.com · 행정안전부",
+        "title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부 · 계약 전 현장 질문 3가지",
+        "description": f"간판 걸 동네를 정하기 전날, 후보 동네 A와 옆 동네 B를 같은 업종으로 1:1 맞붙여 GenRank.com 지역 지수 {w['label']} + 행정안전부 주민등록 인구로 4라운드 9점 판정한다. 판정서는 감열지 영수증·반전 인사이트·'이 동네를 고르기 전 반드시 물어볼 3가지' 현장 질문표로 바로 뽑히고, 부족한 질문은 GenRank.com에 제안한다. 같은 서울 주민 1,159명 차이인데 10.0배, 서울보다 경기도가 2.0배, 75곳 중 73곳이 묻는 미용실이 서울 2곳에만 없는 실측 발견 TOP 3. 출처: GenRank.com · 행정안전부",
         "canonical": SITE_URL + "/",
         "og_image": SITE_URL + "/og/home.png",
         "og_title": "상권 오디션 — 간판 걸기 전날, 두 동네 1:1 AI 질문 승부",
@@ -586,7 +594,8 @@ def build():
     home_html = render("index.html", dict(base_ctx, root="", page=page, v=default_view,
                                            board_json=json.dumps(board_payload, ensure_ascii=False, separators=(",", ":")),
                                            reversal_cards=reversal_cards, holes_cards=holes_cards, flip_cards=flip_cards,
-                                           feat_cards=feat_cards, actx={k: v for k, v in actx.items() if not k.startswith("_")},
+                                           feat_cards=feat_cards, findings=findings,
+                                           actx={k: v for k, v in actx.items() if not k.startswith("_")},
                                            qtext_n=len(qtext), unpub_sentence=unpub_sentence,
                                            baseline_rows=baseline_top, q_cards=q_cards))
     write("index.html", home_html)
@@ -827,6 +836,8 @@ def build():
         "question_pages": [{"key": qc["key"], "region": qc["slug"], "text": qc["text"], "url": f"{SITE_URL}/q/{qc['key']}--{qc['slug']}/"} for qc in q_cards],
         "baseline_prev_to_now": baseline_rows,
         "blind_pairs": blind_pairs,
+        "findings": findings,
+        "field_kit_policy": "현장 질문 3가지는 판정 숫자(공개 질문 상태·인구·밀도·업종 수·이번 주 변화)에서 생성되며, 현장 사실(매장 수·임대료·유동인구)은 지어내지 않고 질문으로만 묻는다.",
     }
     (OUT / "data" / "audition.json").write_text(json.dumps(out_aud, ensure_ascii=False, indent=1), encoding="utf-8")
 

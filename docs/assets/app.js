@@ -282,6 +282,183 @@
       };
     }
 
+    /* #board-out 안쪽 HTML — templates/_board.html macro와 같은 모양 (v8: 판정서 + 반전 인사이트 + 현장 질문표 + 다음 할 일 3단계) */
+    function sideOf(j) {
+      if (j.winner === "a" || j.winner === "b") return j.winner;
+      if (j.ra.count !== j.rb.count) return j.ra.count > j.rb.count ? "a" : "b";
+      return j.ra.dens >= j.rb.dens ? "a" : "b";
+    }
+    function round1(x) { return Math.round(Number(x) * 10) / 10; }
+
+    /* 반전 인사이트 — scripts/audition.py pair_flip 과 같은 문장 */
+    function pairFlip(j) {
+      var ra = j.ra, rb = j.rb, ind = j.ind;
+      var w = sideOf(j);
+      var W = w === "a" ? ra : rb, L = w === "a" ? rb : ra;
+      var sw = w === "a" ? j.state_a : j.state_b, sl = w === "a" ? j.state_b : j.state_a;
+      var countHi = ra.count >= rb.count ? ra : rb, countLo = ra.count >= rb.count ? rb : ra;
+      var densHi = ra.dens >= rb.dens ? ra : rb, densLo = ra.dens >= rb.dens ? rb : ra;
+      var cRatio = round1(Math.max(ra.count, rb.count) / Math.max(1, Math.min(ra.count, rb.count)));
+      var dRatio = j.rounds[1].ratio;
+      if (!dRatio) dRatio = Math.min(ra.dens, rb.dens) > 0 ? round1(Math.max(ra.dens, rb.dens) / Math.min(ra.dens, rb.dens)) : 0;
+      var same = !!j.same_pop;
+      var tone, headline;
+      if (same) {
+        tone = "same_pop";
+        headline = "주민 수는 " + num1(j.pop_pct) + "%(" + fmt(j.pop_diff) + "명) 차이인데, AI가 묻는 업종은 " + cRatio + "배 차이";
+      } else if (countHi !== densHi) {
+        tone = "density_flip";
+        headline = "업종 수로는 " + countHi.short + josa(countHi.short, "이", "가") + " " + cRatio + "배 많지만, 주민 10만 명당 밀도는 " + densHi.short + josa(densHi.short, "이", "가") + " " + dRatio + "배 높다";
+      } else {
+        tone = "gap";
+        headline = densHi.short + josa(densHi.short, "이", "가") + " 업종 " + cRatio + "배 · 주민 10만 명당 밀도 " + dRatio + "배 앞선다";
+      }
+      var popExtra = same ? ("차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)") : (j.pop_ratio + "배");
+      var rows = [
+        { k: "인구", v: ra.short + " " + fmt(ra.pop) + "명 ↔ " + rb.short + " " + fmt(rb.pop) + "명 · " + popExtra },
+        { k: "AI 질문 업종", v: countHi.short + " " + countHi.count + "개 ↔ " + countLo.short + " " + countLo.count + "개 · " + cRatio + "배" },
+        { k: "10만 명당 밀도", v: densHi.short + " " + num2(densHi.dens) + "개 ↔ " + densLo.short + " " + num2(densLo.dens) + "개 · " + dRatio + "배" }
+      ];
+      var only = [];
+      for (var i = 0; i < W.l.length; i++) {
+        var lf = W.l[i];
+        if (lf[1] !== 2) continue;
+        if (stateOf(L, lf[0]) === 0) only.push(lf[0]);
+      }
+      only.sort(function (x, y) { var a = D.industries[x], b = D.industries[y]; if (b[3] !== a[3]) return b[3] - a[3]; return a[1] < b[1] ? -1 : 1; });
+      var onlyItems = only.slice(0, 3).map(function (idx) { return { key: D.industries[idx][0], name: D.industries[idx][1], coverage: D.industries[idx][3] }; });
+      var onlyLead = null;
+      if (sw === 2 && sl === 0) onlyLead = "「" + ind[1] + "」 질문은 " + L.short + "에 없고 " + W.short + "에 있습니다";
+      else if (onlyItems.length) onlyLead = W.short + "에는 있고 " + L.short + "에는 없는 대표 업종";
+      return { tone: tone, headline: headline, rows: rows, only_lead: onlyLead, only_items: onlyItems };
+    }
+
+    function flipCardHTML(j) {
+      var f = pairFlip(j);
+      var h = '<aside class="flipcard flip-' + f.tone + '" aria-label="반전 인사이트">' +
+        '<p class="flipcard-k">반전 인사이트 <span>숫자 하나만 보면 놓치는 것</span></p>' +
+        '<p class="flipcard-h">' + esc(f.headline) + '</p><dl class="flipcard-rows">';
+      for (var i = 0; i < f.rows.length; i++) h += '<div><dt>' + esc(f.rows[i].k) + '</dt><dd>' + esc(f.rows[i].v) + '</dd></div>';
+      h += "</dl>";
+      if (f.only_lead) {
+        h += '<p class="flipcard-only">' + esc(f.only_lead);
+        if (f.only_items.length) {
+          h += " — ";
+          for (var k = 0; k < f.only_items.length; k++) {
+            var it = f.only_items[k];
+            h += '<a class="gr-in" href="' + gr() + "/c/" + it.key + '" target="_blank" rel="noopener">' + esc(it.name) + "(" + it.coverage + "/75)</a>" + (k < f.only_items.length - 1 ? " · " : "");
+          }
+        }
+        h += "</p>";
+      }
+      h += "</aside>";
+      return h;
+    }
+
+    /* 현장 질문표 — scripts/audition.py field_kit 과 같은 문장 */
+    function fieldKit(j) {
+      var ra = j.ra, rb = j.rb, ind = j.ind;
+      var w = sideOf(j);
+      var W = w === "a" ? ra : rb, L = w === "a" ? rb : ra;
+      var sw = w === "a" ? j.state_a : j.state_b, sl = w === "a" ? j.state_b : j.state_a;
+      var dw = w === "a" ? j.delta_a : j.delta_b, dl = w === "a" ? j.delta_b : j.delta_a;
+      var ratio = j.rounds[1].ratio;
+      var rtxt = ratio ? (ratio + "배") : "—";
+      var cRatio = round1(Math.max(ra.count, rb.count) / Math.max(1, Math.min(ra.count, rb.count)));
+      var ev1;
+      if (sw === 2 && sl === 0) ev1 = W.short + "에는 " + ind[1] + " 공개 질문이 있고 " + L.short + "에는 없습니다";
+      else if (sw === 2 && sl === 1) ev1 = W.short + "의 " + ind[1] + " 질문은 발행 기준을 통과했고 " + L.short + "는 공개 전입니다";
+      else if (sw === 1 && sl === 0) ev1 = W.short + "의 " + ind[1] + " 질문은 공개 전이고 " + L.short + "에는 없습니다";
+      else ev1 = "두 동네 모두 " + ind[1] + " 질문이 공개돼 있습니다";
+      ev1 += " · 10만 명당 " + num2(W.dens) + "개 vs " + num2(L.dens) + "개 (" + rtxt + ")";
+      var ev2;
+      if (j.same_pop) ev2 = "주민 " + fmt(W.pop) + "명 vs " + fmt(L.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%) · 10만 명당 질문 밀도 " + num2(W.dens) + "개 vs " + num2(L.dens) + "개 (" + rtxt + ")";
+      else ev2 = "주민 " + fmt(W.pop) + "명 vs " + fmt(L.pop) + "명 (" + j.pop_ratio + "배) · 10만 명당 질문 밀도 " + num2(W.dens) + "개 vs " + num2(L.dens) + "개 (" + rtxt + ")";
+      var dpart;
+      if (dw > dl) dpart = " · 이번 주 " + W.short + "에 새로 열림";
+      else if (dl > dw) dpart = " · 이번 주 " + L.short + "에 새로 열림";
+      else dpart = " · 이번 주 새로 열림 변동 없음";
+      var ev3 = W.short + " 전체 질문 업종 " + W.count + "개 vs " + L.short + " " + L.count + "개 (" + cRatio + "배)" + dpart;
+      return {
+        title: "이 동네를 고르기 전 반드시 물어볼 3가지",
+        items: [
+          { no: 1, who: "공인중개사에게", q: "이 자리 반경 500m에 " + ind[1] + " 매장이 몇 곳이고, 최근 1년 새 새로 연 곳과 문 닫은 곳은 각각 몇 곳인가요?", ev: ev1 },
+          { no: 2, who: "건물주에게", q: "이 자리 임대료·권리금과 공실 기간은 얼마이고, 지난 2년 사이 세입자가 몇 번 바뀌었나요?", ev: ev2 },
+          { no: 3, who: "상권 실사", q: "평일·주말 오후 두 시간씩 이 자리 앞 유동인구와 " + ind[1] + " 손님 수·연령대·1인 지출을 세어 보세요.", ev: ev3 }
+        ]
+      };
+    }
+
+    function boardUrlOf(j) {
+      var base = (location.origin + location.pathname).replace(/\/$/, "");
+      return base + "/?industry=" + encodeURIComponent(j.key) + "&a=" + encodeURIComponent(j.a) + "&b=" + encodeURIComponent(j.b) + "#board";
+    }
+    function fieldTextOf(j, kit) {
+      var lines = ["[상권 오디션] " + j.ind[1] + " · A " + j.ra.short + " vs B " + j.rb.short + " — " + kit.title];
+      for (var i = 0; i < kit.items.length; i++) {
+        lines.push(kit.items[i].no + ". " + kit.items[i].who + " — " + kit.items[i].q);
+        lines.push("   근거: " + kit.items[i].ev);
+      }
+      lines.push("출처: GenRank.com 지역 지수 " + D.week.label + "(" + D.week.start + " 측정) + 행정안전부 주민등록 인구 " + D.pop.asOf);
+      lines.push(boardUrlOf(j));
+      return lines.join("\n");
+    }
+
+    function fieldKitHTML(j) {
+      var kit = fieldKit(j);
+      var h = '<div class="field-kit" id="field-kit" aria-label="이 동네를 고르기 전 반드시 물어볼 3가지">' +
+        '<p class="fk-h">이 동네를 고르기 전 반드시 물어볼 3가지 <span>공인중개사 · 건물주 · 상권 실사 — 현장에서 물어보고 체크한다</span></p><ol class="fk-list">';
+      for (var i = 0; i < kit.items.length; i++) {
+        var it = kit.items[i];
+        h += '<li class="fk-item"><label class="fk-check"><input type="checkbox" data-field-check="' + it.no + '"><span>현장에서 확인함</span></label>' +
+          '<p class="fk-who"><span class="fk-no">' + it.no + '</span>' + esc(it.who) + "</p>" +
+          '<p class="fk-q">' + esc(it.q) + "</p>" +
+          '<p class="fk-ev">근거 — ' + esc(it.ev) + "</p></li>";
+      }
+      h += '</ol><p class="fk-progress" id="fk-progress" aria-live="polite">0/3 현장 확인 · 체크와 복사 기록은 이 브라우저에만 저장됩니다</p>' +
+        '<div class="fk-actions"><button type="button" class="btn btn-ink" id="field-copy" data-copy="#field-text">3가지 질문 복사</button></div>' +
+        '<p class="visually-hidden" id="field-text">' + esc(fieldTextOf(j, kit)) + "</p></div>";
+      return h;
+    }
+
+    function nextDoHTML(j) {
+      var ra = j.ra, rb = j.rb, ind = j.ind, nm = ind[1], prop = ind[2];
+      var L = links(j.key, j.a, j.b);
+      var root = D.root || "";
+      var ndSentence, ndNote;
+      if (j.state_a === 0) {
+        ndSentence = ra.short + " " + prop + " 추천해 줘";
+        ndNote = "A " + ra.short + "에는 " + nm + " 공개 질문이 없습니다. 이 문장을 복사해 GenRank.com 질문 제안에 붙이면 다음 측정 주에 이 대진이 뒤집힐 수 있습니다.";
+      } else if (j.state_b === 0) {
+        ndSentence = rb.short + " " + prop + " 추천해 줘";
+        ndNote = "B " + rb.short + "에는 " + nm + " 공개 질문이 없습니다. 이 문장을 복사해 GenRank.com 질문 제안에 붙이면 다음 측정 주에 이 대진이 뒤집힐 수 있습니다.";
+      } else {
+        ndSentence = ra.short + " " + prop + " 추천해 줘";
+        ndNote = "두 동네 모두 " + nm + " 질문이 공개돼 있습니다. 질문 원문 링크로 확인하고, GenRank.com 질문 제안에서 다른 업종을 제안할 수 있습니다.";
+      }
+      return '<div class="next-do" id="next-do" aria-label="다음에 할 일">' +
+        '<p class="next-do-h">판정 뒤, 지금 바로 할 일 3단계 <span>이 영수증 하나로 끝낸다</span></p><ol class="next-steps">' +
+        '<li class="next-step"><span class="ns-no">1</span><div class="ns-body">' +
+          '<p class="ns-title">현장 질문 3가지 — 복사해서 계약 전에 묻는다</p>' +
+          '<p class="ns-note">판정 숫자에서 바로 만든 질문 3가지다. 복사해 공인중개사·건물주·상권 실사에서 확인하고 위 질문표에 체크한다.</p>' +
+          '<div class="ns-actions"><button type="button" class="btn btn-ink" id="next-field-copy" data-copy="#field-text">현장 질문 3가지 복사</button>' +
+          '<a class="btn btn-ghost" href="#field-kit">질문표로 이동 ↑</a></div></div></li>' +
+        '<li class="next-step"><span class="ns-no">2</span><div class="ns-body">' +
+          '<p class="ns-title">감열지 판정 영수증 PNG 저장 · 공유</p>' +
+          '<p class="ns-note">도장·점수·4라운드·현장 질문 3가지가 한 장(1080×2048)에 들어간다. ' + esc(ra.short) + " vs " + esc(rb.short) + ' 판정서를 그대로 보관하거나 인쇄한다.</p>' +
+          '<div class="ns-actions"><button type="button" class="btn btn-ink" data-png id="next-png">영수증 PNG 저장</button>' +
+          '<button type="button" class="btn btn-ghost" data-print>영수증 인쇄</button>' +
+          '<button type="button" class="btn btn-ghost" id="next-share">결과 주소 복사</button></div></div></li>' +
+        '<li class="next-step"><span class="ns-no">3</span><div class="ns-body">' +
+          '<p class="ns-title">부족한 질문은 GenRank.com에 바로 제안</p>' +
+          '<p class="ns-note">' + esc(ndNote) + '</p>' +
+          '<p class="next-do-sentence"><span class="nds-k">GenRank.com 질문 제안 문장</span><b id="draft-text" class="draft-text">' + esc(ndSentence) + "</b></p>" +
+          '<div class="ns-actions"><button type="button" class="btn btn-ink" id="next-copy" data-copy="#draft-text">질문 제안 문장 복사</button>' +
+          '<a class="btn btn-ink" id="next-propose" href="' + L.gr_prop + '" target="_blank" rel="noopener">GenRank.com에 질문 제안하기 →</a>' +
+          '<a class="btn btn-ghost" id="next-reversal" href="' + root + '#reversal">다른 역전 대진 보기 →</a></div></div></li>' +
+        "</ol></div>";
+    }
+
     /* #board-out 안쪽 HTML — templates/_board.html macro와 같은 모양 */
     function boardHTML(j) {
       var ra = j.ra, rb = j.rb, ind = j.ind, key = j.key, a = j.a, b = j.b;
@@ -300,6 +477,7 @@
         '<p class="judge-line">' + esc(lead + j.why) + "</p>" +
         (j.same_pop ? '<p class="judge-pop">같은 인구 조건 — A ' + fmt(ra.pop) + "명 vs B " + fmt(rb.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)</p>" : "") +
         srcLine + "</div></div>");
+      h.push(flipCardHTML(j));
       h.push('<div class="ticket">');
       h.push(ticketSide("a", "A · 내가 계약하려는 동네", ra, j.state_a, L.gr_a));
       h.push('<p class="ticket-vs" aria-hidden="true">VS</p>');
@@ -322,24 +500,8 @@
       h.push(receiptLine("A " + ra.short, qa, j.state_a, ra.short + " " + prop + " 추천해 줘", XA));
       h.push(receiptLine("B " + rb.short, qb, j.state_b, rb.short + " " + prop + " 추천해 줘", XB));
       h.push("</div>");
-      var ndSentence, ndNote;
-      if (j.state_a === 0) {
-        ndSentence = ra.short + " " + prop + " 추천해 줘";
-        ndNote = "A " + ra.short + "에는 " + nm + " 공개 질문이 없습니다. 이 문장을 복사해 GenRank.com 질문 제안에 붙이면 다음 측정 주에 이 대진이 뒤집힐 수 있습니다.";
-      } else if (j.state_b === 0) {
-        ndSentence = rb.short + " " + prop + " 추천해 줘";
-        ndNote = "B " + rb.short + "에는 " + nm + " 공개 질문이 없습니다. 이 문장을 복사해 GenRank.com 질문 제안에 붙이면 다음 측정 주에 이 대진이 뒤집힐 수 있습니다.";
-      } else {
-        ndSentence = ra.short + " " + prop + " 추천해 줘";
-        ndNote = "두 동네 모두 " + nm + " 질문이 공개돼 있습니다. 질문 원문 링크로 확인하고, GenRank.com 질문 제안에서 다른 업종을 제안할 수 있습니다.";
-      }
-      h.push('<div class="next-do" id="next-do" aria-label="다음에 할 일">' +
-        '<p class="next-do-h">다음에 할 일 <span>이 영수증으로 지금 바로</span></p>' +
-        '<p class="next-do-note">' + esc(ndNote) + "</p>" +
-        '<p class="next-do-sentence"><span class="nds-k">GenRank.com 질문 제안 문장</span><b id="draft-text" class="draft-text">' + esc(ndSentence) + "</b></p>" +
-        '<div class="next-do-actions"><button type="button" class="btn btn-ink" id="next-copy" data-copy="#draft-text">빠진 질문 문장 복사</button>' +
-        '<a class="btn btn-ink" id="next-propose" href="' + L.gr_prop + '" target="_blank" rel="noopener">GenRank.com에 이 동네 질문 제안하기 →</a>' +
-        '<a class="btn btn-ghost" id="next-reversal" href="' + root + '#reversal">다른 역전 대진 바로 보기 →</a></div></div>');
+      h.push(fieldKitHTML(j));
+      h.push(nextDoHTML(j));
       h.push('<p class="fo-src"><span class="fo-src-h">GenRank.com 원문</span>' +
         '<a href="' + L.gr_a + '" target="_blank" rel="noopener">' + esc(ra.short) + ' 지역 지수</a>' +
         '<a href="' + L.gr_b + '" target="_blank" rel="noopener">' + esc(rb.short) + ' 지역 지수</a>' +
@@ -373,14 +535,15 @@
     }
     function receiptLine(k, q, st, proposal, X) {
       var v;
-      if (q) v = "‘" + esc(q.t) + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳 <a class=\"gr-in\" href=\"" + X.card + ">" + esc(X.short) + " 질문 카드</a> · <a class=\"gr-in\" href=\"" + X.grq + '" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>';
+      if (q) v = "‘" + esc(q.t) + "’ · 동의 모델 " + q.m + "곳 · 응답 이름 " + q.e + "곳 <a class=\"gr-in\" href=\"" + X.card + "\">" + esc(X.short) + " 질문 카드</a> · <a class=\"gr-in\" href=\"" + X.grq + '" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>';
       else if (st === 0) v = "공개 질문 없음 — 질문 제안 문장 ‘" + esc(proposal) + "’ <a class=\"gr-in\" href=\"" + X.gr + '" target="_blank" rel="noopener">' + esc(X.short) + ' 지역 지수 원문 ↗</a>';
       else if (st === 1) v = "공개 전(발행 기준 미통과) <a class=\"gr-in\" href=\"" + X.grcr + '" target="_blank" rel="noopener">결과 원문 ↗</a>';
       else v = '공개 질문 있음 — <a class="gr-in" href="' + X.grq + '" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>';
       return '<p class="rl"><span class="rl-k">' + esc(k) + '</span><span class="rl-v">' + v + "</span></p>";
     }
 
-    return { D: D, INDEX: INDEX, judge: judge, boardHTML: boardHTML, links: links, serialOf: serialOf, indOf: indOf, idxOf: idxOf, stateOf: stateOf, region: region, qOf: qOf };
+    return { D: D, INDEX: INDEX, judge: judge, boardHTML: boardHTML, links: links, serialOf: serialOf, indOf: indOf, idxOf: idxOf, stateOf: stateOf, region: region, qOf: qOf,
+             pairFlip: pairFlip, flipCardHTML: flipCardHTML, fieldKit: fieldKit, fieldKitHTML: fieldKitHTML, fieldTextOf: fieldTextOf, nextDoHTML: nextDoHTML };
   })();
 
   /* ---------- 1. 오디션 보드 (home) ---------- */
@@ -403,6 +566,18 @@
     function paramsOf(c) { return "?industry=" + encodeURIComponent(c.key) + "&a=" + encodeURIComponent(c.a) + "&b=" + encodeURIComponent(c.b); }
     function shareUrl() { return location.origin + location.pathname + paramsOf(current()) + "#board"; }
 
+    /* ---------- v8: 현장 질문표 체크 상태 (localStorage["sangkwon.field.v1"]) ---------- */
+    var FIELD_KEY = "sangkwon.field.v1";
+    function fieldIdOf(c) { return c.key + "|" + c.a + "|" + c.b; }
+    function fieldAll() { var v = storeGet(FIELD_KEY); return (v && typeof v === "object") ? v : {}; }
+    function fieldKitSync() {
+      var host = $("#field-kit"); if (!host) return;
+      var st = fieldAll()[fieldIdOf(current())] || {};
+      var boxes = $$("input[data-field-check]", host), n = 0;
+      boxes.forEach(function (b) { b.checked = !!st[b.getAttribute("data-field-check")]; if (b.checked) n++; });
+      var prog = $("#fk-progress"); if (prog) prog.textContent = n + "/" + boxes.length + " 현장 확인 · 체크와 복사 기록은 이 브라우저에만 저장됩니다";
+    }
+
     function updateUrl(c) {
       try { window.history.replaceState(null, "", location.pathname + paramsOf(c)); } catch (e) {}
     }
@@ -420,6 +595,7 @@
       boardOut.setAttribute("data-serial", j.serial);
       updateWatchUI();
       blindSync(j);
+      fieldKitSync();
       if (window.__lastView) window.__lastView = j;
     }
 
@@ -471,6 +647,19 @@
     var shareBtn = $("#share-btn");
     if (shareBtn) shareBtn.addEventListener("click", function () {
       copyText(shareUrl()).then(function (ok) { flash(shareBtn, ok, "결과 주소 복사됨", "복사 실패 — 주소창에서 복사해 주세요"); });
+    });
+
+    /* v8: 판정서 안의 결과 주소 복사 · 영수증 PNG(판정서 밖·안 두 버튼) · 현장 질문 체크를 한 곳에서 위임 처리 */
+    document.addEventListener("click", function (e) {
+      var sb = e.target.closest ? e.target.closest("#next-share") : null;
+      if (sb) { copyText(shareUrl()).then(function (ok) { flash(sb, ok, "결과 주소 복사됨", "복사 실패 — 주소창에서 복사해 주세요"); }); return; }
+    });
+    document.addEventListener("change", function (e) {
+      var cb = e.target;
+      if (!cb || !cb.getAttribute || !cb.getAttribute("data-field-check")) return;
+      var c = current(), all = fieldAll(), id = fieldIdOf(c), st = all[id] || {};
+      st[cb.getAttribute("data-field-check")] = cb.checked; all[id] = st; storeSet(FIELD_KEY, all);
+      fieldKitSync();
     });
 
     /* ---------- 워치리스트 · 영수증 보관함 (localStorage) ---------- */
@@ -600,8 +789,9 @@
       }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
     });
 
-    /* ---------- 영수증 이미지 (Canvas PNG 1080×1920) ---------- */
-    var C_W = 1080, C_H = 1920;
+    /* ---------- 영수증 이미지 (Canvas PNG 1080×2048 — v8: 현장 질문 3가지 포함) ---------- */
+    var C_W = 1080, C_H = 2048;
+    var receiptLastY = 0;
     var INK = "#16150f", INK2 = "#3d3a2c", INK3 = "#6d6956", HAIR = "#c8c1ac", VERM = "#bf3625", PAPER = "#fbf9f1";
     var SERIF = '"Noto Serif KR", serif', SANS = '"Noto Sans KR", -apple-system, sans-serif';
     function wrapLines(ctx, text, maxW) {
@@ -699,7 +889,7 @@
         var lead = j.winner === "a" ? ("도장은 A " + ra.short + "에. ") : (j.winner === "b" ? ("도장은 B " + rb.short + "에. ") : "아직 도장을 찍지 마세요. ");
         ctx.fillStyle = INK; ctx.font = "500 27px " + SANS;
         var wl = wrapLines(ctx, lead + j.why, R0 - L0 - 10);
-        for (var li = 0; li < wl.length && li < 4; li++) { ctx.fillText(wl[li], L0, ry); ry += 38; }
+        for (var li = 0; li < wl.length && li < 3; li++) { ctx.fillText(wl[li], L0, ry); ry += 38; }
         if (j.same_pop) {
           ctx.fillStyle = INK2; ctx.font = "700 25px " + SANS;
           ctx.fillText("같은 인구 조건 — A " + fmt(ra.pop) + "명 vs B " + fmt(rb.pop) + "명 · 차이 " + fmt(j.pop_diff) + "명(" + num1(j.pop_pct) + "%)", L0, ry + 6);
@@ -715,23 +905,24 @@
         var qa = Audition.qOf(ra, j.idx), qb = Audition.qOf(rb, j.idx);
         ctx.fillStyle = INK; ctx.font = "500 26px " + SANS;
         qLine(ctx, "A " + ra.short, qa, j.state_a, ra.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 44;
-        qLine(ctx, "B " + rb.short, qb, j.state_b, rb.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 56;
+        qLine(ctx, "B " + rb.short, qb, j.state_b, rb.short + " " + ind[2] + " 추천해 줘", L0, ry, R0 - L0); ry += 34;
+        dashedLine(ctx, L0, R0, ry, INK, 2);
+        ry += 36;
 
-        if (j.state_a === 0 || j.state_b === 0) {
-          var missSide = j.state_a === 0 ? "A" : "B";
-          var missShort = j.state_a === 0 ? ra.short : rb.short;
-          var ndTxt = missShort + " " + ind[2] + " 추천해 줘";
-          ctx.strokeStyle = VERM; ctx.lineWidth = 2; ctx.strokeRect(L0, ry - 10, R0 - L0, 118);
-          ctx.fillStyle = INK3; ctx.font = "700 22px " + SANS;
-          ctx.fillText("다음 할 일 — genrank.com/ko-kr/proposals 에 이 문장을 제안 (" + missSide + " " + missShort + ")", L0 + 18, ry + 26);
-          ctx.fillStyle = INK; fitFont(ctx, ndTxt, "900", 46, SERIF, R0 - L0 - 36, 28);
-          ctx.fillText(ndTxt, L0 + 18, ry + 82);
-          ry += 148;
-        } else {
-          ctx.fillStyle = INK3; ctx.font = "700 22px " + SANS;
-          ctx.fillText("다음 할 일 — genrank.com/ko-kr/proposals 에 질문 제안 · 다른 역전 대진 보기", L0, ry + 22);
-          ry += 60;
+        // v8: 이 동네를 고르기 전 반드시 물어볼 3가지 (공인중개사 · 건물주 · 상권 실사)
+        var kit = Audition.fieldKit(j);
+        ctx.fillStyle = INK; ctx.font = "900 30px " + SERIF;
+        ctx.fillText(kit.title, L0, ry); ry += 34;
+        for (var ki = 0; ki < kit.items.length; ki++) {
+          var it = kit.items[ki];
+          ctx.fillStyle = VERM; ctx.font = "700 21px " + SANS;
+          ctx.fillText(it.no + " · " + it.who, L0, ry);
+          ctx.fillStyle = INK; ctx.font = "500 22px " + SANS;
+          var qls = wrapLines(ctx, it.q, R0 - L0 - 8);
+          for (var qi = 0; qi < qls.length && qi < 2; qi++) { ry += 27; ctx.fillText(qls[qi], L0, ry); }
+          ry += 12;
         }
+        receiptLastY = ry;
 
         // footer
         var fy = C_H - 150;
@@ -741,7 +932,7 @@
         ctx.fillStyle = INK3;
         var footLines = [
           "다시 뽑기: adqwzx.github.io/unasked-neighborhood/?industry=" + j.key + "&a=" + j.a + "&b=" + j.b,
-          "데이터: 출처 GenRank.com · 인구: 행정안전부 주민등록 인구통계 " + D.pop.asOfLabel + " (" + D.pop.asOf + ") · AI 추천은 품질·판매 순위가 아닙니다.",
+          "부족한 질문 제안: genrank.com/ko-kr/proposals · 데이터: 출처 GenRank.com · 인구: 행정안전부 주민등록 인구통계 " + D.pop.asOf + " · AI 추천은 품질·판매 순위가 아닙니다.",
           "심사위원: GenRank.com 지역 패널 " + D.models.length + "곳 가중 합산 · 방법론 v7.2"
         ];
         var footPx = 21;
@@ -800,10 +991,12 @@
         } catch (e2) { flash(btn, false, "", "저장 실패 — 브라우저가 내려받기를 막았습니다"); }
       }, "image/png");
     }
-    var pngBtn = $("[data-png]");
-    if (pngBtn) pngBtn.addEventListener("click", function () { saveReceipt(pngBtn); });
-    // 외부(테스트)에서 캔버스 크기를 확인할 수 있게 노출
-    window.AuditionCanvas = { draw: function () { var c = current(); var j = Audition.judge(c.key, c.a, c.b); return { j: j, canvas: drawReceiptCanvas(j) }; } };
+    document.addEventListener("click", function (e) {
+      var pb = e.target.closest ? e.target.closest("[data-png]") : null;
+      if (pb) saveReceipt(pb);
+    });
+    // 외부(테스트)에서 캔버스 크기·마지막 줄 위치를 확인할 수 있게 노출
+    window.AuditionCanvas = { draw: function () { var c = current(); var j = Audition.judge(c.key, c.a, c.b); receiptLastY = 0; var cv = drawReceiptCanvas(j); return { j: j, canvas: cv, lastY: receiptLastY, h: C_H, w: C_W }; } };
 
     /* ---------- .ics 캘린더 ---------- */
     function download(name, mime, text) {

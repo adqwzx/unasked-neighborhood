@@ -12,6 +12,14 @@
     <p class="judge-src">숫자 출처 — <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">A {{ v.ra.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">B {{ v.rb.short }} 지역 지수 원문 ↗</a> · <a class="gr-in" href="{{ v.gr_ind }}" target="_blank" rel="noopener">{{ v.ind.name }} 업종 지수 원문 ↗</a>{% if v.j.state_a == 2 %} · <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">A 질문 원문 ↗</a>{% endif %}{% if v.j.state_b == 2 %} · <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">B 질문 원문 ↗</a>{% endif %}</p>
   </div>
 </div>
+<aside class="flipcard flip-{{ v.flip.tone }}" aria-label="반전 인사이트">
+  <p class="flipcard-k">반전 인사이트 <span>숫자 하나만 보면 놓치는 것</span></p>
+  <p class="flipcard-h">{{ v.flip.headline }}</p>
+  <dl class="flipcard-rows">
+    {% for row in v.flip.rows %}<div><dt>{{ row.k }}</dt><dd>{{ row.v }}</dd></div>{% endfor %}
+  </dl>
+  {% if v.flip.only_lead %}<p class="flipcard-only">{{ v.flip.only_lead }}{% if v.flip.only_items %} — {% for it in v.flip.only_items %}<a class="gr-in" href="{{ v.gr }}/c/{{ it.key }}" target="_blank" rel="noopener">{{ it.name }}({{ it.coverage }}/75)</a>{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</p>{% endif %}
+</aside>
 <div class="ticket">
   <div class="ticket-side ticket-a">
     <p class="ticket-tag">A · 내가 계약하려는 동네</p>
@@ -49,6 +57,24 @@
   <p class="rl"><span class="rl-k">A {{ v.ra.short }}</span><span class="rl-v">{% if v.qa %}‘{{ v.qa.text }}’ · 동의 모델 {{ v.qa.models }}곳 · 응답 이름 {{ v.qa.entities }}곳 <a class="gr-in" href="{{ v.root }}q/{{ v.key }}--{{ v.a }}/">{{ v.ra.short }} 질문 카드</a> · <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% elif v.j.state_a == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_a }}’ <a class="gr-in" href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지역 지수 원문 ↗</a>{% elif v.j.state_a == 1 %}공개 전(발행 기준 미통과) <a class="gr-in" href="{{ v.gr_cra }}" target="_blank" rel="noopener">결과 원문 ↗</a>{% else %}공개 질문 있음 — <a class="gr-in" href="{{ v.gr_qa }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% endif %}</span></p>
   <p class="rl"><span class="rl-k">B {{ v.rb.short }}</span><span class="rl-v">{% if v.qb %}‘{{ v.qb.text }}’ · 동의 모델 {{ v.qb.models }}곳 · 응답 이름 {{ v.qb.entities }}곳 <a class="gr-in" href="{{ v.root }}q/{{ v.key }}--{{ v.b }}/">{{ v.rb.short }} 질문 카드</a> · <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% elif v.j.state_b == 0 %}공개 질문 없음 — 질문 제안 문장 ‘{{ v.proposal_b }}’ <a class="gr-in" href="{{ v.gr_b }}" target="_blank" rel="noopener">{{ v.rb.short }} 지역 지수 원문 ↗</a>{% elif v.j.state_b == 1 %}공개 전(발행 기준 미통과) <a class="gr-in" href="{{ v.gr_crb }}" target="_blank" rel="noopener">결과 원문 ↗</a>{% else %}공개 질문 있음 — <a class="gr-in" href="{{ v.gr_qb }}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>{% endif %}</span></p>
 </div>
+<div class="field-kit" id="field-kit" aria-label="이 동네를 고르기 전 반드시 물어볼 3가지">
+  <p class="fk-h">이 동네를 고르기 전 반드시 물어볼 3가지 <span>공인중개사 · 건물주 · 상권 실사 — 현장에서 물어보고 체크한다</span></p>
+  <ol class="fk-list">
+    {% for it in v.fieldkit['items'] %}
+    <li class="fk-item">
+      <label class="fk-check"><input type="checkbox" data-field-check="{{ it.no }}"><span>현장에서 확인함</span></label>
+      <p class="fk-who"><span class="fk-no">{{ it.no }}</span>{{ it.who }}</p>
+      <p class="fk-q">{{ it.q }}</p>
+      <p class="fk-ev">근거 — {{ it.ev }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="fk-progress" id="fk-progress" aria-live="polite">0/3 현장 확인 · 체크와 복사 기록은 이 브라우저에만 저장됩니다</p>
+  <div class="fk-actions">
+    <button type="button" class="btn btn-ink" id="field-copy" data-copy="#field-text">3가지 질문 복사</button>
+  </div>
+  <p class="visually-hidden" id="field-text">{{ v.field_text }}</p>
+</div>
 {% if v.j.state_a == 0 %}
 {% set nd_sentence = v.proposal_a %}
 {% set nd_note = 'A ' ~ v.ra.short ~ '에는 ' ~ v.ind.name ~ ' 공개 질문이 없습니다. 이 문장을 복사해 GenRank.com 질문 제안에 붙이면 다음 측정 주에 이 대진이 뒤집힐 수 있습니다.' %}
@@ -60,14 +86,45 @@
 {% set nd_note = '두 동네 모두 ' ~ v.ind.name ~ ' 질문이 공개돼 있습니다. 질문 원문 링크로 확인하고, GenRank.com 질문 제안에서 다른 업종을 제안할 수 있습니다.' %}
 {% endif %}
 <div class="next-do" id="next-do" aria-label="다음에 할 일">
-  <p class="next-do-h">다음에 할 일 <span>이 영수증으로 지금 바로</span></p>
-  <p class="next-do-note">{{ nd_note }}</p>
-  <p class="next-do-sentence"><span class="nds-k">GenRank.com 질문 제안 문장</span><b id="draft-text" class="draft-text">{{ nd_sentence }}</b></p>
-  <div class="next-do-actions">
-    <button type="button" class="btn btn-ink" id="next-copy" data-copy="#draft-text">빠진 질문 문장 복사</button>
-    <a class="btn btn-ink" id="next-propose" href="{{ v.gr_prop }}" target="_blank" rel="noopener">GenRank.com에 이 동네 질문 제안하기 →</a>
-    <a class="btn btn-ghost" id="next-reversal" href="{{ v.root }}#reversal">다른 역전 대진 바로 보기 →</a>
-  </div>
+  <p class="next-do-h">판정 뒤, 지금 바로 할 일 3단계 <span>이 영수증 하나로 끝낸다</span></p>
+  <ol class="next-steps">
+    <li class="next-step">
+      <span class="ns-no">1</span>
+      <div class="ns-body">
+        <p class="ns-title">현장 질문 3가지 — 복사해서 계약 전에 묻는다</p>
+        <p class="ns-note">판정 숫자에서 바로 만든 질문 3가지다. 복사해 공인중개사·건물주·상권 실사에서 확인하고 위 질문표에 체크한다.</p>
+        <div class="ns-actions">
+          <button type="button" class="btn btn-ink" id="next-field-copy" data-copy="#field-text">현장 질문 3가지 복사</button>
+          <a class="btn btn-ghost" href="#field-kit">질문표로 이동 ↑</a>
+        </div>
+      </div>
+    </li>
+    <li class="next-step">
+      <span class="ns-no">2</span>
+      <div class="ns-body">
+        <p class="ns-title">감열지 판정 영수증 PNG 저장 · 공유</p>
+        <p class="ns-note">도장·점수·4라운드·현장 질문 3가지가 한 장(1080×2048)에 들어간다. {{ v.ra.short }} vs {{ v.rb.short }} 판정서를 그대로 보관하거나 인쇄한다.</p>
+        <div class="ns-actions">
+          <button type="button" class="btn btn-ink" data-png id="next-png">영수증 PNG 저장</button>
+          <button type="button" class="btn btn-ghost" data-print>영수증 인쇄</button>
+          <button type="button" class="btn btn-ghost" id="next-share">결과 주소 복사</button>
+        </div>
+      </div>
+    </li>
+    <li class="next-step">
+      <span class="ns-no">3</span>
+      <div class="ns-body">
+        <p class="ns-title">부족한 질문은 GenRank.com에 바로 제안</p>
+        <p class="ns-note">{{ nd_note }}</p>
+        <p class="next-do-sentence"><span class="nds-k">GenRank.com 질문 제안 문장</span><b id="draft-text" class="draft-text">{{ nd_sentence }}</b></p>
+        <div class="ns-actions">
+          <button type="button" class="btn btn-ink" id="next-copy" data-copy="#draft-text">질문 제안 문장 복사</button>
+          <a class="btn btn-ink" id="next-propose" href="{{ v.gr_prop }}" target="_blank" rel="noopener">GenRank.com에 질문 제안하기 →</a>
+          <a class="btn btn-ghost" id="next-reversal" href="{{ v.root }}#reversal">다른 역전 대진 보기 →</a>
+        </div>
+      </div>
+    </li>
+  </ol>
 </div>
 <p class="fo-src"><span class="fo-src-h">GenRank.com 원문</span>
   <a href="{{ v.gr_a }}" target="_blank" rel="noopener">{{ v.ra.short }} 지역 지수</a>

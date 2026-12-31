@@ -1713,5 +1713,80 @@
    "a": "seoul-jungnang",
    "b": "wonju"
   }
- ]
+ ],
+ "findings": [
+  {
+   "id": "find-1",
+   "no": "01",
+   "strip": "같은 서울·주민 1,159명 차이 — 성북 4개 ↔ 목동 40개 (10.0배)",
+   "head": "같은 서울, 주민 1,159명(0.3%) 차이인데 AI가 묻는 업종은 10.0배",
+   "num": "성북 420,278명 · 질문 업종 4개 · 10만 명당 0.95개 ↔ 목동 419,119명 · 질문 업종 40개 · 10만 명당 9.54개",
+   "why": "미용실(73/75) · 치과(73/75) · 정형외과(72/75) · 피부과(72/75)가 성북에는 없고 목동에는 있다.",
+   "links": [
+    {
+     "label": "성북 지역 지수 원문 ↗",
+     "href": "https://www.genrank.com/ko-kr/r/seoul-seongbuk"
+    },
+    {
+     "label": "목동 지역 지수 원문 ↗",
+     "href": "https://www.genrank.com/ko-kr/r/seoul-yangcheon"
+    },
+    {
+     "label": "미용실 업종 지수 원문 ↗",
+     "href": "https://www.genrank.com/ko-kr/c/services-beauty-hair"
+    }
+   ],
+   "board_href": "?industry=services-beauty-hair&a=seoul-seongbuk&b=seoul-yangcheon#board",
+   "board_label": "미용실 · 성북 vs 목동 보드에서 열기"
+  },
+  {
+   "id": "find-2",
+   "no": "02",
+   "strip": "서울 25개 구 26.8개 ↔ 경기도 18개 시 54.7개 (2.0배)",
+   "head": "AI 업종 질문은 서울보다 경기도가 2.0배 많다 — 서울 25개 구 26.8개 vs 경기도 18개 시 54.7개",
+   "num": "서울 25개 구 671쌍 · 구당 평균 26.8개 ↔ 경기도 18개 시 984쌍 · 시당 평균 54.7개 · 서울 25개 구 가운데 24곳이 경기도 평균보다 적다",
+   "why": "인구가 적어서가 아니다 — 주민 10만 명당으로 나눠도 경기도 9.02개가 서울 7.24개보다 많다.",
+   "links": [
+    {
+     "label": "GenRank 지역 지수 75곳 ↗",
+     "href": "https://www.genrank.com/ko-kr/r"
+    },
+    {
+     "label": "계산표 JSON",
+     "href": "data/population.json"
+    },
+    {
+     "label": "스냅샷 원문 (GitHub) ↗",
+     "href": "https://github.com/adqwzx/unasked-neighborhood/blob/main/data/snapshot/2026-12-27/snapshot.json"
+    }
+   ],
+   "board_href": "matrix/",
+   "board_label": "커버리지 매트릭스에서 75곳 보기"
+  },
+  {
+   "id": "find-3",
+   "no": "03",
+   "strip": "75곳 중 73곳이 묻는 미용실 — 안 묻는 2곳이 모두 서울(은평·성북)",
+   "head": "미용실·치과 질문이 없는 동네는 전국 75곳 중 서울 3개 구뿐",
+   "num": "미용실 73/75 — 안 묻는 곳 은평·성북 / 치과 73/75 — 도봉·성북 / 정형외과·피부과 72/75 — 중랑·도봉·성북",
+   "why": "서울 25개 구 가운데 성북은 미용실·치과·정형외과·피부과 4개 업종이 모두 빠져 있다. 경기도·지방 소도시에는 있는 질문이 서울 세 구에서만 빠진 셈이다.",
+   "links": [
+    {
+     "label": "미용실 업종 지수 원문 ↗",
+     "href": "https://www.genrank.com/ko-kr/c/services-beauty-hair"
+    },
+    {
+     "label": "치과 업종 지수 원문 ↗",
+     "href": "https://www.genrank.com/ko-kr/c/services-health-dental"
+    },
+    {
+     "label": "성북 지역 지수 원문 ↗",
+     "href": "https://www.genrank.com/ko-kr/r/seoul-seongbuk"
+    }
+   ],
+   "board_href": "#holes",
+   "board_label": "측정 사각지대에서 보기"
+  }
+ ],
+ "field_kit_policy": "현장 질문 3가지는 판정 숫자(공개 질문 상태·인구·밀도·업종 수·이번 주 변화)에서 생성되며, 현장 사실(매장 수·임대료·유동인구)은 지어내지 않고 질문으로만 묻는다."
 }

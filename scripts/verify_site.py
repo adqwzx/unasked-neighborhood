@@ -41,7 +41,7 @@ def main() -> int:
                 published.add((lf["key"], r["slug"]))
 
     html_files = sorted(DOCS.rglob("*.html"))
-    errs: dict[str, list[str]] = {"key_leak": [], "nan": [], "template": [], "internal_link": [], "deeplink": []}
+    errs: dict[str, list[str]] = {"key_leak": [], "nan": [], "template": [], "internal_link": [], "deeplink": [], "framing": []}
 
     link_total = 0
     deeplinks: dict[str, int] = {}
@@ -158,10 +158,31 @@ def main() -> int:
     # JS sanity: required function names present
     js = (DOCS / "assets" / "app.js").read_text(encoding="utf-8")
     js_marks = {k: (k in js) for k in ["Audition", "judge", "drawReceiptCanvas", "UIState", "sangkwon.watch.v1", "sangkwon-audition-weekly.ics",
-                                       "sangkwon.blind.v1", "sangkwon.dday.v1", "sangkwon.checklist.v1", "blindRevealHTML", "rechecksBefore", "data-blind-pick"]}
+                                       "sangkwon.blind.v1", "sangkwon.dday.v1", "sangkwon.checklist.v1", "sangkwon.field.v1", "blindRevealHTML", "rechecksBefore", "data-blind-pick",
+                                       "pairFlip", "flipCardHTML", "fieldKit", "fieldKitHTML", "fieldTextOf", "nextDoHTML"]}
+
+    # ---------- v8: 발견 TOP 3 · 반전 인사이트 · 현장 질문표 · 다음 할 일 3단계 · 대시보드/레이더 프레이밍 제거 ----------
+    home_html = (DOCS / "index.html").read_text(encoding="utf-8")
+    framing_hits = []
+    for w in ["대시보드", "레이더", "모니터링", "추천 상태"]:
+        for f in html_files:
+            if f.name.startswith("qa"):
+                continue
+            if w in f.read_text(encoding="utf-8"):
+                framing_hits.append(f"{f.relative_to(DOCS)}: {w}")
+    errs["framing"] = framing_hits
+    v8 = {
+        "findings_rows": home_html.count('class="find-row"'),
+        "find_strip_items": home_html.count('class="rs-no"') - 0,
+        "flipcard": home_html.count('class="flipcard '),
+        "field_kit": home_html.count('class="field-kit"'),
+        "field_items": home_html.count('data-field-check='),
+        "next_steps": home_html.count('class="next-step"'),
+        "flipcard_in_board": home_html.split('id="board-out"')[1].split('class="board-tools"')[0].count('class="flipcard '),
+        "field_kit_in_board": home_html.split('id="board-out"')[1].split('class="board-tools"')[0].count('class="field-kit"'),
+    }
 
     # ---------- v6: 검색 노출③ sitemap 완전성 · 첫 HTML 에서 크롤 가능한 링크 · 숫자 옆 인라인 GenRank 링크 ----------
-    home_html = (DOCS / "index.html").read_text(encoding="utf-8")
     home_hrefs = set(re.findall(r'href="([^"]+)"', home_html))
     sitemap_linked = 0
     sitemap_missing_home = []
@@ -240,12 +261,14 @@ def main() -> int:
         "status": {"checks_ok": status_ok, "checks_total": len(status["checks"]), "status": status["status"]},
         "design_scan": design,
         "js_marks": js_marks,
+        "v8": v8,
         "sitemap_coverage": sitemap_cov,
         "deeplinks": live,
         "errors": {k: {"count": len(v), "samples": v[:8]} for k, v in errs.items()},
         "ok": (not any(errs.values()) and status_ok == len(status["checks"]) and design["gradients"] == 0
                and design["box_shadows"] == 0 and design["left_accent_strips"] == 0
-               and all(js_marks.values()) and not sitemap_missing_home and not html_not_in_sitemap),
+               and all(js_marks.values()) and not sitemap_missing_home and not html_not_in_sitemap
+               and v8["findings_rows"] == 3 and v8["flipcard_in_board"] == 1 and v8["field_kit_in_board"] == 1 and v8["field_items"] == 3 and v8["next_steps"] == 3),
     }
     (DOCS / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: report[k] for k in ["counts", "status", "design_scan", "deeplinks", "ok"]}, ensure_ascii=False)[:1600])

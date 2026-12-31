@@ -369,6 +369,210 @@ def featured_matchups(m: dict, actx: dict) -> list[dict]:
     return out
 
 
+def _side_of(j: dict, ra: dict, rb: dict) -> str:
+    """판정 승자(무승부면 업종 수·밀도가 앞선 쪽). 화면·JS의 flipOf/fieldKitOf와 같은 규칙."""
+    if j.get("winner") in ("a", "b"):
+        return j["winner"]
+    return "a" if (ra["count"], ra["density"]) >= (rb["count"], rb["density"]) else "b"
+
+
+def pair_flip(j: dict, ra: dict, rb: dict, ind: dict, ind_by_key: dict) -> dict:
+    """반전 인사이트 카드 — 통념/실제 대비. 숫자는 전부 judge 결과와 두 동네 값에서만 나온다."""
+    sa, sb = j["state_a"], j["state_b"]
+    w = _side_of(j, ra, rb)
+    W, L = (ra, rb) if w == "a" else (rb, ra)
+    sw, sl = (sa, sb) if w == "a" else (sb, sa)
+
+    count_hi, count_lo = (ra, rb) if ra["count"] >= rb["count"] else (rb, ra)
+    dens_hi, dens_lo = (ra, rb) if ra["density"] >= rb["density"] else (rb, ra)
+    c_ratio = round(max(ra["count"], rb["count"]) / max(1, min(ra["count"], rb["count"])), 1)
+    d_ratio = j["rounds"][1].get("ratio")
+    if d_ratio is None:
+        d_ratio = round(max(ra["density"], rb["density"]) / min(ra["density"], rb["density"]), 1) if min(ra["density"], rb["density"]) > 0 else 0
+
+    same = bool(j.get("same_pop"))
+    if same:
+        tone = "same_pop"
+        headline = f"주민 수는 {j['pop_pct']:.1f}%({j['pop_diff']:,}명) 차이인데, AI가 묻는 업종은 {c_ratio}배 차이"
+    elif count_hi["slug"] != dens_hi["slug"]:
+        tone = "density_flip"
+        headline = f"업종 수로는 {count_hi['short']}{josa(count_hi['short'], '이', '가')} {c_ratio}배 많지만, 주민 10만 명당 밀도는 {dens_hi['short']}{josa(dens_hi['short'], '이', '가')} {d_ratio}배 높다"
+    else:
+        tone = "gap"
+        headline = f"{dens_hi['short']}{josa(dens_hi['short'], '이', '가')} 업종 {c_ratio}배 · 주민 10만 명당 밀도 {d_ratio}배 앞선다"
+
+    pop_extra = f"차이 {j['pop_diff']:,}명({j['pop_pct']:.1f}%)" if same else f"{j['pop_ratio']}배"
+    rows = [
+        {"k": "인구", "v": f"{ra['short']} {ra['population']:,}명 ↔ {rb['short']} {rb['population']:,}명 · {pop_extra}"},
+        {"k": "AI 질문 업종", "v": f"{count_hi['short']} {count_hi['count']}개 ↔ {count_lo['short']} {count_lo['count']}개 · {c_ratio}배"},
+        {"k": "10만 명당 밀도", "v": f"{dens_hi['short']} {dens_hi['density']:.2f}개 ↔ {dens_lo['short']} {dens_lo['density']:.2f}개 · {d_ratio}배"},
+    ]
+
+    # 승자(W)에는 공개 질문이 있고 패자(L)에는 없는 업종 — 보급률 높은 순
+    l_states = {lf["key"]: (2 if lf["published"] else 1) for lf in L["leaves"]}
+    only_keys = [lf["key"] for lf in W["leaves"] if lf["published"] and l_states.get(lf["key"], 0) == 0]
+    only_keys.sort(key=lambda k: (-ind_by_key[k]["coverage"], ind_by_key[k]["name"]))
+    only_items = [{"key": k, "name": ind_by_key[k]["name"], "coverage": ind_by_key[k]["coverage"]} for k in only_keys[:3]]
+
+    if sw == 2 and sl == 0:
+        only_lead = f"「{ind['name']}」 질문은 {L['short']}에 없고 {W['short']}에 있습니다"
+    elif only_items:
+        only_lead = f"{W['short']}에는 있고 {L['short']}에는 없는 대표 업종"
+    else:
+        only_lead = None
+
+    return {"tone": tone, "headline": headline, "rows": rows, "only_lead": only_lead, "only_items": only_items}
+
+
+def field_kit(j: dict, ra: dict, rb: dict, ind: dict) -> dict:
+    """계약 전 현장 질문표 — '이 동네를 고르기 전 반드시 물어볼 3가지' (공인중개사·건물주·상권 실사).
+
+    질문은 데이터가 답하지 못하는 현장 사실을 묻고, 근거 줄은 판정 숫자에서만 만든다.
+    """
+    sa, sb = j["state_a"], j["state_b"]
+    da, db = j.get("delta_a", 0), j.get("delta_b", 0)
+    w = _side_of(j, ra, rb)
+    W, L = (ra, rb) if w == "a" else (rb, ra)
+    sw, sl = (sa, sb) if w == "a" else (sb, sa)
+    dw, dl = (da, db) if w == "a" else (db, da)
+    ratio = j["rounds"][1].get("ratio")
+    rtxt = f"{ratio}배" if ratio else "—"
+    c_ratio = round(max(ra["count"], rb["count"]) / max(1, min(ra["count"], rb["count"])), 1)
+
+    if sw == 2 and sl == 0:
+        ev1 = f"{W['short']}에는 {ind['name']} 공개 질문이 있고 {L['short']}에는 없습니다"
+    elif sw == 2 and sl == 1:
+        ev1 = f"{W['short']}의 {ind['name']} 질문은 발행 기준을 통과했고 {L['short']}는 공개 전입니다"
+    elif sw == 1 and sl == 0:
+        ev1 = f"{W['short']}의 {ind['name']} 질문은 공개 전이고 {L['short']}에는 없습니다"
+    else:
+        ev1 = f"두 동네 모두 {ind['name']} 질문이 공개돼 있습니다"
+    ev1 += f" · 10만 명당 {W['density']:.2f}개 vs {L['density']:.2f}개 ({rtxt})"
+
+    if j.get("same_pop"):
+        ev2 = f"주민 {W['population']:,}명 vs {L['population']:,}명 · 차이 {j['pop_diff']:,}명({j['pop_pct']:.1f}%) · 10만 명당 질문 밀도 {W['density']:.2f}개 vs {L['density']:.2f}개 ({rtxt})"
+    else:
+        ev2 = f"주민 {W['population']:,}명 vs {L['population']:,}명 ({j['pop_ratio']}배) · 10만 명당 질문 밀도 {W['density']:.2f}개 vs {L['density']:.2f}개 ({rtxt})"
+
+    if dw > dl:
+        dpart = f" · 이번 주 {W['short']}에 새로 열림"
+    elif dl > dw:
+        dpart = f" · 이번 주 {L['short']}에 새로 열림"
+    else:
+        dpart = " · 이번 주 새로 열림 변동 없음"
+    ev3 = f"{W['short']} 전체 질문 업종 {W['count']}개 vs {L['short']} {L['count']}개 ({c_ratio}배){dpart}"
+
+    return {
+        "title": "이 동네를 고르기 전 반드시 물어볼 3가지",
+        "items": [
+            {"no": 1, "who": "공인중개사에게",
+             "q": f"이 자리 반경 500m에 {ind['name']} 매장이 몇 곳이고, 최근 1년 새 새로 연 곳과 문 닫은 곳은 각각 몇 곳인가요?",
+             "ev": ev1},
+            {"no": 2, "who": "건물주에게",
+             "q": "이 자리 임대료·권리금과 공실 기간은 얼마이고, 지난 2년 사이 세입자가 몇 번 바뀌었나요?",
+             "ev": ev2},
+            {"no": 3, "who": "상권 실사",
+             "q": f"평일·주말 오후 두 시간씩 이 자리 앞 유동인구와 {ind['name']} 손님 수·연령대·1인 지출을 세어 보세요.",
+             "ev": ev3},
+        ],
+    }
+
+
+def field_text_of(j: dict, ra: dict, rb: dict, ind: dict, kit: dict, week: dict, pop_as_of: str, site_url: str) -> str:
+    """현장 질문표 복사용 평문."""
+    lines = [f"[상권 오디션] {ind['name']} · A {ra['short']} vs B {rb['short']} — {kit['title']}"]
+    for it in kit["items"]:
+        lines.append(f"{it['no']}. {it['who']} — {it['q']}")
+        lines.append(f"   근거: {it['ev']}")
+    lines.append(f"출처: GenRank.com 지역 지수 {week['label']}({week['start']} 측정) + 행정안전부 주민등록 인구 {pop_as_of}")
+    lines.append(f"{site_url}/?industry={j['key']}&a={j['a']}&b={j['b']}#board")
+    return "\n".join(lines)
+
+
+def build_findings(m: dict, actx: dict, site_url: str, genrank: str) -> list[dict]:
+    """첫 화면 1줄 훅에 노출할 '이 서비스가 아니면 모를 발견 TOP 3' — 전부 저장 스냅샷에서 계산."""
+    rb = m["reg_by_slug"]
+    ib = m["ind_by_key"]
+    regions = m["regions"]
+    pop = m["population"]
+    week = m["week"]
+
+    # ---- 01 같은 서울, 가장 인구가 가까운데 밀도가 크게 갈리는 역전 쌍 ----
+    rev = actx["reversal_top"]
+    closest = min(rev, key=lambda x: (x["pop_diff"], -x["ratio"]))
+    hi, lo = rb[closest["hi"]], rb[closest["lo"]]
+    hi_keys = {lf["key"] for lf in hi["leaves"] if lf["published"]}
+    lo_keys = {lf["key"] for lf in lo["leaves"] if lf["published"]}
+    only = sorted([ib[k] for k in hi_keys - lo_keys], key=lambda i: (-i["coverage"], i["name"]))[:4]
+    only_txt = " · ".join(f"{i['name']}({i['coverage']}/75)" for i in only)
+    f1 = {
+        "id": "find-1", "no": "01",
+        "strip": f"같은 서울·주민 {closest['pop_diff']:,}명 차이 — {lo['short']} {closest['lo_count']}개 ↔ {hi['short']} {closest['hi_count']}개 ({closest['ratio']}배)",
+        "head": f"같은 서울, 주민 {closest['pop_diff']:,}명({closest['pop_pct']}%) 차이인데 AI가 묻는 업종은 {closest['ratio']}배",
+        "num": f"{lo['short']} {closest['lo_pop']:,}명 · 질문 업종 {closest['lo_count']}개 · 10만 명당 {closest['lo_density']}개 ↔ {hi['short']} {closest['hi_pop']:,}명 · 질문 업종 {closest['hi_count']}개 · 10만 명당 {closest['hi_density']}개",
+        "why": f"{only_txt}가 {lo['short']}에는 없고 {hi['short']}에는 있다." if only else f"{hi['short']}에만 있는 업종이 {closest['hi_count'] - closest['lo_count']}개 더 있다.",
+        "links": [
+            {"label": f"{lo['short']} 지역 지수 원문 ↗", "href": f"{genrank}/r/{closest['lo']}"},
+            {"label": f"{hi['short']} 지역 지수 원문 ↗", "href": f"{genrank}/r/{closest['hi']}"},
+            {"label": f"{ib[closest['industry_key']]['name']} 업종 지수 원문 ↗", "href": f"{genrank}/c/{closest['industry_key']}"},
+        ],
+        "board_href": f"?industry={closest['industry_key']}&a={closest['lo']}&b={closest['hi']}#board",
+        "board_label": f"{ib[closest['industry_key']]['name']} · {lo['short']} vs {hi['short']} 보드에서 열기",
+    }
+
+    # ---- 02 서울 25개 구 vs 경기도 18개 시 평균 질문 업종 수 ----
+    seoul = [r for r in regions if r["province"] == "서울특별시"]
+    gyeonggi = [r for r in regions if r["province"] == "경기도"]
+    seoul_sum = sum(r["count"] for r in seoul)
+    gg_sum = sum(r["count"] for r in gyeonggi)
+    seoul_avg = round(seoul_sum / max(1, len(seoul)), 1)
+    gg_avg = round(gg_sum / max(1, len(gyeonggi)), 1)
+    ratio_sg = round(gg_avg / max(0.1, seoul_avg), 1)
+    seoul_below = sum(1 for r in seoul if r["count"] < gg_avg)
+    seoul_density = round(seoul_sum / max(1, sum(r["population"] for r in seoul)) * 100000, 2)
+    gg_density = round(gg_sum / max(1, sum(r["population"] for r in gyeonggi)) * 100000, 2)
+    f2 = {
+        "id": "find-2", "no": "02",
+        "strip": f"서울 25개 구 {seoul_avg}개 ↔ 경기도 18개 시 {gg_avg}개 ({ratio_sg}배)",
+        "head": f"AI 업종 질문은 서울보다 경기도가 {ratio_sg}배 많다 — 서울 25개 구 {seoul_avg}개 vs 경기도 18개 시 {gg_avg}개",
+        "num": f"서울 25개 구 {seoul_sum}쌍 · 구당 평균 {seoul_avg}개 ↔ 경기도 18개 시 {gg_sum}쌍 · 시당 평균 {gg_avg}개 · 서울 25개 구 가운데 {seoul_below}곳이 경기도 평균보다 적다",
+        "why": f"인구가 적어서가 아니다 — 주민 10만 명당으로 나눠도 경기도 {gg_density}개가 서울 {seoul_density}개보다 많다.",
+        "links": [
+            {"label": "GenRank 지역 지수 75곳 ↗", "href": f"{genrank}/r"},
+            {"label": "계산표 JSON", "href": "data/population.json"},
+            {"label": "스냅샷 원문 (GitHub) ↗", "href": "https://github.com/adqwzx/unasked-neighborhood/blob/main/data/snapshot/2026-12-27/snapshot.json"},
+        ],
+        "board_href": "matrix/",
+        "board_label": "커버리지 매트릭스에서 75곳 보기",
+    }
+
+    # ---- 03 75곳 중 73곳이 묻는 미용실 — 안 묻는 2곳이 모두 서울 ----
+    def missing_of(key: str) -> list[dict]:
+        return [r for r in regions if key not in {lf["key"] for lf in r["leaves"]}]
+    hair_miss = missing_of("services-beauty-hair")
+    dent_miss = missing_of("services-health-dental")
+    ortho_miss = missing_of("services-health-orthopedics")
+    derm_miss = missing_of("services-health-dermatology")
+    hair_cov = ib["services-beauty-hair"]["coverage"]
+    dent_cov = ib["services-health-dental"]["coverage"]
+    seoul_only = sorted({r["short"] for r in hair_miss + dent_miss if r["province"] == "서울특별시"})
+    f3 = {
+        "id": "find-3", "no": "03",
+        "strip": f"75곳 중 {hair_cov}곳이 묻는 미용실 — 안 묻는 {len(hair_miss)}곳이 모두 서울({'·'.join(r['short'] for r in hair_miss)})",
+        "head": f"미용실·치과 질문이 없는 동네는 전국 75곳 중 서울 {len(seoul_only)}개 구뿐",
+        "num": f"미용실 {hair_cov}/75 — 안 묻는 곳 {'·'.join(r['short'] for r in hair_miss)} / 치과 {dent_cov}/75 — {'·'.join(r['short'] for r in dent_miss)} / 정형외과·피부과 72/75 — {'·'.join(r['short'] for r in ortho_miss)}",
+        "why": f"서울 25개 구 가운데 성북은 미용실·치과·정형외과·피부과 4개 업종이 모두 빠져 있다. 경기도·지방 소도시에는 있는 질문이 서울 세 구에서만 빠진 셈이다.",
+        "links": [
+            {"label": "미용실 업종 지수 원문 ↗", "href": f"{genrank}/c/services-beauty-hair"},
+            {"label": "치과 업종 지수 원문 ↗", "href": f"{genrank}/c/services-health-dental"},
+            {"label": f"성북 지역 지수 원문 ↗", "href": f"{genrank}/r/seoul-seongbuk"},
+        ],
+        "board_href": "#holes",
+        "board_label": "측정 사각지대에서 보기",
+    }
+    return [f1, f2, f3]
+
+
 if __name__ == "__main__":
     import sys
     sys.path.insert(0, str(ROOT / "scripts"))

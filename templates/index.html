@@ -7,8 +7,8 @@
 <section class="hero" id="top">
   <p class="kicker">상가 계약 도장 전날 · 1인 매장 사장님 · GenRank.com 지역 지수 {{ w.label }} · {{ w.start }} 측정</p>
   <h1 class="hero-title">간판 걸 동네, 같은 업종으로 <em>1:1 맞대결</em></h1>
-  <p class="deck">계약 도장을 찍기 전날, 후보 동네 <b>A</b>와 옆 동네 <b>B</b>를 같은 업종으로 세워 GenRank.com 지역 지수와 행정안전부 주민등록 인구로 <b>4라운드 9점</b> 승부를 가린다. 업종·두 동네를 고르면 판정서가 그 자리에서 바뀐다.</p>
-  <p class="rev-strip"><span class="rs-k">이 서비스가 아니면 모를 발견 — 역전 TOP 5</span>{% for x in reversal_cards %}<a href="#reversal"><span class="rs-no">{{ '%02d' % x.rank }}</span>{{ x.lo_short }} vs {{ x.hi_short }} <b>{{ x.ratio }}배</b></a>{% endfor %}<a class="rs-all" href="#reversal">표 전체 →</a></p>
+  <p class="deck">계약 도장을 찍기 전날, 후보 동네 <b>A</b>와 옆 동네 <b>B</b>를 같은 업종으로 세워 GenRank.com 지역 지수와 행정안전부 주민등록 인구로 <b>4라운드 9점</b> 판정을 받는다. 판정서는 감열지 영수증으로 뽑히고, 이어서 <b>‘이 동네를 고르기 전 반드시 물어볼 3가지’</b> 현장 질문표와 부족한 질문의 GenRank.com 제안까지 한 화면에서 끝난다.</p>
+  <p class="rev-strip find-strip"><span class="rs-k">이 서비스가 아니면 모를 발견 TOP 3</span>{% for f in findings %}<a href="#{{ f.id }}"><span class="rs-no">{{ f.no }}</span>{{ f.strip }}</a>{% endfor %}<a class="rs-all" href="#findings">근거 전체 →</a></p>
 
   <section class="audition" id="board" aria-labelledby="board-title">
     <h2 class="visually-hidden" id="board-title">1:1 상권 오디션 보드 — 업종, A 동네, B 동네를 고르면 판정이 바뀐다</h2>
@@ -68,6 +68,22 @@
   </section>
 </section>
 
+<section class="section" id="findings">
+  <div class="sec-head"><span class="sec-no">01</span><h2 class="sec-title">이 서비스가 아니면 모를 발견 TOP 3 — 저장 스냅샷에서 계산</h2></div>
+  <p class="sec-lede">GenRank.com API v2 {{ w.label }} 스냅샷({{ w.start }} 측정)과 행정안전부 주민등록 인구({{ pop.source.as_of_label }})를 그대로 계산한 값이다. 01·03은 75개 동네 × 91개 업종의 공개 질문 상태, 02는 지역별 질문 업종 수 평균이다. 모두 원문 링크와 계산 원본 JSON으로 이어진다.</p>
+  <ol class="find-list">
+    {% for f in findings %}
+    <li class="find-row" id="{{ f.id }}">
+      <p class="find-head"><span class="rev-no">{{ f.no }}</span> <b>{{ f.head }}</b></p>
+      <p class="find-num">{{ f.num }}</p>
+      <p class="find-why">{{ f.why }}</p>
+      <p class="find-links">{% for l in f.links %}<a href="{{ l.href }}"{% if l.href.startswith('http') %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %} · <a href="{{ f.board_href }}">{{ f.board_label }}</a></p>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="note">계산 원문 — <a href="{{ raw_snap_gh }}" target="_blank" rel="noopener">GenRank 응답 스냅샷 원문 (GitHub) ↗</a> · <a href="{{ raw_pop_gh }}" target="_blank" rel="noopener">행안부 인구 CSV 원문 ↗</a> · <a href="{{ root }}data/audition.json">data/audition.json</a>. 01은 인구 ±5% 안에서 질문 밀도가 4배 이상 차이나는 역전 쌍 가운데 인구 차가 가장 작은 쌍이다.</p>
+</section>
+
 <section class="section" aria-label="3초 블라인드 예측">
   <details class="fold blind" id="blind" data-state="revealed" aria-labelledby="blind-title">
     <summary class="fold-s"><span class="fold-k">3초 블라인드 예측</span><span class="fold-t" id="blind-sum">두 동네 중 AI 질문이 더 많은 쪽은? — 먼저 직감으로 고르고 판정을 연다</span></summary>
@@ -96,14 +112,14 @@
   </details>
 </section>
 
-<section class="section" aria-label="주간 재심사 대시보드">
+<section class="section" aria-label="주간 재심 — 계약 전 재판정">
   <details class="fold fold-recheck" id="recheck">
-    <summary class="fold-s"><span class="sec-no">R</span><span class="fold-k">주간 재심사 대시보드</span><span class="fold-t">{% if week_diff.has_prev %}이번 주 재심 {{ week_diff.prev_label }} → {{ w.label }} · 새로 문 연 질문 <b>{{ week_diff.newly_published_n }}쌍</b> · 발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍{% if week_diff.published_delta >= 0 %} (+{{ week_diff.published_delta }}){% endif %}{% if flip_cards %} · 판정이 뒤집힌 대진 <b>{{ actx.weekly_flips_total }}개</b>{% endif %} · {% endif %}계약 D-Day 체크리스트 · 워치리스트 · 다음 갱신 .ics — 매주 월 06:00 KST 자동 재심</span></summary>
+    <summary class="fold-s"><span class="sec-no">R</span><span class="fold-k">주간 재심 — 계약 전 재판정</span><span class="fold-t">{% if week_diff.has_prev %}이번 주 재심 {{ week_diff.prev_label }} → {{ w.label }} · 새로 문 연 질문 <b>{{ week_diff.newly_published_n }}쌍</b> · 발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍{% if week_diff.published_delta >= 0 %} (+{{ week_diff.published_delta }}){% endif %}{% if flip_cards %} · 판정이 뒤집힌 대진 <b>{{ actx.weekly_flips_total }}개</b>{% endif %} · {% endif %}계약 D-Day 체크리스트 · 워치리스트 · 다음 갱신 .ics — 매주 월 06:00 KST 자동 재심</span></summary>
     <div class="fold-in">
       {% if week_diff.has_prev %}
       <p class="hero-hook"><b>이번 주 재심</b> {{ week_diff.prev_label }} → {{ w.label }} · 새로 문 연 질문 <b>{{ week_diff.newly_published_n }}쌍</b> · 발행 기준 통과 {{ week_diff.prev_published|comma }} → {{ s.published|comma }}쌍{% if week_diff.published_delta >= 0 %} (+{{ week_diff.published_delta }}){% endif %}{% if flip_cards %} · 판정이 뒤집힌 대진 <b>{{ actx.weekly_flips_total }}개</b> — 대표 {{ flip_cards[0].a_short }} × {{ flip_cards[0].industry_name }}{% endif %} · 매주 월 06:00 KST 자동 재심 · <a href="#feed">주간 피드</a></p>
       {% endif %}
-      <p class="sec-lede">한 번 판정하고 끝나지 않는다. 후보 두 동네를 <b>[워치리스트에 담기]</b>로 저장하면 이 대시보드가 매주 월요일 06:00 KST 새 측정 주와 저장 당시의 판정을 나란히 놓고 <b>점수·승패 변동</b>을 보여 준다. 계약 도장 날짜를 넣으면 그 전에 열리는 재심 횟수를 세고, 한 번 누르면 캘린더(.ics)에 재심 일정이 들어간다.</p>
+      <p class="sec-lede">한 번 판정하고 끝나지 않는다. 후보 두 동네를 <b>[워치리스트에 담기]</b>로 저장하면 이 재심표가 매주 월요일 06:00 KST 새 측정 주와 저장 당시의 판정을 나란히 놓고 <b>점수·승패 변동</b>을 보여 준다. 계약 도장 날짜를 넣으면 그 전에 열리는 재심 횟수를 세고, 한 번 누르면 캘린더(.ics)에 재심 일정이 들어간다.</p>
   <div class="recheck-grid">
     <div class="rc-block">
       <h3 class="h-sub">계약 D-Day 체크리스트</h3>
@@ -221,7 +237,7 @@
 
 <section class="section" id="watch">
   <div class="sec-head"><span class="sec-no">05</span><h2 class="sec-title">이번 주 판정이 뒤집힌 대진 — {{ week_diff.prev_label if week_diff.has_prev else '지난주' }} 기준선에서 바뀐 것</h2></div>
-  <p class="sec-lede">지난주 스냅샷으로 판정한 결과와 이번 주 스냅샷으로 판정한 결과를 견줬다. 아래는 그 주에 새로 열린 질문 때문에 승패가 뒤집힌 대진이고, 내가 담은 대진의 비교는 <a href="#recheck">주간 재심사 대시보드</a>의 워치리스트에 쌓인다.</p>
+  <p class="sec-lede">지난주 스냅샷으로 판정한 결과와 이번 주 스냅샷으로 판정한 결과를 견줬다. 아래는 그 주에 새로 열린 질문 때문에 승패가 뒤집힌 대진이고, 내가 담은 대진의 비교는 <a href="#recheck">주간 재심 — 계약 전 재판정</a>의 워치리스트에 쌓인다.</p>
   <h3 class="h-sub">이번 주 지난주 대비 뒤집힌 쌍</h3>
   <ul class="flip-list">
     {% for f in flip_cards %}
